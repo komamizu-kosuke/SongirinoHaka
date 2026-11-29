@@ -86,6 +86,8 @@ function FarLayerBase({ palette, clock }: Props) {
       {/* 枯れ木 */}
       {TREE_PATH && (
         <Path
+          // 木の根元（y=492）を地平線に合わせる
+          transform={[{ translateY: HORIZON_Y - 470 }]}
           path={TREE_PATH}
           style="stroke"
           strokeWidth={4}

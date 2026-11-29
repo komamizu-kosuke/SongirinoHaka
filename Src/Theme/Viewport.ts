@@ -43,6 +43,14 @@ export function computeViewport(
   };
 }
 
+// 仮想の座標を、実際の画面の位置（dp）に直す。画面部品をキャンバスの絵に合わせて置くときに使う
+export function toScreenX(v: Viewport, x: number): number {
+  return v.offsetX + x * v.scale;
+}
+export function toScreenY(v: Viewport, y: number): number {
+  return v.offsetY + y * v.scale;
+}
+
 // 今の画面の大きさに合わせた拡大率を返す
 export function useViewport(reserveBottom = 0): Viewport {
   const { width, height } = useWindowDimensions();

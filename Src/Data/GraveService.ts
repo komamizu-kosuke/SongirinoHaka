@@ -95,6 +95,12 @@ export class GraveService {
     return this.graves.deleteGraveWithLogs(graveId);
   }
 
+  // すべての墓・お参りログ・アプリ設定を消す（開発時の「全データを消す」用）
+  async deleteAllData(): Promise<void> {
+    await this.graves.deleteAll();
+    this.settings.clearAll();
+  }
+
   // 2回目以降の初期画面の情報。墓がなければ null
   async getFeaturedGraveInfo(now: Date): Promise<FeaturedGraveInfo | null> {
     const all = await this.graves.listGraves();

@@ -100,6 +100,15 @@ describe('トランザクション', () => {
     expect(deletes.every(c => c.params[0] === 'g1')).toBe(true);
   });
 
+  test('全データを消すときは、お参りログ → 墓 の順に、同じトランザクションで消す', async () => {
+    const db = makeDb();
+    await new SqliteGraveRepository(db).deleteAll();
+    const deletes = db.calls.filter(c => c.sql.startsWith('DELETE'));
+    expect(deletes.map(c => c.sql)).toEqual(['DELETE FROM visit_logs', 'DELETE FROM graves']);
+    expect(deletes[0].transaction).not.toBeNull();
+    expect(deletes[0].transaction).toBe(deletes[1].transaction);
+  });
+
   test('消す墓が無ければ false', async () => {
     const db = makeDb(0, 0);
     expect(await new SqliteGraveRepository(db).deleteGraveWithLogs('none')).toBe(false);

@@ -1,0 +1,71 @@
+/**
+ * 金色の枠のボタン（画面イメージの「墓を作成する」「お参りをする」など）
+ * 押せないときは、暗い枠と薄い文字にする
+ */
+
+import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
+import { COLORS, SERIF } from '../Theme/Colors';
+
+type Props = {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  scale: number;
+  style?: StyleProp<ViewStyle>;
+  // 文字の大きさ（仮想の座標での大きさ）
+  fontSize?: number;
+};
+
+export function FramedButton({ label, onPress, disabled = false, scale, style, fontSize = 16 }: Props) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.button,
+        { paddingVertical: 15 * scale },
+        disabled && styles.disabled,
+        pressed && !disabled && styles.pressed,
+        style,
+      ]}
+    >
+      <Text
+        style={[
+          styles.label,
+          { fontSize: fontSize * scale, letterSpacing: fontSize * 0.45 * scale },
+          disabled && styles.labelDisabled,
+        ]}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+      >
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  button: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#8c7a52',
+    backgroundColor: COLORS.buttonFill,
+  },
+  pressed: {
+    backgroundColor: '#221e16',
+  },
+  disabled: {
+    borderColor: '#2e2b25',
+    backgroundColor: 'rgba(14,14,16,0.9)',
+  },
+  label: {
+    color: COLORS.goldBright,
+    fontFamily: SERIF,
+  },
+  labelDisabled: {
+    color: COLORS.textFaint,
+  },
+});

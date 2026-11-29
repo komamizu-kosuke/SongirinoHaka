@@ -1,10 +1,11 @@
 /**
  * 層6：演出（今は線香の火と煙だけ）
+ * 線香は「線香を焚く」で火が付き（lit）、そこから煙が昇り始める
  * 煙はパーティクルで描く。粒ごとの位置・大きさ・濃さは、時計の共有値からUIスレッドで計算する
  * お鈴の波紋、合掌の文字、回数の＋1は手順9で入れる
  */
 
-import { memo } from 'react';
+import { memo, useEffect } from 'react';
 import {
   Blur,
   Circle,
@@ -12,9 +13,10 @@ import {
   Paint,
 } from '@shopify/react-native-skia';
 import type { SharedValue } from 'react-native-reanimated';
-import { useDerivedValue } from 'react-native-reanimated';
+import { useDerivedValue, useSharedValue } from 'react-native-reanimated';
 import type { GraveyardPalette } from '../GraveyardAssets';
-import { NORMAL_GRAVE } from '../GraveyardLayout';
+import type { GraveGrade } from '../../Domain/GraveGrade';
+import { GRAVE_LAYOUTS } from '../GraveyardLayout';
 
 // ---- 煙の調整用の定数（速さを変えるときは SMOKE_SPEED だけを変える） ----
 // 煙の速さの倍率（1 = 最初の試作の速さ。0.5 で半分の速さ）
@@ -32,6 +34,8 @@ const PARTICLE_COUNT = 16;
 
 type ParticleProps = {
   clock: SharedValue<number>;
+  // 火を付けた時刻（時計の値）。付いていなければ無限大
+  litAt: SharedValue<number>;
   index: number;
   originX: number;
   originY: number;
@@ -39,7 +43,7 @@ type ParticleProps = {
 };
 
 // 煙の1粒
-function SmokeParticle({ clock, index, originX, originY, color }: ParticleProps) {
+function SmokeParticle({ clock, litAt, index, originX, originY, color }: ParticleProps) {
   // 粒ごとに出るタイミングをずらす
   const offset = (index * LIFE_MS) / PARTICLE_COUNT;
   const seed = index * 1.7;
@@ -58,6 +62,11 @@ function SmokeParticle({ clock, index, originX, originY, color }: ParticleProps)
     const p = progress.value;
     // 出始めはすっと現れ、昇るにつれて薄くなる
     const fadeIn = Math.min(1, p / 0.08);
+    // 火を付ける前に出たはずの粒は描かない（火を付けた所から、煙が昇り始める）
+    const born = clock.value - p * LIFE_MS;
+    if (born < litAt.value) {
+      return 0;
+    }
     return fadeIn * (1 - p) * (1 - p);
   });
 
@@ -67,13 +76,23 @@ function SmokeParticle({ clock, index, originX, originY, color }: ParticleProps)
 type Props = {
   palette: GraveyardPalette;
   clock: SharedValue<number>;
+  grade: GraveGrade;
+  // 線香に火が付いているか
+  lit: boolean;
 };
 
-function EffectLayerBase({ palette, clock }: Props) {
-  const tip = NORMAL_GRAVE.incenseTip;
+function EffectLayerBase({ palette, clock, grade, lit }: Props) {
+  const tip = GRAVE_LAYOUTS[grade].incenseTip;
+  const litAt = useSharedValue(Number.POSITIVE_INFINITY);
 
-  // 線香の火が少しゆらぐ
-  const emberOpacity = useDerivedValue(() => 0.75 + Math.sin(clock.value / 180) * 0.2);
+  useEffect(() => {
+    litAt.value = lit ? clock.value : Number.POSITIVE_INFINITY;
+  }, [lit, clock, litAt]);
+
+  // 線香の火が少しゆらぐ（火が付いていなければ見せない）
+  const emberOpacity = useDerivedValue(() =>
+    clock.value >= litAt.value ? 0.75 + Math.sin(clock.value / 180) * 0.2 : 0,
+  );
 
   return (
     <Group>
@@ -100,6 +119,7 @@ function EffectLayerBase({ palette, clock }: Props) {
           <SmokeParticle
             key={i}
             clock={clock}
+            litAt={litAt}
             index={i}
             originX={tip.x}
             originY={tip.y - 2}

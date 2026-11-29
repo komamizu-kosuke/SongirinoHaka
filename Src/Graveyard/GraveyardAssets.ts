@@ -38,6 +38,11 @@ export const ASSET_FILES = {
   smokeSprite: 'Src/Assets/Images/Effect/SmokeSprite.png',
 } as const;
 
+export type PlaqueColors = { label: string; value: string; accent: string };
+
+// 暗い石の上の刻字の色（時間帯で大きく変えない）
+const PLAQUE_ON_DARK: PlaqueColors = { label: '#b39a62', value: '#d6cfbd', accent: '#d06a5c' };
+
 // 時間帯ごとの色の組み合わせ（仮の素材）
 export type GraveyardPalette = {
   // 1 空
@@ -56,8 +61,16 @@ export type GraveyardPalette = {
   // 3 墓本体・5 お供え にかける色フィルター（4×5の色行列）
   tintMatrix: number[];
   // 4 刻字
+  // 普通の墓（明るいグレーの石）の墓名の色
   inscriptionColor: string;
+  // 黒い石（壱・弐・参）に刻む金色の墓名の色
+  goldColor: string;
+  // 台に刻む情報の色。明るい石の上（昼の普通の墓）と、暗い石の上
+  plaqueOnLight: PlaqueColors;
+  plaqueOnDark: PlaqueColors;
   visitCountColor: string;
+  // 石灯籠の灯り
+  lanternColor: string;
   // 6 演出
   smokeColor: string;
   smokeOpacity: number;
@@ -83,6 +96,10 @@ const PALETTES: Record<TimeOfDay, GraveyardPalette> = {
     fogOpacity: 0.22,
     tintMatrix: IDENTITY,
     inscriptionColor: '#2a2a28',
+    goldColor: '#c9a24f',
+    plaqueOnLight: { label: '#5b4a28', value: '#26261f', accent: '#8f2b1f' },
+    plaqueOnDark: PLAQUE_ON_DARK,
+    lanternColor: '#ffd08a',
     visitCountColor: '#24262a',
     smokeColor: '#eeeeee',
     smokeOpacity: 0.5,
@@ -107,6 +124,10 @@ const PALETTES: Record<TimeOfDay, GraveyardPalette> = {
       1, 0,
     ],
     inscriptionColor: '#7a6446',
+    goldColor: '#a88a4e',
+    plaqueOnLight: PLAQUE_ON_DARK,
+    plaqueOnDark: PLAQUE_ON_DARK,
+    lanternColor: '#ffbf6a',
     visitCountColor: '#e8d8c0',
     smokeColor: '#e4cfc8',
     smokeOpacity: 0.45,
@@ -130,7 +151,11 @@ const PALETTES: Record<TimeOfDay, GraveyardPalette> = {
       0.42, 0, 0, 0, 0, 0, 0.46, 0, 0, 0.01, 0, 0, 0.58, 0, 0.035, 0, 0, 0, 1,
       0,
     ],
-    inscriptionColor: '#9a9786',
+    inscriptionColor: '#c2b27f',
+    goldColor: '#d4b06a',
+    plaqueOnLight: PLAQUE_ON_DARK,
+    plaqueOnDark: PLAQUE_ON_DARK,
+    lanternColor: '#ffb45c',
     visitCountColor: '#c9c3b0',
     smokeColor: '#cdd5e2',
     smokeOpacity: 0.55,

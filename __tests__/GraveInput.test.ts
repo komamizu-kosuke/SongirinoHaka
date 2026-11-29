@@ -1,9 +1,9 @@
 /**
- * 入力まわりのテスト：保有期間、墓名の自動作成、入力チェック
+ * 入力まわりのテスト：保有期間、入力チェック（墓名の自動作成は GraveName.test.ts）
  */
 
 import type { GraveInput } from '../Src/Domain/Grave';
-import { countChars, makeGraveName, toFullWidthAlnum } from '../Src/Domain/GraveName';
+
 import {
   isValidGraveInput,
   normalizeGraveInput,
@@ -49,34 +49,6 @@ describe('保有期間', () => {
     expect(formatHoldingPeriod(3)).toBe('3ヶ月');
     expect(formatHoldingPeriod(24)).toBe('2年');
     expect(formatHoldingPeriod(29)).toBe('2年5ヶ月');
-  });
-});
-
-describe('墓名の自動作成', () => {
-  test.each([
-    ['トヨタ自動車', 'トヨタ自動車之墓'],
-    ['架空ホールディングス', '架空ＨＤ之墓'],
-    ['株式会社ネオ架空銀行', 'ネオ架空銀行之墓'],
-    ['(株)架空', '架空之墓'],
-    ['（株）架空', '架空之墓'],
-    ['㈱架空', '架空之墓'],
-    ['架空コーポレーション', '架空コーポ之墓'],
-    ['ABC 123', 'ＡＢＣ１２３之墓'],
-    ['架空テクノロジーコーポレーション', '架空テクノロ之墓'],
-    ['オルカン・全世界株式', 'オルカン・全之墓'],
-  ])('%s → %s', (name, expected) => {
-    expect(makeGraveName(name)).toBe(expected);
-  });
-
-  test('どんな銘柄名でも8文字以内', () => {
-    const names = ['あ'.repeat(40), 'ＡＢＣＤＥＦＧＨＩＪ', 'x', '超長い名前のホールディングス株式会社'];
-    for (const n of names) {
-      expect(countChars(makeGraveName(n))).toBeLessThanOrEqual(8);
-    }
-  });
-
-  test('半角の英数字だけを全角にする', () => {
-    expect(toFullWidthAlnum('7203 abc・ー')).toBe('７２０３ ａｂｃ・ー');
   });
 });
 

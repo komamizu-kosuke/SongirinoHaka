@@ -190,6 +190,26 @@ describe('2回目以降の初期画面の情報', () => {
   });
 });
 
+describe('全データを消す（開発用）', () => {
+  test('墓・お参りログ・アプリ設定をすべて消す', async () => {
+    const { service, repo, settings } = setup();
+    const a = await service.buildGrave(input(), local(2026, 11, 1));
+    if (!a.ok) {
+      throw new Error('建てられなかった');
+    }
+    await service.recordVisit(a.grave.id, local(2026, 11, 2));
+    settings.setSoundEnabled(false);
+    settings.setAgreedTermsVersion('1');
+
+    await service.deleteAllData();
+    expect(repo.graves).toEqual([]);
+    expect(repo.logs).toEqual([]);
+    expect(settings.getStreakState()).toEqual({ streakDays: 0, lastVisitDate: null });
+    expect(settings.getSoundEnabled()).toBe(true);
+    expect(settings.getAgreedTermsVersion()).toBeNull();
+  });
+});
+
 describe('アプリ設定', () => {
   test('はじめはお鈴の音オン、利用規約は未同意', () => {
     const settings = new SettingsRepository(new InMemoryStorage());

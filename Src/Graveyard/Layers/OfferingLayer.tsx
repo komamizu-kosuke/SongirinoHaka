@@ -1,52 +1,37 @@
 /**
  * 層5：お供え（花、水、線香）
- * 墓本体と同じ色フィルターで、時間帯の色合いに合わせる
+ * 位置は墓格ごとの配置（GraveyardLayout）から取る。墓本体と同じ色フィルターで、時間帯の色合いに合わせる
  * 花の揺れ（スプライト）は手順9で入れる
  */
 
 import { memo } from 'react';
-import {
-  Circle,
-  ColorMatrix,
-  Group,
-  Line,
-  Oval,
-  Paint,
-  Rect,
-  vec,
-} from '@shopify/react-native-skia';
+import { Circle, ColorMatrix, Group, Line, Oval, Paint, Rect, vec } from '@shopify/react-native-skia';
+import type { GraveGrade } from '../../Domain/GraveGrade';
 import type { GraveyardPalette } from '../GraveyardAssets';
-import { NORMAL_GRAVE } from '../GraveyardLayout';
+import { GRAVE_LAYOUTS } from '../GraveyardLayout';
 
-// 花束1つ分（花立ての中心のxを基準にした位置）
-const BOUQUET = {
-  stems: [
-    { dx: -8, top: 556 },
-    { dx: 0, top: 546 },
-    { dx: 8, top: 558 },
-  ],
-  leaves: [
-    { dx: -14, y: 578, w: 12, h: 6 },
-    { dx: 4, y: 570, w: 12, h: 6 },
-  ],
-  blossoms: [
-    { dx: -9, y: 554, r: 7, color: '#e9e5d8' },
-    { dx: 0, y: 543, r: 7.5, color: '#d9b94a' },
-    { dx: 9, y: 556, r: 6.5, color: '#7b5b8e' },
-    { dx: -3, y: 562, r: 5, color: '#e9e5d8' },
-  ],
-};
+// 花束1つ分（花立ての上端の中心からの位置）。菊を白・黄・赤紫で
+const BLOSSOMS = [
+  { dx: -10, dy: -40, r: 8, petal: '#ece8dc', heart: '#b49a3a' },
+  { dx: 2, dy: -52, r: 8.5, petal: '#d9b23e', heart: '#8a6a1e' },
+  { dx: 12, dy: -38, r: 7.5, petal: '#b2486a', heart: '#6e2238' },
+  { dx: -3, dy: -30, r: 7, petal: '#ece8dc', heart: '#b49a3a' },
+  { dx: 8, dy: -26, r: 6.5, petal: '#ece8dc', heart: '#b49a3a' },
+];
+const LEAVES = [
+  { dx: -16, dy: -18, w: 13, h: 6 },
+  { dx: 5, dy: -14, w: 13, h: 6 },
+];
 
 type Props = {
   palette: GraveyardPalette;
+  grade: GraveGrade;
 };
 
-function OfferingLayerBase({ palette }: Props) {
-  const g = NORMAL_GRAVE;
-  const vaseCenters = [
-    g.vaseLeft.x + g.vaseLeft.width / 2,
-    g.vaseRight.x + g.vaseRight.width / 2,
-  ];
+function OfferingLayerBase({ palette, grade }: Props) {
+  const L = GRAVE_LAYOUTS[grade];
+  // 小さい花立て（巨大石碑）は花束も小さくする
+  const scale = L.vases[0].height < 36 ? 0.8 : 1;
 
   return (
     <Group
@@ -57,30 +42,38 @@ function OfferingLayerBase({ palette }: Props) {
       }
     >
       {/* 花 */}
-      {vaseCenters.map((cx, i) => (
-        <Group key={i}>
-          {BOUQUET.stems.map((s, j) => (
-            <Line key={`s${j}`} p1={vec(cx + s.dx * 0.4, g.vaseLeft.y + 2)} p2={vec(cx + s.dx, s.top)} color="#3f5a2e" strokeWidth={2} />
-          ))}
-          {BOUQUET.leaves.map((l, j) => (
-            <Oval key={`l${j}`} x={cx + l.dx} y={l.y} width={l.w} height={l.h} color="#4f6d38" />
-          ))}
-          {BOUQUET.blossoms.map((b, j) => (
-            <Circle key={`b${j}`} cx={cx + b.dx} cy={b.y} r={b.r} color={b.color} />
-          ))}
-        </Group>
-      ))}
+      {L.vases.map((v, i) => {
+        const cx = v.x + v.width / 2;
+        const top = v.y + 2;
+        return (
+          <Group key={i} transform={[{ translateX: cx }, { translateY: top }, { scale }]}>
+            {BLOSSOMS.map((b, j) => (
+              <Line key={`s${j}`} p1={vec(b.dx * 0.2, 0)} p2={vec(b.dx, b.dy)} color="#3f5a2e" strokeWidth={1.6} />
+            ))}
+            {LEAVES.map((l, j) => (
+              <Oval key={`l${j}`} x={l.dx} y={l.dy} width={l.w} height={l.h} color="#4f6d38" />
+            ))}
+            {BLOSSOMS.map((b, j) => (
+              <Group key={`b${j}`}>
+                <Circle cx={b.dx} cy={b.dy} r={b.r} color={b.petal} />
+                <Circle cx={b.dx} cy={b.dy} r={b.r * 0.62} color={b.petal} opacity={0.6} style="stroke" strokeWidth={1} />
+                <Circle cx={b.dx} cy={b.dy} r={b.r * 0.32} color={b.heart} />
+              </Group>
+            ))}
+          </Group>
+        );
+      })}
 
       {/* 水鉢の水 */}
-      <Rect x={g.waterBowl.x + 5} y={g.waterBowl.y + 1} width={g.waterBowl.width - 10} height={5} color="#5d7f8e" />
-      <Rect x={g.waterBowl.x + 9} y={g.waterBowl.y + 2} width={14} height={1.2} color="#cfe3ea" />
+      <Rect x={L.waterBowl.x + 5} y={L.waterBowl.y + 1} width={L.waterBowl.width - 10} height={4} color="#5d7f8e" />
+      <Rect x={L.waterBowl.x + 9} y={L.waterBowl.y + 1.5} width={L.waterBowl.width * 0.3} height={1.2} color="#cfe3ea" />
 
       {/* 線香（香炉に立てた3本） */}
       {[-5, 0, 5].map((dx, i) => (
         <Line
           key={i}
-          p1={vec(g.incenseTip.x + dx * 1.6, g.censer.y + 3)}
-          p2={vec(g.incenseTip.x + dx, g.incenseTip.y)}
+          p1={vec(L.incenseTip.x + dx * 1.6, L.censer.y + 3)}
+          p2={vec(L.incenseTip.x + dx, L.incenseTip.y)}
           color="#56703f"
           strokeWidth={1.6}
         />

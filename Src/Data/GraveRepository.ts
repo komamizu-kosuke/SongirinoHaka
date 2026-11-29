@@ -25,4 +25,6 @@ export interface GraveRepository {
   insertVisitLog(graveId: string, visitedAt: number): Promise<VisitLog | null>;
   listVisitLogs(graveId: string): Promise<VisitLog[]>;
   getVisitSummary(graveId: string): Promise<VisitSummary>;
+  // すべての墓とお参りログを1つのトランザクションで消す（開発時の「全データを消す」用）
+  deleteAll(): Promise<void>;
 }

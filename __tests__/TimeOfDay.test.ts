@@ -2,9 +2,17 @@
  * 時間帯の判定と、自動／手動の切り替えのテスト
  */
 
+import React from 'react';
+import ReactTestRenderer from 'react-test-renderer';
 import {
+  formatClock,
+  getAppNow,
   getTimeOfDay,
+  msUntilNextMinute,
+  offsetForClock,
   resolveTimeOfDay,
+  useTimeOfDay,
+  useTimeOfDayTicker,
 } from '../Src/Graveyard/TimeOfDay';
 import { useTimeOfDayStore } from '../Src/Store/TimeOfDayStore';
 
@@ -74,5 +82,92 @@ describe('時間帯の状態：最後の操作が残る', () => {
     setNow(at(17, 0));
     s = useTimeOfDayStore.getState();
     expect(resolveTimeOfDay(s.now, s.override)).toBe('dusk');
+  });
+});
+
+describe('端末のローカル時刻で判定する', () => {
+  test('時刻の表示は getHours / getMinutes（ローカル時刻）', () => {
+    expect(formatClock(at(10, 51))).toBe('10:51');
+    expect(formatClock(at(0, 5))).toBe('00:05');
+  });
+});
+
+describe('時刻を指定する（開発用）', () => {
+  test('次の分の切り替わりまで', () => {
+    expect(msUntilNextMinute(new Date(2026, 10, 29, 5, 59, 50, 0))).toBe(10000);
+    expect(msUntilNextMinute(new Date(2026, 10, 29, 5, 59, 0, 0))).toBe(60000);
+  });
+
+  test('指定した時刻になるずれ', () => {
+    const real = new Date(2026, 10, 29, 10, 0, 0, 0);
+    const offset = offsetForClock(real, 5, 59, 50);
+    const shown = new Date(real.getTime() + offset);
+    expect([shown.getHours(), shown.getMinutes(), shown.getSeconds()]).toEqual([5, 59, 50]);
+  });
+
+  test('ずれが0なら端末の時刻のまま', () => {
+    const before = Date.now();
+    const now = getAppNow(0).getTime();
+    expect(now).toBeGreaterThanOrEqual(before);
+    expect(now - before).toBeLessThan(1000);
+  });
+});
+
+describe('アプリを開いたまま境目を越えると、時間帯が切り替わる', () => {
+  // 時計を動かし、今の時間帯を外に知らせるだけの部品
+  let seen: string[] = [];
+  function Probe() {
+    useTimeOfDayTicker();
+    const { timeOfDay, now } = useTimeOfDay();
+    seen.push(`${timeOfDay} ${formatClock(now)}`);
+    return null;
+  }
+
+  beforeEach(() => {
+    seen = [];
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date(2026, 10, 29, 10, 0, 0, 0));
+    useTimeOfDayStore.setState({ override: null, offsetMs: 0, now: new Date() });
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  test.each([
+    [5, 59, 'night', 'day', '06:00'],
+    [16, 59, 'day', 'dusk', '17:00'],
+    [18, 59, 'dusk', 'night', '19:00'],
+  ])('%i:%i:50 から10秒進むと切り替わる', async (h, m, before, after, clock) => {
+    let renderer: ReactTestRenderer.ReactTestRenderer | undefined;
+    await ReactTestRenderer.act(() => {
+      useTimeOfDayStore.getState().setOffsetMs(offsetForClock(new Date(), h, m, 50));
+      renderer = ReactTestRenderer.create(React.createElement(Probe));
+    });
+    expect(seen[seen.length - 1].startsWith(before)).toBe(true);
+
+    await ReactTestRenderer.act(() => {
+      jest.advanceTimersByTime(10100);
+    });
+    expect(seen[seen.length - 1]).toBe(`${after} ${clock}`);
+
+    await ReactTestRenderer.act(() => {
+      renderer?.unmount();
+    });
+  });
+
+  test('手動で選んでいるときは、境目を越えても変わらない', async () => {
+    let renderer: ReactTestRenderer.ReactTestRenderer | undefined;
+    await ReactTestRenderer.act(() => {
+      useTimeOfDayStore.getState().setOverride('night');
+      useTimeOfDayStore.getState().setOffsetMs(offsetForClock(new Date(), 5, 59, 50));
+      renderer = ReactTestRenderer.create(React.createElement(Probe));
+    });
+    await ReactTestRenderer.act(() => {
+      jest.advanceTimersByTime(10100);
+    });
+    expect(seen[seen.length - 1]).toBe('night 06:00');
+    await ReactTestRenderer.act(() => {
+      renderer?.unmount();
+    });
   });
 });

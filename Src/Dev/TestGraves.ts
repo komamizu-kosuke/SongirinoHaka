@@ -1,0 +1,56 @@
+/**
+ * 開発時だけ使う：確認用のテストの墓（架空の銘柄）
+ * 墓格4種と、すべての項目が最大文字数の墓
+ */
+
+import type { GraveInput } from '../Domain/Grave';
+import { makeGraveName } from '../Domain/GraveName';
+
+const make = (over: Omit<GraveInput, 'graveName'> & { graveName?: string }): GraveInput => ({
+  ...over,
+  graveName: over.graveName ?? makeGraveName(over.productName),
+});
+
+export const TEST_GRAVES: GraveInput[] = [
+  make({
+    securityCode: '9999',
+    productName: '架空ホールディングス',
+    causeOfDeath: '決算跨ぎでナンピンし、窓を開けて沈む',
+    holdingMonths: 16,
+    lossManYen: 80,
+    will: '含み損は、含まれていない。',
+  }),
+  make({
+    securityCode: '8888',
+    productName: '幻想電機',
+    causeOfDeath: '材料出尽くしの高値掴み',
+    holdingMonths: 25,
+    lossManYen: 480,
+    will: '上がると思った？',
+  }),
+  make({
+    securityCode: '7777',
+    productName: '夢見バイオ',
+    causeOfDeath: '治験失敗でS安3連発',
+    holdingMonths: 44,
+    lossManYen: 3200,
+    will: '夢は、見るものだ。',
+  }),
+  make({
+    securityCode: '0001',
+    productName: '架空商事',
+    causeOfDeath: '全力レバレッジで追証、そして退場',
+    holdingMonths: 62,
+    lossManYen: 18000,
+    will: '市場は、いつもそこにある。',
+  }),
+  make({
+    securityCode: null,
+    productName: 'あ'.repeat(20) + 'ＡＢＣＤＥＦＧＨＩＪ' + 'ー'.repeat(10),
+    graveName: '最大文字数之墓テ',
+    causeOfDeath: '死'.repeat(25),
+    holdingMonths: 611,
+    lossManYen: 999999,
+    will: '遺'.repeat(60),
+  }),
+];

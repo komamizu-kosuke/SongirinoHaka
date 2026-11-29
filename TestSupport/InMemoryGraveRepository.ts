@@ -58,6 +58,11 @@ export class InMemoryGraveRepository implements GraveRepository {
     return this.logs.filter(l => l.graveId === graveId).sort((a, b) => a.visitedAt - b.visitedAt);
   }
 
+  async deleteAll(): Promise<void> {
+    this.graves = [];
+    this.logs = [];
+  }
+
   async getVisitSummary(graveId: string): Promise<VisitSummary> {
     const mine = this.logs.filter(l => l.graveId === graveId);
     return {

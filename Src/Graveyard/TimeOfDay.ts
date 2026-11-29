@@ -45,11 +45,32 @@ export function formatClock(date: Date): string {
   return `${h}:${m}`;
 }
 
+// 次の分の切り替わりまでのミリ秒
+export function msUntilNextMinute(now: Date): number {
+  return 60000 - (now.getSeconds() * 1000 + now.getMilliseconds());
+}
+
+/**
+ * 開発時の「時刻を指定する」用：今日の h:m:s を「今」にするための、端末の時刻とのずれ（ミリ秒）
+ */
+export function offsetForClock(realNow: Date, h: number, m: number, s = 0): number {
+  const target = new Date(realNow.getTime());
+  target.setHours(h, m, s, 0);
+  return target.getTime() - realNow.getTime();
+}
+
+// アプリの中の「今」（端末の時刻＋開発時のずれ。本番ではずれは常に0）
+export function getAppNow(offsetMs: number = useTimeOfDayStore.getState().offsetMs): Date {
+  return new Date(Date.now() + offsetMs);
+}
+
 /**
  * 時計を進める。アプリ全体で1か所（App）だけで呼ぶ
- * 分が変わるたびと、アプリが前面に戻ったときに、今の時刻を取り直す
+ * 分が変わるたびと、アプリが前面に戻ったときと、開発時に時刻を指定したときに、今の時刻を取り直す
  */
 export function useTimeOfDayTicker(): void {
+  const offsetMs = useTimeOfDayStore(s => s.offsetMs);
+
   useEffect(() => {
     const { setNow } = useTimeOfDayStore.getState();
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -59,22 +80,19 @@ export function useTimeOfDayTicker(): void {
       if (timer) {
         clearTimeout(timer);
       }
-      const current = new Date();
-      const wait =
-        60000 - (current.getSeconds() * 1000 + current.getMilliseconds());
       timer = setTimeout(() => {
-        setNow(new Date());
+        setNow(getAppNow(offsetMs));
         schedule();
-      }, wait + 50);
+      }, msUntilNextMinute(getAppNow(offsetMs)) + 50);
     };
 
-    setNow(new Date());
+    setNow(getAppNow(offsetMs));
     schedule();
 
     // バックグラウンドから戻ったときは、すぐに時刻を取り直す
     const subscription = AppState.addEventListener('change', state => {
       if (state === 'active') {
-        setNow(new Date());
+        setNow(getAppNow(offsetMs));
         schedule();
       }
     });
@@ -85,9 +103,8 @@ export function useTimeOfDayTicker(): void {
       }
       subscription.remove();
     };
-  }, []);
+  }, [offsetMs]);
 }
-
 /**
  * 今の時刻と時間帯を返す（どの画面からも同じ値になる）
  */

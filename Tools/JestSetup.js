@@ -9,6 +9,39 @@
 
 /* global jest */
 
+// ---- ネイティブの保存先・音のライブラリ（Jest では動かないので、何もしない代わりの部品にする） ----
+// データの処理そのものは、TestSupport のメモリ上の部品で別にテストしている
+
+// アプリ設定（MMKV）：メモリ上に持つだけ
+jest.mock('react-native-mmkv', () => ({
+  createMMKV: () => {
+    const values = new Map();
+    return {
+      getString: key => (typeof values.get(key) === 'string' ? values.get(key) : undefined),
+      getNumber: key => (typeof values.get(key) === 'number' ? values.get(key) : undefined),
+      getBoolean: key => (typeof values.get(key) === 'boolean' ? values.get(key) : undefined),
+      set: (key, value) => values.set(key, value),
+      remove: key => values.delete(key),
+    };
+  },
+}));
+
+// データベース（op-sqlite）：どのSQLにも空の結果を返す
+jest.mock('@op-engineering/op-sqlite', () => {
+  const empty = async () => ({ rows: [], rowsAffected: 0 });
+  return {
+    open: () => ({
+      execute: empty,
+      transaction: async fn => fn({ execute: empty }),
+    }),
+  };
+});
+
+// 音（react-native-audio-api）：鳴らさない
+jest.mock('react-native-audio-api', () => ({
+  AudioContext: class {},
+}));
+
 jest.mock('react-native-reanimated', () => {
   // 共有値の代わり（値を持つだけ）
   const makeShared = value => ({

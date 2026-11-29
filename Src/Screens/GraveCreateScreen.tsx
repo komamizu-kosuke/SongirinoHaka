@@ -1,0 +1,639 @@
+/**
+ * 画面2 墓を作成
+ * 証券コード・銘柄名・墓名・死因・保有期間・損額・遺言を入力して、墓を建てる
+ * - 証券コードを4桁入れると、内蔵の銘柄一覧から銘柄名を入れる。名前の一部で探すこともできる
+ * - 墓名は銘柄名から自動で作る（8文字以内）。編集もできる
+ * - 損額に合わせて、予定の墓格を表示する
+ * - 同じ銘柄の墓があるときは警告だけ出し、建てるのは許す
+ * - 入力の上限は、画面（上限を超えたら知らせて保存しない）と保存処理（GraveService）の両方でかける
+ *   文字の欄は、日本語の変換とぶつからないよう maxLength で切らない（数字と証券コードの欄だけ切る）
+ */
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { AppHeader, HEADER_HEIGHT, HEADER_TOP } from '../Components/AppHeader';
+import { FramedButton } from '../Components/FramedButton';
+import { getGraveService } from '../Data/AppData';
+import { lookupStockName, searchStockList } from '../Data/StockListRepository';
+import type { GraveInput } from '../Domain/Grave';
+import { getGraveGrade, GRAVE_GRADE_LABEL } from '../Domain/GraveGrade';
+import { countChars, makeGraveName } from '../Domain/GraveName';
+import { MAX_GRAVES } from '../Domain/GraveRules';
+import {
+  GRAVE_LIMITS,
+  normalizeGraveInput,
+  normalizeSecurityCode,
+  validateGraveInput,
+  type GraveErrors,
+} from '../Domain/GraveValidation';
+import { HOLDING_KIND_LABEL, MAX_HOLDING_YEARS, toHoldingMonths, type HoldingKind } from '../Domain/HoldingPeriod';
+import type { StockItem } from '../Domain/StockSearch';
+import { GraveyardCanvas } from '../Graveyard/GraveyardCanvas';
+import { useTimeOfDay } from '../Graveyard/TimeOfDay';
+import type { MainStackParamList } from '../Navigation/Types';
+import { useDataVersionStore } from '../Store/DataVersionStore';
+import { COLORS, SERIF } from '../Theme/Colors';
+import { toScreenY, useViewport } from '../Theme/Viewport';
+
+type Nav = NativeStackNavigationProp<MainStackParamList, 'GraveCreate'>;
+
+const HOLDING_KINDS: HoldingKind[] = ['underMonth', 'underYear', 'overYear'];
+const HOLDING_SHORT_LABEL: Record<HoldingKind, string> = {
+  underMonth: '1ヶ月未満',
+  underYear: '1年未満',
+  overYear: '1年以上',
+};
+
+/**
+ * 文字数の上限を超えているときのメッセージ（超えていなければ undefined）
+ * 日本語の変換中に文字を書き換えないよう、入力欄では文字を切らず（maxLength を使わない）、
+ * 入力された結果を見て知らせる。上限を超えたままでは「墓を建てる」で保存しない
+ */
+function overLimit(text: string, max: number, label: string): string | undefined {
+  return countChars(text) > max ? `は${max}文字以内にしてください（今${countChars(text)}文字）` : undefined;
+}
+
+// 数字だけを残す（全角の数字は半角にする）
+function digitsOnly(text: string, maxLength: number): string {
+  return text
+    .replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+    .replace(/[^0-9]/g, '')
+    .slice(0, maxLength);
+}
+
+export function GraveCreateScreen() {
+  const navigation = useNavigation<Nav>();
+  const viewport = useViewport();
+  const { timeOfDay } = useTimeOfDay();
+  const bump = useDataVersionStore(st => st.bump);
+  const s = viewport.scale;
+
+  const [code, setCode] = useState('');
+  const [codeStatus, setCodeStatus] = useState<'none' | 'found' | 'notFound'>('none');
+  const [productName, setProductName] = useState('');
+  const [graveName, setGraveName] = useState('');
+  const [graveNameEdited, setGraveNameEdited] = useState(false);
+  const [cause, setCause] = useState('');
+  const [kind, setKind] = useState<HoldingKind>('underMonth');
+  const [years, setYears] = useState('');
+  const [months, setMonths] = useState('');
+  const [loss, setLoss] = useState('');
+  const [will, setWill] = useState('');
+  const [errors, setErrors] = useState<GraveErrors>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [canBuild, setCanBuild] = useState<boolean | null>(null);
+  const [duplicate, setDuplicate] = useState(false);
+  const [nameFocused, setNameFocused] = useState(false);
+  const [suggestionsClosed, setSuggestionsClosed] = useState(false);
+
+  // 30基あるときは建てられない
+  useFocusEffect(
+    useCallback(() => {
+      let alive = true;
+      getGraveService()
+        .then(sv => sv.canBuildMore())
+        .then(ok => alive && setCanBuild(ok))
+        .catch(() => alive && setCanBuild(true));
+      return () => {
+        alive = false;
+      };
+    }, []),
+  );
+
+  // 同じ銘柄の墓があるか（入力が落ち着いてから調べる）
+  useEffect(() => {
+    if (code === '' && productName.trim() === '') {
+      setDuplicate(false);
+      return;
+    }
+    let alive = true;
+    const timer = setTimeout(async () => {
+      try {
+        const sv = await getGraveService();
+        const dup = await sv.hasSameProduct({ securityCode: code === '' ? null : code, productName });
+        if (alive) {
+          setDuplicate(dup);
+        }
+      } catch {
+        // 調べられなくても、建てるのは続けられる
+      }
+    }, 300);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [code, productName]);
+
+  // 銘柄名が決まったら、墓名も（利用者が書き換えていなければ）作り直す
+  const applyProductName = (name: string) => {
+    setProductName(name);
+    if (!graveNameEdited) {
+      setGraveName(name.trim() === '' ? '' : makeGraveName(name));
+    }
+  };
+
+  const onChangeCode = (text: string) => {
+    const next = normalizeSecurityCode(text).replace(/[^0-9A-Z]/g, '').slice(0, 4);
+    setCode(next);
+    if (next.length === 4) {
+      const found = lookupStockName(next);
+      if (found) {
+        applyProductName(found);
+        setCodeStatus('found');
+      } else {
+        setCodeStatus('notFound');
+      }
+    } else {
+      setCodeStatus('none');
+    }
+  };
+
+  const onChangeProductName = (text: string) => {
+    setSuggestionsClosed(false);
+    applyProductName(text);
+  };
+
+  const onChangeGraveName = (text: string) => {
+    setGraveName(text);
+    // 空にしたら、銘柄名からの自動作成に戻す
+    setGraveNameEdited(text !== '');
+    if (text === '') {
+      setGraveName(productName.trim() === '' ? '' : makeGraveName(productName));
+    }
+  };
+
+  const onPickSuggestion = (item: StockItem) => {
+    setCode(item.code);
+    setCodeStatus('found');
+    applyProductName(item.name);
+    setSuggestionsClosed(true);
+  };
+
+  // 名前の一部で探した候補（証券コードが空で、銘柄名を入力中のとき）
+  const suggestions = useMemo(() => {
+    if (!nameFocused || suggestionsClosed || code !== '' || productName.trim().length < 1) {
+      return [];
+    }
+    return searchStockList(productName, 5);
+  }, [nameFocused, suggestionsClosed, code, productName]);
+
+  const lossNumber = loss === '' ? NaN : Number(loss);
+  const plannedGrade =
+    Number.isInteger(lossNumber) && lossNumber >= 1 ? GRAVE_GRADE_LABEL[getGraveGrade(lossNumber)] : null;
+
+  const holdingMonths = toHoldingMonths({
+    kind,
+    years: years === '' ? 0 : Number(years),
+    months: months === '' ? 0 : Number(months),
+  });
+
+  const onSubmit = async () => {
+    setFormError(null);
+    const input: GraveInput = normalizeGraveInput({
+      securityCode: code === '' ? null : code,
+      productName,
+      graveName,
+      causeOfDeath: cause,
+      holdingMonths: holdingMonths ?? -1,
+      lossManYen: lossNumber,
+      will: will === '' ? null : will,
+    });
+    const found = validateGraveInput(input);
+    if (holdingMonths === null) {
+      found.holdingMonths =
+        kind === 'underYear'
+          ? '1〜11ヶ月で入力してください'
+          : `1〜${MAX_HOLDING_YEARS}年、0〜11ヶ月で入力してください`;
+    }
+    setErrors(found);
+    if (Object.keys(found).length > 0) {
+      setFormError('入力を確かめてください');
+      return;
+    }
+    setSaving(true);
+    try {
+      const service = await getGraveService();
+      const result = await service.buildGrave(input, new Date());
+      if (result.ok) {
+        bump();
+        navigation.replace('GraveBuilt', { graveId: result.grave.id });
+        return;
+      }
+      if (result.reason === 'limit') {
+        setCanBuild(false);
+        setFormError(`墓は${MAX_GRAVES}基までです。墓じまいをしてから建ててください`);
+      } else {
+        setErrors(result.errors);
+        setFormError('入力を確かめてください');
+      }
+    } catch {
+      setFormError('墓を建てられませんでした。もう一度お試しください');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const top = toScreenY(viewport, HEADER_TOP + HEADER_HEIGHT + 4);
+
+  return (
+    <View style={styles.root}>
+      <GraveyardCanvas viewport={viewport} timeOfDay={timeOfDay} scene={null} />
+      {/* 入力の画面は、どの時間帯でも暗くする */}
+      <View style={[StyleSheet.absoluteFill, styles.dim]} />
+      <AppHeader viewport={viewport} />
+
+      <View style={[styles.titleRow, { top, height: 44 * s, paddingHorizontal: 18 * s }]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="戻る"
+          hitSlop={12}
+          onPress={() => navigation.goBack()}
+          style={styles.back}
+        >
+          <Text style={[styles.backText, { fontSize: 22 * s }]}>‹</Text>
+        </Pressable>
+        <Text style={[styles.title, { fontSize: 18 * s, letterSpacing: 7 * s }]}>墓を作成する</Text>
+      </View>
+
+      <ScrollView
+        style={[styles.scroll, { top: top + 46 * s }]}
+        contentContainerStyle={{ paddingHorizontal: 24 * s, paddingBottom: 60 * s }}
+        keyboardShouldPersistTaps="handled"
+      >
+        {/* 銘柄 */}
+        <Label text="損切りした株・投資商品名" scale={s} />
+        <View style={styles.row}>
+          <Input
+            scale={s}
+            value={code}
+            onChangeText={onChangeCode}
+            placeholder="証券コード"
+            autoCapitalize="characters"
+            autoCorrect={false}
+            maxLength={4}
+            style={{ width: 96 * s, marginRight: 8 * s }}
+          />
+          <Input
+            scale={s}
+            value={productName}
+            onChangeText={onChangeProductName}
+            onFocus={() => setNameFocused(true)}
+            onBlur={() => setNameFocused(false)}
+            placeholder="銘柄・投資商品名"
+            style={styles.flex}
+          />
+        </View>
+        <Hint
+          scale={s}
+          left={
+            codeStatus === 'found'
+              ? '銘柄一覧から入れました'
+              : codeStatus === 'notFound'
+                ? '一覧にありません。名前を直接入力できます'
+                : '証券コードで検索／商品名を直接入力'
+          }
+          right={`${countChars(productName)} / ${GRAVE_LIMITS.productName}`}
+          error={errors.securityCode ?? errors.productName ?? overLimit(productName, GRAVE_LIMITS.productName, '銘柄・投資商品名')}
+        />
+        {suggestions.length > 0 && (
+          <View style={[styles.suggestions, { marginBottom: 8 * s }]}>
+            {suggestions.map(item => (
+              <Pressable
+                key={item.code}
+                onPress={() => onPickSuggestion(item)}
+                style={({ pressed }) => [styles.suggestion, { padding: 8 * s }, pressed && styles.pressed]}
+              >
+                <Text style={[styles.suggestionText, { fontSize: 12.5 * s }]} numberOfLines={1}>
+                  {item.code}　{item.name}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+        {duplicate && (
+          <Text style={[styles.warning, { fontSize: 11 * s, marginBottom: 8 * s }]}>
+            ※ 同じ銘柄の墓がすでにあります（このまま建てることもできます）
+          </Text>
+        )}
+
+        {/* 墓名 */}
+        <Label text="墓名" scale={s} />
+        <Input
+          scale={s}
+          value={graveName}
+          onChangeText={onChangeGraveName}
+          placeholder="（銘柄名）之墓"
+        />
+        <Hint
+          scale={s}
+          left="銘柄名から自動で作ります（編集できます）"
+          right={`${countChars(graveName)} / ${GRAVE_LIMITS.graveName}`}
+          error={errors.graveName ?? overLimit(graveName, GRAVE_LIMITS.graveName, '墓名')}
+        />
+
+        {/* 死因 */}
+        <Label text="死因" scale={s} />
+        <Input
+          scale={s}
+          value={cause}
+          onChangeText={setCause}
+          placeholder="例：決算跨ぎでナンピンし、窓を開けて沈む"
+        />
+        <Hint
+          scale={s}
+          left="損切りした理由を端的に"
+          right={`${countChars(cause)} / ${GRAVE_LIMITS.causeOfDeath}`}
+          error={errors.causeOfDeath ?? overLimit(cause, GRAVE_LIMITS.causeOfDeath, '死因')}
+        />
+
+        {/* 保有期間 */}
+        <Label text="保有期間" scale={s} />
+        <View style={styles.row}>
+          {HOLDING_KINDS.map(k => (
+            <Pressable
+              key={k}
+              accessibilityRole="button"
+              accessibilityState={{ selected: kind === k }}
+              accessibilityLabel={HOLDING_KIND_LABEL[k]}
+              onPress={() => setKind(k)}
+              style={[
+                styles.kind,
+                { paddingVertical: 10 * s, marginRight: k === 'overYear' ? 0 : 6 * s },
+                kind === k && styles.kindSelected,
+              ]}
+            >
+              <Text style={[styles.kindText, { fontSize: 12.5 * s }, kind === k && styles.kindTextSelected]}>
+                {HOLDING_SHORT_LABEL[k]}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+        {kind !== 'underMonth' && (
+          <View style={[styles.row, { marginTop: 8 * s }]}>
+            {kind === 'overYear' && (
+              <>
+                <Input
+                  scale={s}
+                  value={years}
+                  onChangeText={t => setYears(digitsOnly(t, 2))}
+                  keyboardType="number-pad"
+                  placeholder="1"
+                  maxLength={2}
+                  style={[styles.numberBox, { width: 64 * s }]}
+                />
+                <Text style={[styles.unit, { fontSize: 14 * s, marginHorizontal: 8 * s }]}>年</Text>
+              </>
+            )}
+            <Input
+              scale={s}
+              value={months}
+              onChangeText={t => setMonths(digitsOnly(t, 2))}
+              keyboardType="number-pad"
+              placeholder={kind === 'underYear' ? '1' : '0'}
+              maxLength={2}
+              style={[styles.numberBox, { width: 64 * s }]}
+            />
+            <Text style={[styles.unit, { fontSize: 14 * s, marginHorizontal: 8 * s }]}>ヶ月</Text>
+          </View>
+        )}
+        <Hint
+          scale={s}
+          left={kind === 'underMonth' ? '日計りで切った場合もこちら' : kind === 'underYear' ? '1〜11ヶ月' : `1〜${MAX_HOLDING_YEARS}年、0〜11ヶ月`}
+          error={errors.holdingMonths}
+        />
+
+        {/* 損額 */}
+        <Label text="損額" scale={s} />
+        <View style={[styles.row, styles.center]}>
+          <Text style={[styles.minus, { fontSize: 18 * s, marginRight: 8 * s }]}>−</Text>
+          <Input
+            scale={s}
+            value={loss}
+            onChangeText={t => setLoss(digitsOnly(t, 6))}
+            keyboardType="number-pad"
+            placeholder="80"
+            maxLength={6}
+            style={[styles.numberBox, styles.lossBox, { width: 120 * s }]}
+          />
+          <Text style={[styles.unit, { fontSize: 14 * s, marginHorizontal: 8 * s }]}>万円</Text>
+          <View style={styles.flex} />
+          {plannedGrade && (
+            <View style={[styles.gradeTag, { paddingHorizontal: 8 * s, paddingVertical: 4 * s }]}>
+              <Text style={[styles.gradeText, { fontSize: 11.5 * s }]}>{plannedGrade}</Text>
+            </View>
+          )}
+        </View>
+        <Hint scale={s} left="万円単位の整数（1〜999,999）" error={errors.lossManYen} />
+
+        {/* 遺言 */}
+        <Label text="その他（遺言等）" scale={s} />
+        <Input
+          scale={s}
+          value={will}
+          onChangeText={setWill}
+          placeholder="例：含み損は、含まれていない。"
+          multiline
+          style={{ minHeight: 64 * s, textAlignVertical: 'top' }}
+        />
+        <Hint
+          scale={s}
+          left="最後に株が自分に残してくれた言葉"
+          right={`${countChars(will)} / ${GRAVE_LIMITS.will}`}
+          error={errors.will ?? overLimit(will, GRAVE_LIMITS.will, '遺言')}
+        />
+
+        {formError && <Text style={[styles.formError, { fontSize: 12 * s, marginTop: 6 * s }]}>{formError}</Text>}
+        {canBuild === false && !formError && (
+          <Text style={[styles.formError, { fontSize: 12 * s, marginTop: 6 * s }]}>
+            墓は{MAX_GRAVES}基までです。墓じまいをしてから建ててください
+          </Text>
+        )}
+
+        <FramedButton
+          label={saving ? '建てています…' : '墓を建てる'}
+          scale={s}
+          disabled={saving || canBuild === false}
+          onPress={onSubmit}
+          style={{ marginTop: 14 * s }}
+        />
+      </ScrollView>
+    </View>
+  );
+}
+
+// ---- 入力欄の部品 ----
+
+function Label({ text, scale }: { text: string; scale: number }) {
+  return (
+    <Text style={[styles.label, { fontSize: 13.5 * scale, marginTop: 14 * scale, marginBottom: 6 * scale, letterSpacing: 2 * scale }]}>
+      {text}
+    </Text>
+  );
+}
+
+function Input({ scale, style, ...props }: TextInputProps & { scale: number }) {
+  const [focused, setFocused] = useState(false);
+  return (
+    <TextInput
+      placeholderTextColor={COLORS.textFaint}
+      {...props}
+      onFocus={e => {
+        setFocused(true);
+        props.onFocus?.(e);
+      }}
+      onBlur={e => {
+        setFocused(false);
+        props.onBlur?.(e);
+      }}
+      style={[
+        styles.input,
+        { fontSize: 14.5 * scale, paddingHorizontal: 12 * scale, paddingVertical: 9 * scale },
+        focused && styles.inputFocused,
+        style,
+      ]}
+    />
+  );
+}
+
+function Hint({ scale, left, right, error }: { scale: number; left?: string; right?: string; error?: string }) {
+  return (
+    <View style={[styles.hintRow, { marginTop: 4 * scale }]}>
+      <Text style={[error ? styles.error : styles.hint, styles.flex, { fontSize: 10.5 * scale }]}>{error ?? left}</Text>
+      {right && <Text style={[styles.hint, { fontSize: 10.5 * scale, marginLeft: 8 * scale }]}>{right}</Text>}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  dim: {
+    backgroundColor: 'rgba(6, 6, 8, 0.84)',
+  },
+  titleRow: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  back: {
+    position: 'absolute',
+    left: 16,
+    paddingHorizontal: 8,
+  },
+  backText: {
+    color: COLORS.text,
+  },
+  title: {
+    color: COLORS.text,
+    fontFamily: SERIF,
+  },
+  scroll: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  row: {
+    flexDirection: 'row',
+  },
+  center: {
+    alignItems: 'center',
+  },
+  flex: {
+    flex: 1,
+  },
+  label: {
+    color: COLORS.text,
+    fontFamily: SERIF,
+  },
+  input: {
+    color: COLORS.text,
+    fontFamily: SERIF,
+    backgroundColor: COLORS.inputBackground,
+    borderWidth: 1,
+    borderColor: COLORS.inputBorder,
+  },
+  inputFocused: {
+    borderColor: COLORS.inputBorderFocused,
+  },
+  numberBox: {
+    textAlign: 'right',
+  },
+  lossBox: {
+    color: COLORS.danger,
+  },
+  unit: {
+    color: COLORS.text,
+    fontFamily: SERIF,
+    alignSelf: 'center',
+  },
+  minus: {
+    color: COLORS.danger,
+  },
+  hintRow: {
+    flexDirection: 'row',
+  },
+  hint: {
+    color: COLORS.textDim,
+  },
+  error: {
+    color: COLORS.danger,
+  },
+  warning: {
+    color: '#d0a85a',
+  },
+  formError: {
+    color: COLORS.danger,
+    textAlign: 'center',
+  },
+  kind: {
+    flex: 1,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: COLORS.inputBorder,
+    backgroundColor: COLORS.inputBackground,
+  },
+  kindSelected: {
+    borderColor: COLORS.gold,
+    backgroundColor: '#1c1913',
+  },
+  kindText: {
+    color: COLORS.textDim,
+    fontFamily: SERIF,
+  },
+  kindTextSelected: {
+    color: COLORS.goldBright,
+  },
+  gradeTag: {
+    borderWidth: 1,
+    borderColor: COLORS.goldDim,
+  },
+  gradeText: {
+    color: COLORS.gold,
+    fontFamily: SERIF,
+  },
+  suggestions: {
+    marginTop: 4,
+    borderWidth: 1,
+    borderColor: COLORS.inputBorder,
+    backgroundColor: '#101013',
+  },
+  suggestion: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: COLORS.inputBorder,
+  },
+  pressed: {
+    backgroundColor: '#1c1913',
+  },
+  suggestionText: {
+    color: COLORS.text,
+  },
+});

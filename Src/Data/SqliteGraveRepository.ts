@@ -131,6 +131,13 @@ export class SqliteGraveRepository implements GraveRepository {
     return result.rows.map(toVisitLog);
   }
 
+  async deleteAll(): Promise<void> {
+    await this.db.transaction(async tx => {
+      await tx.execute('DELETE FROM visit_logs');
+      await tx.execute('DELETE FROM graves');
+    });
+  }
+
   async getVisitSummary(graveId: string): Promise<VisitSummary> {
     const result = await this.db.execute(
       'SELECT COUNT(*) AS n, MAX(visited_at) AS last FROM visit_logs WHERE grave_id = ?',

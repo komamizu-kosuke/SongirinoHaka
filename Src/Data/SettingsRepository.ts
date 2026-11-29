@@ -61,4 +61,11 @@ export class SettingsRepository {
   setAgreedTermsVersion(version: string): void {
     this.storage.set(KEYS.agreedTermsVersion, version);
   }
+
+  // すべての設定を消して、はじめの状態に戻す（開発時の「全データを消す」用）
+  clearAll(): void {
+    for (const key of Object.values(KEYS)) {
+      this.storage.remove(key);
+    }
+  }
 }
