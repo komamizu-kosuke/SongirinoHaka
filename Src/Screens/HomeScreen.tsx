@@ -28,6 +28,9 @@ import { toScreenX, toScreenY, useViewport } from '../Theme/Viewport';
 
 type Nav = NativeStackNavigationProp<MainStackParamList, 'Home'>;
 
+// 「参拝 N回」の上端（仮想座標）。連続日数・前回のお参りの行のすぐ下
+const VISIT_COUNT_TOP = 204;
+
 export function HomeScreen() {
   const navigation = useNavigation<Nav>();
   const viewport = useViewport();
@@ -79,13 +82,13 @@ export function HomeScreen() {
 
   return (
     <View style={styles.root}>
-      <GraveyardCanvas viewport={viewport} timeOfDay={timeOfDay} scene={scene} />
+      <GraveyardCanvas viewport={viewport} timeOfDay={timeOfDay} scene={scene} visitCountTop={VISIT_COUNT_TOP} />
 
       <AppHeader viewport={viewport} />
 
       {info && (
         <>
-          {/* 上から順に：あいさつ → 連続日数 → 前回のお参り（墓の上に重ならないよう、まとめて流し込む） */}
+          {/* 上から順に：あいさつ → 連続日数と前回のお参り（墓の上に重ならないよう、まとめて流し込む） */}
           <View style={[styles.top, { left: toScreenX(viewport, 22), top: toScreenY(viewport, 100), width: 346 * s }]}>
             <View style={[styles.panel, { paddingVertical: 8 * s, paddingHorizontal: 10 * s }]}>
               <Text style={[styles.welcome, { fontSize: 14.5 * s, letterSpacing: 5 * s }]}>おかえりなさい。</Text>
@@ -94,17 +97,17 @@ export function HomeScreen() {
               </Text>
             </View>
 
+            {/* 左に連続日数、右に前回のお参り */}
             <View style={[styles.chipRow, { marginTop: 6 * s }]}>
               <View style={[styles.chip, { paddingVertical: 3 * s, paddingHorizontal: 7 * s }]}>
                 <Text style={[styles.chipText, { fontSize: 10.5 * s }]}>
                   {info.streakDays > 0 ? `${info.streakDays}日連続お参り中` : '連続お参り 0日'}
                 </Text>
               </View>
+              <Text style={[styles.last, { fontSize: 10 * s }]}>
+                {lastVisit ? `前回のお参り　${formatDateTime(lastVisit)}` : 'この墓には、まだお参りしていません'}
+              </Text>
             </View>
-
-            <Text style={[styles.last, { fontSize: 10 * s, marginTop: 4 * s }]}>
-              {lastVisit ? `前回のお参り　${formatDateTime(lastVisit)}` : 'この墓には、まだお参りしていません'}
-            </Text>
           </View>
           <FramedButton
             label="お参りする"
@@ -161,7 +164,6 @@ const styles = StyleSheet.create({
     fontFamily: SERIF,
   },
   last: {
-    alignSelf: 'flex-end',
     color: COLORS.gold,
     fontFamily: SERIF,
     textShadowColor: 'rgba(0,0,0,0.8)',
@@ -169,7 +171,8 @@ const styles = StyleSheet.create({
   },
   chipRow: {
     flexDirection: 'row',
-    justifyContent: 'flex-start',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   chip: {
     backgroundColor: COLORS.panel,

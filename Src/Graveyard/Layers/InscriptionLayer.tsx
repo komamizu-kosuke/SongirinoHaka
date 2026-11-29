@@ -158,9 +158,11 @@ function layoutPlaque(scene: GraveScene, area: GraveLayout['plaqueText'], colors
 type Props = {
   palette: GraveyardPalette;
   scene: GraveScene;
+  // 「参拝 N回」の上端（仮想座標）。指定しないときは、墓ごとの決まった位置
+  visitCountTop?: number;
 };
 
-function InscriptionLayerBase({ palette, scene }: Props) {
+function InscriptionLayerBase({ palette, scene, visitCountTop }: Props) {
   const layout = GRAVE_LAYOUTS[scene.grade];
   const style = useGraveStyleStore(s => s.nameStyle);
   const isNormal = scene.grade === 'normal';
@@ -213,7 +215,7 @@ function InscriptionLayerBase({ palette, scene }: Props) {
       <Paragraph
         paragraph={visit.paragraph}
         x={layout.visitCount.right - visit.width}
-        y={layout.visitCount.top}
+        y={visitCountTop ?? layout.visitCount.top}
         width={visit.width + 1}
       />
     </Group>
