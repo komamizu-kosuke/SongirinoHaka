@@ -28,8 +28,11 @@ import { toScreenX, toScreenY, useViewport } from '../Theme/Viewport';
 
 type Nav = NativeStackNavigationProp<MainStackParamList, 'Home'>;
 
-// 「参拝 N回」の上端（仮想座標）。前回のお参りのすぐ下（前と同じ間隔）
-const VISIT_COUNT_TOP = 188;
+// 上の表示の左端と幅（仮想座標）
+const TOP_LEFT = 22;
+const TOP_WIDTH = 346;
+// 「参拝 N回」の位置（仮想座標）。前回のお参りのすぐ下で、右端を前回のお参りにそろえる
+const VISIT_COUNT_POS = { right: TOP_LEFT + TOP_WIDTH, top: 188 };
 
 export function HomeScreen() {
   const navigation = useNavigation<Nav>();
@@ -82,14 +85,14 @@ export function HomeScreen() {
 
   return (
     <View style={styles.root}>
-      <GraveyardCanvas viewport={viewport} timeOfDay={timeOfDay} scene={scene} visitCountTop={VISIT_COUNT_TOP} />
+      <GraveyardCanvas viewport={viewport} timeOfDay={timeOfDay} scene={scene} visitCountPos={VISIT_COUNT_POS} />
 
       <AppHeader viewport={viewport} />
 
       {info && (
         <>
           {/* 上から順に：あいさつ → 連続日数と前回のお参り（墓の上に重ならないよう、まとめて流し込む） */}
-          <View style={[styles.top, { left: toScreenX(viewport, 22), top: toScreenY(viewport, 100), width: 346 * s }]}>
+          <View style={[styles.top, { left: toScreenX(viewport, TOP_LEFT), top: toScreenY(viewport, 100), width: TOP_WIDTH * s }]}>
             <View style={[styles.panel, { paddingVertical: 8 * s, paddingHorizontal: 10 * s }]}>
               <Text style={[styles.welcome, { fontSize: 14.5 * s, letterSpacing: 5 * s }]}>おかえりなさい。</Text>
               <Text style={[styles.sub, { fontSize: 11 * s, marginTop: 3 * s }]}>

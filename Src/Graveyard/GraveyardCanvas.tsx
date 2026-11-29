@@ -26,11 +26,11 @@ type Props = {
   // 線香に火が付いているか（お参りの画面で使う）
   incenseLit?: boolean;
   showEmptyPlot?: boolean;
-  // 「参拝 N回」の上端（仮想座標）。再訪時の画面で、上の表示のすぐ下に寄せるときに使う
-  visitCountTop?: number;
+  // 「参拝 N回」の位置（右端と上端、仮想座標）。再訪時の画面で、上の表示にそろえるときに使う
+  visitCountPos?: { right: number; top: number };
 };
 
-export function GraveyardCanvas({ viewport, timeOfDay, scene, incenseLit = false, showEmptyPlot = false, visitCountTop }: Props) {
+export function GraveyardCanvas({ viewport, timeOfDay, scene, incenseLit = false, showEmptyPlot = false, visitCountPos }: Props) {
   const palette = useGraveyardAssets(timeOfDay);
   // 動く部分（霧・煙）が使う時計。画面が表に出ているあいだだけ進む
   const clock = useSceneClock();
@@ -53,7 +53,7 @@ export function GraveyardCanvas({ viewport, timeOfDay, scene, incenseLit = false
             {/* 3 墓本体 */}
             <GraveLayer palette={palette} grade={scene.grade} />
             {/* 4 刻字 */}
-            <InscriptionLayer palette={palette} scene={scene} visitCountTop={visitCountTop} />
+            <InscriptionLayer palette={palette} scene={scene} visitCountPos={visitCountPos} />
             {/* 5 お供え */}
             <OfferingLayer palette={palette} grade={scene.grade} />
             {/* 6 演出 */}
