@@ -1,6 +1,6 @@
 /**
  * 開発時だけ使う：確認用のテストの墓（架空の銘柄）
- * 墓格4種と、すべての項目が最大文字数の墓
+ * 墓格4種（30万・480万・700万・1億8000万）と、すべての項目が最大文字数の墓
  */
 
 import type { GraveInput } from '../Domain/Grave';
@@ -18,7 +18,7 @@ export const TEST_GRAVES: GraveInput[] = [
     productName: '架空ホールディングス',
     causeOfDeath: '決算跨ぎでナンピンし、窓を開けて沈む',
     holdingMonths: 16,
-    lossManYen: 80,
+    lossManYen: 30,
     will: '含み損は、含まれていない。',
   }),
   make({
@@ -37,7 +37,7 @@ export const TEST_GRAVES: GraveInput[] = [
     productName: '夢見バイオ',
     causeOfDeath: '治験失敗でS安3連発',
     holdingMonths: 44,
-    lossManYen: 3200,
+    lossManYen: 700,
     will: '夢は、見るものだ。',
   }),
   make({

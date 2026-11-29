@@ -1,5 +1,5 @@
 /**
- * 壱（100万円以上1000万円未満）：艶のある黒御影の和型墓。卒塔婆と石の柵付き
+ * 壱（50万円以上500万円未満）：艶のある黒御影の和型墓。卒塔婆と石の柵付き
  */
 
 import { Group, LinearGradient, Path, Rect, Skia, vec } from '@shopify/react-native-skia';

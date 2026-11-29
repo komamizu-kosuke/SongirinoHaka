@@ -27,10 +27,10 @@ type Nav = NativeStackNavigationProp<MainStackParamList, 'GraveBuilt'>;
 
 // 墓格の説明（墓格の名前と損額の範囲）
 const GRADE_RANGE: Record<GraveGrade, string> = {
-  normal: '〜100万',
-  ichi: '100万〜1000万',
-  ni: '1000万〜1億',
-  san: '1億〜',
+  normal: '〜50万',
+  ichi: '50万〜500万',
+  ni: '500万〜1000万',
+  san: '1000万〜',
 };
 
 export function GraveBuiltScreen() {

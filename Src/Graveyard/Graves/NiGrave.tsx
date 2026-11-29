@@ -1,5 +1,5 @@
 /**
- * 弐（1000万円以上1億円未満）：和洋型墓石。外柵、墓誌、植え込み付き
+ * 弐（500万円以上1000万円未満）：和洋型墓石。外柵、墓誌、植え込み付き
  */
 
 import { Group, LinearGradient, Oval, Path, Rect, RoundedRect, Skia, vec } from '@shopify/react-native-skia';
