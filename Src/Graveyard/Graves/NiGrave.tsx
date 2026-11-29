@@ -51,6 +51,11 @@ export function NiGrave() {
         <Vase key={i} box={v} colors={GRANITE} />
       ))}
       <WaterBowl box={L.waterBowl} colors={GRANITE} />
+      {/* 香炉台：香炉の下から階段の上段までを支える石の台（香炉が宙に浮かないようにする） */}
+      <Stone
+        box={{ x: L.censer.x + 6, y: L.censer.y + L.censer.height - 2, width: L.censer.width - 12, height: 596 - (L.censer.y + L.censer.height) + 2 }}
+        colors={GRANITE}
+      />
       <Censer box={L.censer} colors={GRANITE_DARK} />
       <Rect x={0} y={644} width={390} height={2} color="#00000055" />
     </Group>
