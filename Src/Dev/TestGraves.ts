@@ -50,7 +50,7 @@ export const TEST_GRAVES: GraveInput[] = [
     will: '市場は、いつもそこにある。',
   }),
   make({
-    // すべての項目が最大の文字数（墓名は 7文字＋口之墓 で10文字）
+    // すべての項目が最大の文字数（墓名は 7文字＋之墓 で9文字）
     kind: 'fund',
     securityCode: null,
     productName: 'あ'.repeat(20) + 'ＡＢＣＤＥＦＧＨＩＪ' + 'ー'.repeat(10),

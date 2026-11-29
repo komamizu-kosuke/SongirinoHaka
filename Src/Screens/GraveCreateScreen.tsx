@@ -4,7 +4,7 @@
  * - 証券コードを4桁入れると、内蔵の銘柄一覧から銘柄名を入れる。名前の一部で探すこともできる
  * - 種類（株式／投資信託／その他）を選ぶ。銘柄一覧から選んだときは株式にする
  * - 墓に刻む名前（最大7文字・必須）は、銘柄名を入れたあとに出す。案を入れておき、利用者が書き換えられる
- *   後ろに種類の「株之墓」「口之墓」「之墓」が付く。完成した墓名を下に表示する
+ *   後ろに種類の「株之墓」「之墓」が付く。完成した墓名を下に表示する
  * - 損額に合わせて、予定の墓格を表示する
  * - 同じ銘柄の墓があるときは警告だけ出し、建てるのは許す
  * - 入力の上限は、画面（上限を超えたら知らせて保存しない）と保存処理（GraveService）の両方でかける
@@ -76,7 +76,7 @@ export function GraveCreateScreen() {
   const [code, setCode] = useState('');
   const [codeStatus, setCodeStatus] = useState<'none' | 'found' | 'notFound'>('none');
   const [productName, setProductName] = useState('');
-  // 種類（株式／投資信託／その他）。墓名の後ろの「株之墓」「口之墓」「之墓」が決まる
+  // 種類（株式／投資信託／その他）。墓名の後ろの「株之墓」「之墓」が決まる
   const [graveKind, setGraveKind] = useState<GraveKind>('stock');
   // 墓に刻む名前（最大7文字）。銘柄名を入れると案が入り、利用者が書き換えられる
   const [graveName, setGraveName] = useState('');

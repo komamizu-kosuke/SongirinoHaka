@@ -55,7 +55,7 @@ describe('墓の表示情報', () => {
 
   test.each([
     ['stock', '株之墓'],
-    ['fund', '口之墓'],
+    ['fund', '之墓'],
     ['other', '之墓'],
   ] as const)('種類 %s の墓は「%s」', (kind, suffix) => {
     expect(toGraveScene({ ...grave, kind }, 0).suffix).toBe(suffix);

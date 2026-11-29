@@ -12,7 +12,7 @@ export type GraveScene = {
   grade: GraveGrade;
   // 墓に刻む名前（利用者が決めた、最大7文字）
   baseName: string;
-  // 種類から決まる「株之墓」「口之墓」「之墓」
+  // 種類から決まる「株之墓」「之墓」
   suffix: string;
   // 台に刻む2行
   productName: string;

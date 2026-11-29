@@ -8,12 +8,12 @@ import type { GraveKind } from './GraveKind';
 // 墓（保存されている1基）
 export type Grave = {
   id: string;
-  // 種類（株式／投資信託／その他）。墓名の後ろの「株之墓」「口之墓」「之墓」が決まる
+  // 種類（株式／投資信託／その他）。墓名の後ろの「株之墓」「之墓」が決まる
   kind: GraveKind;
   // 証券コード。英数字4桁（半角・大文字）。空欄なら null
   securityCode: string | null;
   productName: string;
-  // 墓名の「銘柄名の部分」（12文字以内、編集可）。表示するときは fullGraveName で後ろの言葉を付ける
+  // 墓に刻む名前（利用者が決める、7文字以内）。表示するときは fullGraveName で後ろの言葉を付ける
   graveName: string;
   causeOfDeath: string;
   holdingMonths: number;
