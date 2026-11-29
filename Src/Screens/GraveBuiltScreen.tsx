@@ -16,6 +16,7 @@ import { GraveyardCanvas } from '../Graveyard/GraveyardCanvas';
 import { toGraveScene } from '../Graveyard/GraveScene';
 import { useTimeOfDay } from '../Graveyard/TimeOfDay';
 import { useGrave } from '../Hooks/UseGrave';
+import { resetToEntry } from '../Navigation/NavigationRef';
 import type { MainStackParamList } from '../Navigation/Types';
 import { COLORS, SERIF } from '../Theme/Colors';
 import { toScreenX, toScreenY, useViewport } from '../Theme/Viewport';
@@ -82,7 +83,7 @@ export function GraveBuiltScreen() {
         <GraveMissing
           message={state.status === 'missing' ? '墓が見つかりません。' : '墓を読み込めませんでした。'}
           scale={s}
-          onBack={() => navigation.popToTop()}
+          onBack={() => resetToEntry()}
         />
       )}
     </View>

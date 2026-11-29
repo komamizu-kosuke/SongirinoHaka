@@ -1,0 +1,192 @@
+/**
+ * 画面6-1 墓じまい選択
+ * 前の画面の上に重ね、下からシートを出して墓を選ぶ
+ * 「（墓名）をしまいます。誓いを破り、再びこの銘柄に触れますか？」→「墓をしまう」「やめておく」
+ * 墓じまいは取り消せない（墓とお参りログを一緒に消す）ので、必ずこの確認を挟む
+ */
+
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FramedButton } from '../Components/FramedButton';
+import { GraveListItem } from '../Components/GraveListItem';
+import { getGraveService } from '../Data/AppData';
+import type { Grave } from '../Domain/Grave';
+import type { MainStackParamList } from '../Navigation/Types';
+import { useCurrentGraveStore } from '../Store/CurrentGraveStore';
+import { useDataVersionStore } from '../Store/DataVersionStore';
+import { COLORS, SERIF } from '../Theme/Colors';
+import { useViewport } from '../Theme/Viewport';
+
+type Nav = NativeStackNavigationProp<MainStackParamList, 'CloseGrave'>;
+
+export function CloseGraveScreen() {
+  const navigation = useNavigation<Nav>();
+  const insets = useSafeAreaInsets();
+  const { scale } = useViewport();
+  const s = Math.min(scale, 1.1);
+  const bump = useDataVersionStore(st => st.bump);
+  const currentId = useCurrentGraveStore(st => st.graveId);
+  const [graves, setGraves] = useState<Grave[] | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const slide = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.timing(slide, { toValue: 1, duration: 260, useNativeDriver: true }).start();
+  }, [slide]);
+
+  useEffect(() => {
+    let alive = true;
+    getGraveService()
+      .then(sv => sv.listGraves())
+      .then(list => {
+        if (!alive) {
+          return;
+        }
+        setGraves(list);
+        // 今表示している墓があれば、はじめから選んでおく
+        if (currentId && list.some(g => g.id === currentId)) {
+          setSelectedId(currentId);
+        }
+      })
+      .catch(() => alive && setGraves([]));
+    return () => {
+      alive = false;
+    };
+  }, [currentId]);
+
+  const selected = graves?.find(g => g.id === selectedId) ?? null;
+
+  const onClose = async () => {
+    if (!selected || busy) {
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const service = await getGraveService();
+      const ok = await service.closeGrave(selected.id);
+      if (!ok) {
+        setError('墓が見つかりませんでした');
+        return;
+      }
+      const remaining = (await service.listGraves()).length;
+      bump();
+      navigation.replace('CloseGraveDone', { productName: selected.productName, remaining });
+    } catch {
+      setError('墓じまいできませんでした。もう一度お試しください');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const translateY = slide.interpolate({ inputRange: [0, 1], outputRange: [500, 0] });
+
+  return (
+    <View style={styles.root}>
+      {/* 後ろの画面を暗くする。触ると閉じる */}
+      <Pressable accessibilityLabel="閉じる" style={StyleSheet.absoluteFill} onPress={() => navigation.goBack()}>
+        <Animated.View style={[StyleSheet.absoluteFill, styles.dim, { opacity: slide }]} />
+      </Pressable>
+
+      <Animated.View
+        style={[
+          styles.sheet,
+          {
+            paddingHorizontal: 20 * s,
+            paddingTop: 10 * s,
+            paddingBottom: insets.bottom + 18 * s,
+            transform: [{ translateY }],
+          },
+        ]}
+      >
+        <View style={[styles.handle, { marginBottom: 14 * s }]} />
+        <Text style={[styles.title, { fontSize: 18 * s, letterSpacing: 8 * s }]}>墓じまい</Text>
+        <Text style={[styles.sub, { fontSize: 12 * s, marginTop: 6 * s, marginBottom: 12 * s }]}>
+          墓をしまう銘柄を選んでください
+        </Text>
+
+        <ScrollView style={[styles.list, { maxHeight: 220 * s }]}>
+          {graves?.map(g => (
+            <GraveListItem key={g.id} grave={g} selected={g.id === selectedId} scale={s} onPress={() => setSelectedId(g.id)} />
+          ))}
+        </ScrollView>
+
+        <Text style={[styles.confirm, { fontSize: 13 * s, lineHeight: 22 * s, marginTop: 14 * s, minHeight: 44 * s }]}>
+          {selected
+            ? `「${selected.graveName}」をしまいます。\n誓いを破り、再びこの銘柄に触れますか？`
+            : '墓を選んでください'}
+        </Text>
+        {error && <Text style={[styles.error, { fontSize: 12 * s }]}>{error}</Text>}
+
+        <FramedButton
+          label={busy ? 'しまっています…' : '墓をしまう'}
+          scale={s}
+          tone="danger"
+          disabled={!selected || busy}
+          onPress={onClose}
+          style={{ marginTop: 12 * s }}
+        />
+        <FramedButton
+          label="やめておく"
+          scale={s}
+          tone="muted"
+          onPress={() => navigation.goBack()}
+          style={{ marginTop: 10 * s }}
+        />
+      </Animated.View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    justifyContent: 'flex-end',
+  },
+  dim: {
+    backgroundColor: 'rgba(0,0,0,0.6)',
+  },
+  sheet: {
+    backgroundColor: '#0c0c0e',
+    borderTopLeftRadius: 18,
+    borderTopRightRadius: 18,
+    borderTopWidth: 1,
+    borderColor: '#3a3428',
+  },
+  handle: {
+    alignSelf: 'center',
+    width: 40,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: '#4a4538',
+  },
+  title: {
+    color: '#d88a72',
+    fontFamily: SERIF,
+    textAlign: 'center',
+  },
+  sub: {
+    color: COLORS.textDim,
+    fontFamily: SERIF,
+    textAlign: 'center',
+  },
+  list: {
+    flexGrow: 0,
+    borderWidth: 1,
+    borderColor: '#2a2823',
+  },
+  confirm: {
+    color: COLORS.text,
+    fontFamily: SERIF,
+    textAlign: 'center',
+  },
+  error: {
+    color: COLORS.danger,
+    textAlign: 'center',
+  },
+});

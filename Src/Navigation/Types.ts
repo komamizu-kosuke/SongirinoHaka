@@ -6,14 +6,26 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 
 export type MainStackParamList = {
+  // 起動時の振り分け（利用規約の同意 → 画面1 か 画面7）
+  Boot: undefined;
+  // 利用規約（consent：初回起動時の同意 / read：サイドバーから読む）
+  Terms: { mode: 'consent' | 'read' };
+  // このアプリについて
+  About: undefined;
   // 1 初期画面
   Start: undefined;
+  // 7 再訪時の初期画面
+  Home: undefined;
   // 2 墓を作成
   GraveCreate: undefined;
   // 3 墓が建つ
   GraveBuilt: { graveId: string };
   // 4 お参り
   Visit: { graveId: string };
+  // 6-1 墓じまい選択（下から出るシート）
+  CloseGrave: undefined;
+  // 6-2 墓じまい完了
+  CloseGraveDone: { productName: string; remaining: number };
 };
 
 export type RootDrawerParamList = {

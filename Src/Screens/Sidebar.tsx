@@ -1,0 +1,209 @@
+/**
+ * 画面5 サイドバー（墓地案内）
+ * - 墓の一覧（○/30基、損額の大きい順。墓名と損額）。選ぶとその墓のお参りへ
+ * - 新規の墓を建設（30基あるときは押せない）、墓じまいをする
+ * - お鈴の音 あり／なし（利用規約の上。手順1で決めた場所）
+ * - 利用規約、このアプリについて、アプリを終了
+ */
+
+import { useCallback, useEffect, useState } from 'react';
+import { BackHandler, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import type { DrawerContentComponentProps } from '@react-navigation/drawer';
+import { useDrawerStatus } from '@react-navigation/drawer';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FramedButton } from '../Components/FramedButton';
+import { GraveListItem } from '../Components/GraveListItem';
+import { getGraveService, getSettings } from '../Data/AppData';
+import type { Grave } from '../Domain/Grave';
+import { MAX_GRAVES } from '../Domain/GraveRules';
+import { useCurrentGraveStore } from '../Store/CurrentGraveStore';
+import { useDataVersionStore } from '../Store/DataVersionStore';
+import { COLORS, SERIF } from '../Theme/Colors';
+import { useViewport } from '../Theme/Viewport';
+
+export function Sidebar({ navigation }: DrawerContentComponentProps) {
+  const insets = useSafeAreaInsets();
+  const { scale } = useViewport();
+  const s = Math.min(scale, 1.1);
+  const status = useDrawerStatus();
+  const version = useDataVersionStore(st => st.version);
+  const currentId = useCurrentGraveStore(st => st.graveId);
+  const [graves, setGraves] = useState<Grave[] | null>(null);
+  const [sound, setSound] = useState(() => getSettings().getSoundEnabled());
+
+  // サイドバーを開いたときと、データが変わったときに読み直す
+  useEffect(() => {
+    if (status !== 'open') {
+      return;
+    }
+    let alive = true;
+    getGraveService()
+      .then(sv => sv.listGraves())
+      .then(list => alive && setGraves(list))
+      .catch(() => alive && setGraves([]));
+    setSound(getSettings().getSoundEnabled());
+    return () => {
+      alive = false;
+    };
+  }, [status, version]);
+
+  const goMain = useCallback(
+    (screen: 'Visit' | 'GraveCreate' | 'CloseGrave' | 'About' | 'Terms', params?: object) => {
+      navigation.closeDrawer();
+      navigation.navigate('Main', { screen, params });
+    },
+    [navigation],
+  );
+
+  const onToggleSound = (value: boolean) => {
+    setSound(value);
+    getSettings().setSoundEnabled(value);
+  };
+
+  const count = graves?.length ?? 0;
+  const canBuild = graves !== null && count < MAX_GRAVES;
+
+  return (
+    <View style={[styles.root, { paddingTop: insets.top + 20 * s, paddingBottom: insets.bottom + 16 * s }]}>
+      <View style={styles.headerRow}>
+        <Text style={[styles.title, { fontSize: 18 * s, letterSpacing: 6 * s }]}>墓地案内</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="サイドバーを閉じる" hitSlop={12} onPress={() => navigation.closeDrawer()}>
+          <Text style={[styles.close, { fontSize: 22 * s }]}>×</Text>
+        </Pressable>
+      </View>
+
+      <View style={[styles.subRow, { marginTop: 22 * s, marginBottom: 8 * s }]}>
+        <Text style={[styles.sub, { fontSize: 12 * s, letterSpacing: 1.5 * s }]}>お参りする墓を選択</Text>
+        <Text style={[styles.sub, { fontSize: 12 * s }]}>
+          {count} / {MAX_GRAVES}
+        </Text>
+      </View>
+
+      <ScrollView style={[styles.list, { maxHeight: 400 * s }]} contentContainerStyle={styles.listContent}>
+        {graves !== null && graves.length === 0 && (
+          <Text style={[styles.empty, { fontSize: 12 * s, padding: 14 * s }]}>まだ墓が建てられていません</Text>
+        )}
+        {graves?.map(g => (
+          <GraveListItem
+            key={g.id}
+            grave={g}
+            selected={g.id === currentId}
+            scale={s}
+            onPress={() => goMain('Visit', { graveId: g.id })}
+          />
+        ))}
+      </ScrollView>
+
+      <FramedButton
+        label="＋ 新規の墓を建設"
+        scale={s}
+        fontSize={14}
+        disabled={!canBuild}
+        onPress={() => goMain('GraveCreate')}
+        style={{ marginTop: 16 * s }}
+      />
+      {graves !== null && !canBuild && (
+        <Text style={[styles.note, { fontSize: 11 * s, marginTop: 6 * s }]}>
+          墓は{MAX_GRAVES}基までです。墓じまいをしてから建ててください
+        </Text>
+      )}
+      <FramedButton
+        label="墓じまいをする"
+        scale={s}
+        fontSize={14}
+        disabled={count === 0}
+        onPress={() => goMain('CloseGrave')}
+        tone="danger"
+        style={{ marginTop: 10 * s }}
+      />
+
+      <View style={styles.flex} />
+
+      <View style={[styles.rule, { marginBottom: 10 * s }]} />
+      <View style={[styles.soundRow, { marginBottom: 6 * s }]}>
+        <Text style={[styles.link, { fontSize: 13 * s }]}>お鈴の音　{sound ? 'あり' : 'なし'}</Text>
+        <Switch
+          accessibilityLabel="お鈴の音"
+          value={sound}
+          onValueChange={onToggleSound}
+          trackColor={{ false: '#3a3a3a', true: '#6e5d3c' }}
+          thumbColor={sound ? COLORS.gold : '#8a8a8a'}
+        />
+      </View>
+      <Pressable accessibilityRole="link" onPress={() => goMain('Terms', { mode: 'read' })} hitSlop={6}>
+        <Text style={[styles.link, { fontSize: 13 * s, paddingVertical: 8 * s }]}>利用規約</Text>
+      </Pressable>
+      <Pressable accessibilityRole="link" onPress={() => goMain('About')} hitSlop={6}>
+        <Text style={[styles.link, { fontSize: 13 * s, paddingVertical: 8 * s }]}>このアプリについて</Text>
+      </Pressable>
+      <FramedButton
+        label="アプリを終了"
+        scale={s}
+        fontSize={13}
+        onPress={() => BackHandler.exitApp()}
+        tone="muted"
+        style={{ marginTop: 10 * s }}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    paddingHorizontal: 20,
+    backgroundColor: COLORS.background,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  title: {
+    color: COLORS.text,
+    fontFamily: SERIF,
+  },
+  close: {
+    color: COLORS.textDim,
+  },
+  subRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  sub: {
+    color: COLORS.textDim,
+    fontFamily: SERIF,
+  },
+  list: {
+    flexGrow: 0,
+    borderWidth: 1,
+    borderColor: '#2a2823',
+  },
+  listContent: {
+    flexGrow: 0,
+  },
+  empty: {
+    color: COLORS.textFaint,
+    textAlign: 'center',
+  },
+  note: {
+    color: COLORS.textDim,
+    textAlign: 'center',
+  },
+  flex: {
+    flex: 1,
+  },
+  rule: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: COLORS.panelBorder,
+  },
+  soundRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  link: {
+    color: COLORS.textDim,
+    fontFamily: SERIF,
+  },
+});

@@ -8,6 +8,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import type { Grave } from '../Domain/Grave';
 import { getGraveService } from '../Data/AppData';
 import type { VisitSummary } from '../Data/GraveRepository';
+import { useCurrentGraveStore } from '../Store/CurrentGraveStore';
 import { useDataVersionStore } from '../Store/DataVersionStore';
 
 export type GraveState =
@@ -22,7 +23,14 @@ export function useGrave(graveId: string): { state: GraveState; reload: () => vo
   const [tick, setTick] = useState(0);
   const reload = useCallback(() => setTick(t => t + 1), []);
 
-  useFocusEffect(reload);
+  // 画面が表に出たら読み直し、サイドバーで「今表示している墓」として目立たせる
+  const setCurrent = useCurrentGraveStore(s => s.setGraveId);
+  useFocusEffect(
+    useCallback(() => {
+      reload();
+      setCurrent(graveId);
+    }, [reload, setCurrent, graveId]),
+  );
 
   useEffect(() => {
     let alive = true;

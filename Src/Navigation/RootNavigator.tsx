@@ -1,30 +1,30 @@
 /**
  * 画面遷移の全体
- * - サイドバー：React Navigation の Drawer（中身は手順8の後半で作る。今は枠だけ）
- * - 画面：React Navigation のスタック（1 初期画面 → 2 墓を作成 → 3 墓が建つ → 4 お参り）
+ * - サイドバー：React Navigation の Drawer（画面5）
+ * - 画面：React Navigation のスタック
+ *   起動 → （利用規約の同意）→ 画面1 か 画面7 → 2 墓を作成 → 3 墓が建つ → 4 お参り
+ *   サイドバーから → 6-1 墓じまい選択 → 6-2 墓じまい完了 → 起動時と同じ振り分け
  */
 
-import { createNavigationContainerRef, DarkTheme, NavigationContainer, type Theme } from '@react-navigation/native';
+import { DarkTheme, NavigationContainer, type Theme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createDrawerNavigator } from '@react-navigation/drawer';
 import type { ReactNode } from 'react';
 import { COLORS } from '../Theme/Colors';
 import { useViewport } from '../Theme/Viewport';
-import { StartScreen } from '../Screens/StartScreen';
-import { GraveCreateScreen } from '../Screens/GraveCreateScreen';
+import { AboutScreen } from '../Screens/AboutScreen';
+import { BootScreen } from '../Screens/BootScreen';
+import { CloseGraveDoneScreen } from '../Screens/CloseGraveDoneScreen';
+import { CloseGraveScreen } from '../Screens/CloseGraveScreen';
 import { GraveBuiltScreen } from '../Screens/GraveBuiltScreen';
+import { GraveCreateScreen } from '../Screens/GraveCreateScreen';
+import { HomeScreen } from '../Screens/HomeScreen';
+import { Sidebar } from '../Screens/Sidebar';
+import { StartScreen } from '../Screens/StartScreen';
+import { TermsScreen } from '../Screens/TermsScreen';
 import { VisitScreen } from '../Screens/VisitScreen';
-import { SidebarPlaceholder } from './SidebarPlaceholder';
+import { navigationRef } from './NavigationRef';
 import type { MainStackParamList, RootDrawerParamList } from './Types';
-
-export const navigationRef = createNavigationContainerRef<RootDrawerParamList>();
-
-// 初期画面に戻す（開発用の機能でデータを変えたあとなど）
-export function resetToStart(): void {
-  if (navigationRef.isReady()) {
-    navigationRef.reset({ index: 0, routes: [{ name: 'Main', params: { screen: 'Start' } }] });
-  }
-}
 
 const Stack = createNativeStackNavigator<MainStackParamList>();
 const Drawer = createDrawerNavigator<RootDrawerParamList>();
@@ -37,17 +37,28 @@ const THEME: Theme = {
 function MainStack() {
   return (
     <Stack.Navigator
-      initialRouteName="Start"
+      initialRouteName="Boot"
       screenOptions={{
         headerShown: false,
         animation: 'fade',
         contentStyle: { backgroundColor: COLORS.background },
       }}
     >
+      <Stack.Screen name="Boot" component={BootScreen} />
+      <Stack.Screen name="Terms" component={TermsScreen} />
+      <Stack.Screen name="About" component={AboutScreen} />
       <Stack.Screen name="Start" component={StartScreen} />
+      <Stack.Screen name="Home" component={HomeScreen} />
       <Stack.Screen name="GraveCreate" component={GraveCreateScreen} />
       <Stack.Screen name="GraveBuilt" component={GraveBuiltScreen} />
       <Stack.Screen name="Visit" component={VisitScreen} />
+      {/* 墓じまい選択は、前の画面の上に重ねて、下からシートを出す */}
+      <Stack.Screen
+        name="CloseGrave"
+        component={CloseGraveScreen}
+        options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }}
+      />
+      <Stack.Screen name="CloseGraveDone" component={CloseGraveDoneScreen} />
     </Stack.Navigator>
   );
 }
@@ -57,14 +68,14 @@ export function RootNavigator({ children }: { children?: ReactNode }) {
   return (
     <NavigationContainer ref={navigationRef} theme={THEME}>
       <Drawer.Navigator
-        drawerContent={SidebarPlaceholder}
+        drawerContent={props => <Sidebar {...props} />}
         screenOptions={{
           headerShown: false,
           drawerType: 'front',
           overlayColor: 'rgba(0,0,0,0.6)',
           drawerStyle: {
             backgroundColor: COLORS.background,
-            width: Math.min(320, 300 * viewport.scale),
+            width: Math.min(340, 310 * viewport.scale),
             borderRightWidth: 1,
             borderRightColor: COLORS.panelBorder,
           },

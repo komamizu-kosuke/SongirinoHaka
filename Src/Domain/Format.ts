@@ -20,6 +20,11 @@ export function formatLoss(lossManYen: number): string {
   return man === 0 ? `−${oku}億円` : `−${oku}億${withCommas(man)}万円`;
 }
 
+// 一覧用の短い損額（「−80万」「−1億8,000万」）
+export function formatLossShort(lossManYen: number): string {
+  return formatLoss(lossManYen).replace(/円$/, '');
+}
+
 // 日時を「2026/11/29 22:14」の形にする（端末の時刻）
 export function formatDateTime(ms: number): string {
   const d = new Date(ms);

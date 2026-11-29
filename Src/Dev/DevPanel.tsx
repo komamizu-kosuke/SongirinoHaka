@@ -17,7 +17,7 @@ import type { Grave } from '../Domain/Grave';
 import { getGraveGrade, GRAVE_GRADE_LABEL } from '../Domain/GraveGrade';
 import { MAX_GRAVES } from '../Domain/GraveRules';
 import { offsetForClock } from '../Graveyard/TimeOfDay';
-import { navigationRef, resetToStart } from '../Navigation/RootNavigator';
+import { navigationRef, resetToEntry } from '../Navigation/NavigationRef';
 import { useTimeOfDayStore } from '../Store/TimeOfDayStore';
 import { useDataVersionStore } from '../Store/DataVersionStore';
 import { COLORS } from '../Theme/Colors';
@@ -79,6 +79,8 @@ export function DevPanel() {
         }
       }
       bump();
+      // 墓ができたので、起動時と同じ振り分け（画面7）へ
+      resetToEntry();
       setMessage(`テスト用の墓を${built}基建てました（上限${MAX_GRAVES}基）`);
     } catch (e) {
       setMessage(`作れませんでした：${e instanceof Error ? e.message : String(e)}`);
@@ -96,7 +98,7 @@ export function DevPanel() {
             const service = await getGraveService();
             await service.deleteAllData();
             bump();
-            resetToStart();
+            resetToEntry();
             setMessage('全データを消しました');
           } catch (e) {
             setMessage(`消せませんでした：${e instanceof Error ? e.message : String(e)}`);

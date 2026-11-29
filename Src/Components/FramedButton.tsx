@@ -14,9 +14,11 @@ type Props = {
   style?: StyleProp<ViewStyle>;
   // 文字の大きさ（仮想の座標での大きさ）
   fontSize?: number;
+  // 色合い（gold：通常 / danger：墓じまいなど / muted：控えめ）
+  tone?: 'gold' | 'danger' | 'muted';
 };
 
-export function FramedButton({ label, onPress, disabled = false, scale, style, fontSize = 16 }: Props) {
+export function FramedButton({ label, onPress, disabled = false, scale, style, fontSize = 16, tone = 'gold' }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -26,6 +28,8 @@ export function FramedButton({ label, onPress, disabled = false, scale, style, f
       style={({ pressed }) => [
         styles.button,
         { paddingVertical: 15 * scale },
+        tone === 'danger' && styles.dangerFrame,
+        tone === 'muted' && styles.mutedFrame,
         disabled && styles.disabled,
         pressed && !disabled && styles.pressed,
         style,
@@ -35,6 +39,8 @@ export function FramedButton({ label, onPress, disabled = false, scale, style, f
         style={[
           styles.label,
           { fontSize: fontSize * scale, letterSpacing: fontSize * 0.45 * scale },
+          tone === 'danger' && styles.dangerLabel,
+          tone === 'muted' && styles.mutedLabel,
           disabled && styles.labelDisabled,
         ]}
         numberOfLines={1}
@@ -64,6 +70,18 @@ const styles = StyleSheet.create({
   label: {
     color: COLORS.goldBright,
     fontFamily: SERIF,
+  },
+  dangerFrame: {
+    borderColor: '#7a4234',
+  },
+  mutedFrame: {
+    borderColor: '#3a3730',
+  },
+  dangerLabel: {
+    color: '#d88a72',
+  },
+  mutedLabel: {
+    color: COLORS.textDim,
   },
   labelDisabled: {
     color: COLORS.textFaint,

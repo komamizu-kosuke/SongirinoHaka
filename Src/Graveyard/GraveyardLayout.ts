@@ -98,7 +98,7 @@ export const GRAVE_LAYOUTS: Record<GraveGrade, GraveLayout> = {
     waterBowl: { x: 146, y: 596, width: 44, height: 10 },
     censer: { x: 200, y: 586, width: 46, height: 21 },
     incenseTip: { x: 223, y: 572 },
-    visitCount: { right: 380, top: 178 },
+    visitCount: { right: 380, top: 212 },
   },
 };
 
