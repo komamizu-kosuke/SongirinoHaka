@@ -28,8 +28,8 @@ import { toScreenX, toScreenY, useViewport } from '../Theme/Viewport';
 
 type Nav = NativeStackNavigationProp<MainStackParamList, 'Home'>;
 
-// 「参拝 N回」の上端（仮想座標）。連続日数・前回のお参りの行のすぐ下
-const VISIT_COUNT_TOP = 204;
+// 「参拝 N回」の上端（仮想座標）。前回のお参りのすぐ下（前と同じ間隔）
+const VISIT_COUNT_TOP = 188;
 
 export function HomeScreen() {
   const navigation = useNavigation<Nav>();
