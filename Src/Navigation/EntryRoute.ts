@@ -7,7 +7,7 @@
 
 import type { GraveService } from '../Data/GraveService';
 import type { SettingsRepository } from '../Data/SettingsRepository';
-import { TERMS_VERSION } from '../Texts/Terms';
+import { TERMS_VERSION } from '../Texts/Documents';
 
 export type EntryRoute = 'TermsConsent' | 'Start' | 'Home';
 

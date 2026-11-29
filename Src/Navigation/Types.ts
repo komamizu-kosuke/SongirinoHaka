@@ -12,6 +12,8 @@ export type MainStackParamList = {
   Terms: { mode: 'consent' | 'read' };
   // このアプリについて
   About: undefined;
+  // プライバシーポリシー
+  PrivacyPolicy: undefined;
   // 1 初期画面
   Start: undefined;
   // 7 再訪時の初期画面

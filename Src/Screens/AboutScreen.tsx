@@ -1,6 +1,6 @@
 /**
  * このアプリについて
- * 目的、通信しないこと、データは端末内だけ、投資助言ではないこと、内蔵の銘柄一覧の日付
+ * 目的、使い方、墓に記す名前の意味、投資助言ではないこと、データは端末内だけ、広告、内蔵の銘柄一覧の日付
  */
 
 import { StyleSheet, Text, View } from 'react-native';
@@ -8,7 +8,7 @@ import { useNavigation } from '@react-navigation/native';
 import { DocumentHeader } from '../Components/DocumentHeader';
 import { DocumentView } from '../Components/DocumentView';
 import { getStockListUpdatedAt } from '../Data/StockListRepository';
-import { ABOUT_SECTIONS } from '../Texts/Terms';
+import { ABOUT } from '../Texts/Documents';
 import { COLORS, SERIF } from '../Theme/Colors';
 import { useViewport } from '../Theme/Viewport';
 
@@ -21,7 +21,7 @@ export function AboutScreen() {
     <View style={styles.root}>
       <DocumentHeader title="このアプリについて" scale={s} onBack={() => navigation.goBack()} />
       <DocumentView
-        sections={ABOUT_SECTIONS}
+        document={ABOUT}
         scale={s}
         footer={
           <Text style={[styles.note, { fontSize: 11.5 * s, marginTop: 16 * s, lineHeight: 19 * s }]}>

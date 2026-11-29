@@ -3,7 +3,7 @@
  * - 墓の一覧（○/30基、損額の大きい順。墓名と損額）。選ぶとその墓のお参りへ
  * - 新規の墓を建設（30基あるときは押せない）、墓じまいをする
  * - お鈴の音 あり／なし（利用規約の上。手順1で決めた場所）
- * - 利用規約、このアプリについて、アプリを終了（確認してから閉じる）
+ * - 利用規約、このアプリについて、プライバシーポリシー、アプリを終了（確認してから閉じる）
  */
 
 import { useCallback, useEffect, useState } from 'react';
@@ -48,7 +48,7 @@ export function Sidebar({ navigation }: DrawerContentComponentProps) {
   }, [status, version]);
 
   const goMain = useCallback(
-    (screen: 'Visit' | 'GraveCreate' | 'CloseGrave' | 'About' | 'Terms', params?: object) => {
+    (screen: 'Visit' | 'GraveCreate' | 'CloseGrave' | 'About' | 'Terms' | 'PrivacyPolicy', params?: object) => {
       navigation.closeDrawer();
       navigation.navigate('Main', { screen, params });
     },
@@ -143,6 +143,9 @@ export function Sidebar({ navigation }: DrawerContentComponentProps) {
       </Pressable>
       <Pressable accessibilityRole="link" onPress={() => goMain('About')} hitSlop={6}>
         <Text style={[styles.link, { fontSize: 13 * s, paddingVertical: 8 * s }]}>このアプリについて</Text>
+      </Pressable>
+      <Pressable accessibilityRole="link" onPress={() => goMain('PrivacyPolicy')} hitSlop={6}>
+        <Text style={[styles.link, { fontSize: 13 * s, paddingVertical: 8 * s }]}>プライバシーポリシー</Text>
       </Pressable>
       <FramedButton
         label="アプリを終了"

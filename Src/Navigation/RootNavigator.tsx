@@ -20,6 +20,7 @@ import { GraveBuiltScreen } from '../Screens/GraveBuiltScreen';
 import { GraveCreateScreen } from '../Screens/GraveCreateScreen';
 import { HomeScreen } from '../Screens/HomeScreen';
 import { MemorialScreen } from '../Screens/MemorialScreen';
+import { PrivacyPolicyScreen } from '../Screens/PrivacyPolicyScreen';
 import { Sidebar } from '../Screens/Sidebar';
 import { StartScreen } from '../Screens/StartScreen';
 import { TermsScreen } from '../Screens/TermsScreen';
@@ -48,6 +49,7 @@ function MainStack() {
       <Stack.Screen name="Boot" component={BootScreen} />
       <Stack.Screen name="Terms" component={TermsScreen} />
       <Stack.Screen name="About" component={AboutScreen} />
+      <Stack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} />
       <Stack.Screen name="Start" component={StartScreen} />
       <Stack.Screen name="Home" component={HomeScreen} />
       <Stack.Screen name="GraveCreate" component={GraveCreateScreen} />

@@ -14,7 +14,7 @@ import { FramedButton } from '../Components/FramedButton';
 import { getSettings } from '../Data/AppData';
 import { resetToEntry } from '../Navigation/NavigationRef';
 import type { MainStackParamList } from '../Navigation/Types';
-import { TERMS_SECTIONS, TERMS_VERSION } from '../Texts/Terms';
+import { TERMS, TERMS_VERSION } from '../Texts/Documents';
 import { COLORS } from '../Theme/Colors';
 import { useViewport } from '../Theme/Viewport';
 
@@ -42,11 +42,11 @@ export function TermsScreen() {
 
   return (
     <View style={styles.root}>
-      <DocumentHeader title="利用規約" scale={s} onBack={consent ? undefined : () => navigation.goBack()} />
+      <DocumentHeader title={TERMS.title} scale={s} onBack={consent ? undefined : () => navigation.goBack()} />
       <DocumentView
-        sections={TERMS_SECTIONS}
+        document={TERMS}
         scale={s}
-        lead={consent ? 'はじめに、利用規約をお読みください。' : undefined}
+        notice={consent ? 'はじめに、利用規約をお読みください。' : undefined}
         footer={
           consent ? (
             <FramedButton label="同意して始める" scale={s} onPress={onAgree} style={{ marginTop: 24 * s }} />

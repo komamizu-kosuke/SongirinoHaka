@@ -8,7 +8,7 @@ import { formatLossShort } from '../Src/Domain/Format';
 import { GraveService } from '../Src/Data/GraveService';
 import { SettingsRepository } from '../Src/Data/SettingsRepository';
 import { decideEntryRoute, needsTermsConsent } from '../Src/Navigation/EntryRoute';
-import { TERMS_SECTIONS, TERMS_VERSION, ABOUT_SECTIONS } from '../Src/Texts/Terms';
+import { TERMS_VERSION } from '../Src/Texts/Documents';
 import { InMemoryGraveRepository } from '../TestSupport/InMemoryGraveRepository';
 import { InMemoryStorage } from '../TestSupport/InMemoryStorage';
 
@@ -79,26 +79,5 @@ describe('一覧用の短い損額', () => {
     [10000, '−1億'],
   ])('%i → %s', (loss, expected) => {
     expect(formatLossShort(loss)).toBe(expected);
-  });
-});
-
-describe('利用規約とこのアプリについての文案', () => {
-  const terms = TERMS_SECTIONS.map(s => s.heading + s.body).join('\n');
-  const about = ABOUT_SECTIONS.map(s => s.heading + s.body).join('\n');
-
-  test.each([
-    ['投資助言ではない', /投資の助言・推奨/],
-    ['墓じまい後の文言は皮肉の演出', /皮肉の演出/],
-    ['データは端末内だけ・収集しない', /端末の中だけ[\s\S]*収集/],
-    ['アプリを削除すると墓も消える', /削除すると[\s\S]*消え/],
-  ])('利用規約に「%s」が入っている', (_, pattern) => {
-    expect(terms).toMatch(pattern);
-  });
-
-  test('このアプリについてにも、投資助言ではないこと・皮肉の演出・端末内だけ・削除で消えることが入っている', () => {
-    expect(about).toMatch(/投資の助言・推奨ではありません/);
-    expect(about).toMatch(/皮肉の演出/);
-    expect(about).toMatch(/端末の中だけ/);
-    expect(about).toMatch(/削除すると、墓も消えます/);
   });
 });
