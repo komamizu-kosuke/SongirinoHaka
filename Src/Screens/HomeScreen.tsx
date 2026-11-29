@@ -57,7 +57,11 @@ export function HomeScreen() {
           return;
         }
         setInfo(result);
-        setCurrent(result.grave.id);
+        // 裏に残っているとき（ほかの墓でお参りしてデータが変わったときなど）は、
+        // サイドバーの「今表示している墓」を書き換えない
+        if (navigation.isFocused()) {
+          setCurrent(result.grave.id);
+        }
       } catch {
         // 読み込めないときは、表示を変えない
       }
@@ -65,7 +69,7 @@ export function HomeScreen() {
     return () => {
       alive = false;
     };
-  }, [version, tick, setCurrent]);
+  }, [version, tick, setCurrent, navigation]);
 
   const scene = useMemo(() => (info ? toGraveScene(info.grave, info.visit.count) : null), [info]);
   // 「お参りする」で、お参りの画面を開いてすぐに始める
