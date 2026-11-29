@@ -105,7 +105,7 @@ const PALETTES: Record<TimeOfDay, GraveyardPalette> = {
     smokeOpacity: 0.5,
     emberColor: '#ff7a2e',
   },
-  // 夕焼け：紫からオレンジ。太陽が沈みかけ、墓や木はシルエット
+  // 夕焼け：紫からオレンジ。太陽が沈みかけ、遠くの墓や木はシルエット。手前の墓とお供えは暗めでも形が分かる
   dusk: {
     skyColors: ['#24183a', '#5a3160', '#b2554c', '#e8914b'],
     skyPositions: [0, 0.45, 0.82, 1],
@@ -118,12 +118,12 @@ const PALETTES: Record<TimeOfDay, GraveyardPalette> = {
     treeColor: '#120c15',
     fogColor: '#e7b9a0',
     fogOpacity: 0.2,
-    // ほぼ黒にして、少しだけ紫を残す
+    // 暗くして、夕日の赤みと少しの紫を足す（墓石の面や線香の軸が見える明るさ）
     tintMatrix: [
-      0.14, 0, 0, 0, 0.03, 0, 0.1, 0, 0, 0.015, 0, 0, 0.16, 0, 0.05, 0, 0, 0,
+      0.5, 0, 0, 0, 0.03, 0, 0.38, 0, 0, 0.015, 0, 0, 0.42, 0, 0.04, 0, 0, 0,
       1, 0,
     ],
-    inscriptionColor: '#7a6446',
+    inscriptionColor: '#24191f',
     goldColor: '#a88a4e',
     plaqueOnLight: PLAQUE_ON_DARK,
     plaqueOnDark: PLAQUE_ON_DARK,
