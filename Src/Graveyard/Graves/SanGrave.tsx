@@ -30,7 +30,7 @@ export function SanGrave() {
     <Group>
       {/* 石碑 */}
       {STELE && (
-        <Path path={STELE}>
+        <Path path={STELE} dither>
           <LinearGradient start={vec(115, 190)} end={vec(275, 475)} colors={['#44464d', '#1a1b1f', '#2a2b30']} />
         </Path>
       )}

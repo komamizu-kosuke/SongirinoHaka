@@ -52,6 +52,7 @@ function FarLayerBase({ palette, clock }: Props) {
         y={HORIZON_Y}
         width={VIRTUAL_WIDTH + BLEED * 2}
         height={VIRTUAL_HEIGHT - HORIZON_Y + BLEED}
+        dither
       >
         <LinearGradient
           start={vec(0, HORIZON_Y)}

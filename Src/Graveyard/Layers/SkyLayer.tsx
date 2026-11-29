@@ -36,6 +36,7 @@ function SkyLayerBase({ palette }: Props) {
         y={-BLEED}
         width={VIRTUAL_WIDTH + BLEED * 2}
         height={HORIZON_Y + BLEED}
+        dither
       >
         <LinearGradient
           start={vec(0, 0)}

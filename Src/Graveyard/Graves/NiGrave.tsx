@@ -23,7 +23,7 @@ export function NiGrave() {
       <Oval x={92} y={476} width={46} height={42} color="#26331f" />
 
       {/* 横長の墓石（洋型） */}
-      <RoundedRect x={118} y={350} width={244} height={112} r={16}>
+      <RoundedRect x={118} y={350} width={244} height={112} r={16} dither>
         <LinearGradient start={vec(118, 350)} end={vec(362, 462)} colors={['#7a8090', '#4a4e59', '#5d6270']} />
       </RoundedRect>
       <Sheen box={{ x: 118, y: 350, width: 244, height: 112 }} opacity={0.2} />
@@ -34,7 +34,7 @@ export function NiGrave() {
 
       {/* 墓誌 */}
       {EPITAPH && (
-        <Path path={EPITAPH}>
+        <Path path={EPITAPH} dither>
           <LinearGradient start={vec(12, 420)} end={vec(124, 578)} colors={['#727888', '#454954']} />
         </Path>
       )}

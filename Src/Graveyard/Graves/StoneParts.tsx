@@ -25,7 +25,7 @@ export type StoneColors = {
 export function Stone({ box, colors, r = 0 }: { box: Box; colors: StoneColors; r?: number }) {
   return (
     <Group>
-      <RoundedRect x={box.x} y={box.y} width={box.width} height={box.height} r={r}>
+      <RoundedRect x={box.x} y={box.y} width={box.width} height={box.height} r={r} dither>
         <LinearGradient
           start={vec(box.x, box.y)}
           end={vec(box.x + box.width, box.y + box.height)}
@@ -41,7 +41,7 @@ export function Stone({ box, colors, r = 0 }: { box: Box; colors: StoneColors; r
 // 磨いた石の艶（斜めの光の帯）。黒御影などに重ねる
 export function Sheen({ box, opacity = 0.18 }: { box: Box; opacity?: number }) {
   return (
-    <Rect x={box.x} y={box.y} width={box.width} height={box.height} opacity={opacity}>
+    <Rect x={box.x} y={box.y} width={box.width} height={box.height} opacity={opacity} dither>
       <LinearGradient
         start={vec(box.x, box.y)}
         end={vec(box.x + box.width, box.y + box.height * 0.6)}

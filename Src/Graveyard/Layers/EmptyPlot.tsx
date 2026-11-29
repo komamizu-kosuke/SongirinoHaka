@@ -16,7 +16,7 @@ function EmptyPlotBase({ palette }: { palette: GraveyardPalette }) {
         </Paint>
       }
     >
-      <Rect x={P.x} y={P.y} width={P.width} height={P.height}>
+      <Rect x={P.x} y={P.y} width={P.width} height={P.height} dither>
         <LinearGradient start={vec(0, P.y)} end={vec(0, P.y + P.height)} colors={['#6e6e6a', '#3e3e3b']} />
       </Rect>
       <Rect x={P.x} y={P.y} width={P.width} height={2} color="#8a8a85" />

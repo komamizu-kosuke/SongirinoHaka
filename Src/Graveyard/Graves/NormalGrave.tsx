@@ -16,7 +16,7 @@ export function NormalGrave() {
   return (
     <Group>
       {/* 竿石：左から光が当たる */}
-      <Rect x={142} y={286} width={105} height={189}>
+      <Rect x={142} y={286} width={105} height={189} dither>
         <LinearGradient start={vec(142, 0)} end={vec(247, 0)} colors={['#d2d2cd', '#b9b9b4', '#9c9c97']} />
       </Rect>
       <Rect x={142} y={286} width={105} height={4} color="#dfdfda" />

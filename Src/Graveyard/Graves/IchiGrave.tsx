@@ -41,7 +41,7 @@ export function IchiGrave() {
       ))}
 
       {/* 竿石（黒御影と艶） */}
-      <Rect x={140} y={250} width={110} height={225}>
+      <Rect x={140} y={250} width={110} height={225} dither>
         <LinearGradient start={vec(140, 250)} end={vec(250, 475)} colors={['#3d3f46', '#1b1c20', '#26272c']} />
       </Rect>
       <Sheen box={{ x: 140, y: 250, width: 110, height: 225 }} opacity={0.22} />
