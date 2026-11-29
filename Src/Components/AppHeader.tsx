@@ -3,6 +3,7 @@
  * 大きさは墓地の画面と同じ拡大率に合わせる
  */
 
+import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { DrawerActions, useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,8 +15,24 @@ import { toScreenY, type Viewport } from '../Theme/Viewport';
 export const HEADER_TOP = 50;
 export const HEADER_HEIGHT = 46;
 
-export function AppHeader({ viewport }: { viewport: Viewport }) {
+type Props = {
+  viewport: Viewport;
+  // お参り中・供養中は、サイドバーを開けないようにする（「☰」もスワイプも止める）
+  menuDisabled?: boolean;
+};
+
+export function AppHeader({ viewport, menuDisabled = false }: Props) {
   const navigation = useNavigation();
+
+  // サイドバー（Drawer）のスワイプでの開き方も止める
+  useEffect(() => {
+    const drawer = navigation.getParent();
+    if (!menuDisabled || !drawer) {
+      return;
+    }
+    drawer.setOptions({ swipeEnabled: false });
+    return () => drawer.setOptions({ swipeEnabled: true });
+  }, [menuDisabled, navigation]);
   const insets = useSafeAreaInsets();
   const { now, timeOfDay } = useTimeOfDay();
   const s = viewport.scale;
@@ -31,12 +48,15 @@ export function AppHeader({ viewport }: { viewport: Viewport }) {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="サイドバーを開く"
+        accessibilityState={{ disabled: menuDisabled }}
+        disabled={menuDisabled}
         onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
         hitSlop={8}
         style={({ pressed }) => [
           styles.menu,
           { width: 40 * s, height: 40 * s },
           pressed && styles.pressed,
+          menuDisabled && styles.menuDisabled,
         ]}
       >
         {[0, 1, 2].map(i => (
@@ -71,6 +91,9 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.6,
+  },
+  menuDisabled: {
+    opacity: 0.3,
   },
   menuLine: {
     height: 1.2,

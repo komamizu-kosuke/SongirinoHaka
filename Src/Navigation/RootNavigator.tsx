@@ -54,14 +54,15 @@ function MainStack() {
       <Stack.Screen name="Home" component={HomeScreen} />
       <Stack.Screen name="GraveCreate" component={GraveCreateScreen} />
       <Stack.Screen name="GraveBuilt" component={GraveBuiltScreen} />
-      <Stack.Screen name="Visit" component={VisitScreen} />
+      {/* 墓ごとに別の画面にする（同じ画面を使い回すと、前の墓にお参りが記録されてしまうため） */}
+      <Stack.Screen name="Visit" component={VisitScreen} getId={({ params }) => params.graveId} />
       {/* 墓じまい選択は、前の画面の上に重ねて、下からシートを出す */}
       <Stack.Screen
         name="CloseGrave"
         component={CloseGraveScreen}
         options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }}
       />
-      <Stack.Screen name="Memorial" component={MemorialScreen} />
+      <Stack.Screen name="Memorial" component={MemorialScreen} getId={({ params }) => params.graveId} />
       <Stack.Screen name="CloseGraveDone" component={CloseGraveDoneScreen} />
     </Stack.Navigator>
   );

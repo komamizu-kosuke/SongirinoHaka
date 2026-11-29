@@ -37,6 +37,9 @@ export function VisitScreen() {
   const navigation = useNavigation<Nav>();
   const route = useRoute<RouteProp<MainStackParamList, 'Visit'>>();
   const { graveId } = route.params;
+  // お参りを記録するときは、いま表示している墓の id を使う（画面が使い回されても、前の墓に記録しない）
+  const graveIdRef = useRef(graveId);
+  graveIdRef.current = graveId;
   const viewport = useViewport();
   const { timeOfDay } = useTimeOfDay();
   const { state } = useGrave(graveId);
@@ -79,7 +82,7 @@ export function VisitScreen() {
         (async () => {
           try {
             const service = await getGraveService();
-            const log = await service.recordVisit(graveId, new Date());
+            const log = await service.recordVisit(graveIdRef.current, new Date());
             if (alive.current) {
               setSaveError(log === null);
               bump();
@@ -184,7 +187,8 @@ export function VisitScreen() {
   return (
     <View style={styles.root}>
       <GraveyardCanvas viewport={viewport} timeOfDay={timeOfDay} scene={scene} incenseLit={lit} />
-      <AppHeader viewport={viewport} />
+      {/* お参り中は、サイドバーを開けない（ほかの墓へ移れない） */}
+      <AppHeader viewport={viewport} menuDisabled={running} />
 
       {/* 合掌（縦書き） */}
       <Animated.View
@@ -212,7 +216,7 @@ export function VisitScreen() {
         <View style={[styles.bottom, { left: toScreenX(viewport, 24), width: 342 * s, top: toScreenY(viewport, 744) }]}>
           {/* 完了の文字の場所は先に取っておき、ボタンが動かないようにする */}
           <Text style={[styles.doneText, { fontSize: 11.5 * s, height: 18 * s, marginBottom: 4 * s }]}>
-            {phase === 'done' ? (saveError ? 'お参りを記録できませんでした' : 'お参りしました') : ''}
+            {phase === 'done' && saveError ? 'お参りを記録できませんでした' : ''}
           </Text>
           <FramedButton label={running ? 'お参り中…' : 'お参りする'} scale={s} disabled={running} onPress={onIgnite} />
 

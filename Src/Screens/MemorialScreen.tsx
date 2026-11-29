@@ -173,7 +173,8 @@ export function MemorialScreen() {
   return (
     <View style={styles.root}>
       <GraveyardCanvas viewport={viewport} timeOfDay={timeOfDay} scene={scene} incenseLit={phase !== 'idle'} />
-      <AppHeader viewport={viewport} />
+      {/* 供養中は、サイドバーを開けない */}
+      <AppHeader viewport={viewport} menuDisabled={phase === 'memorial'} />
 
       {scene && (
         <View style={[styles.panel, { left: toScreenX(viewport, 40), top: toScreenY(viewport, 110), width: 310 * s, padding: 12 * s }]}>
