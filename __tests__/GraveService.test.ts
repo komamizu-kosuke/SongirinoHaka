@@ -7,8 +7,9 @@ import { GraveService } from '../Src/Data/GraveService';
 import { SettingsRepository } from '../Src/Data/SettingsRepository';
 import { InMemoryGraveRepository } from '../TestSupport/InMemoryGraveRepository';
 import { InMemoryStorage } from '../TestSupport/InMemoryStorage';
+import { fromJst } from '../Src/Domain/JapanTime';
 
-const local = (y: number, m: number, d: number, h = 12) => new Date(y, m - 1, d, h);
+const local = (y: number, m: number, d: number, h = 12) => fromJst(y, m, d, h);
 
 const input = (over: Partial<GraveInput> = {}): GraveInput => ({
   kind: 'stock',

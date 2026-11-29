@@ -13,6 +13,7 @@ import { SettingsRepository } from '../Src/Data/SettingsRepository';
 import { getStockList } from '../Src/Data/StockListRepository';
 import { InMemoryGraveRepository } from '../TestSupport/InMemoryGraveRepository';
 import { InMemoryStorage } from '../TestSupport/InMemoryStorage';
+import { fromJst } from '../Src/Domain/JapanTime';
 
 const stocks = new Map(getStockList().stocks.map(s => [s.code, s.name]));
 
@@ -123,7 +124,7 @@ describe('デモデータを作る', () => {
     // 前から入っていた墓は消える
     await service.buildGrave({ ...DEMO_GRAVES[0].input }, new Date(2026, 0, 1));
 
-    const now = new Date(2026, 10, 29, 12, 0);
+    const now = fromJst(2026, 11, 29, 12, 0);
     expect(await seedDemoData(service, now)).toBe(30);
     expect(repo.graves.length).toBe(30);
     expect(repo.logs.length).toBe(DEMO_GRAVES.reduce((n, g) => n + (g.visitDaysAgo?.length ?? 0), 0));

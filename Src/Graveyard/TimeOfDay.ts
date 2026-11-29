@@ -1,10 +1,11 @@
 /**
  * 時間帯の判定（アプリの中で、時間帯の判定はここだけで行う）
- * 昼 6:00〜16:59 / 夕焼け 17:00〜18:59 / 夜 19:00〜翌5:59
+ * 昼 6:00〜16:59 / 夕焼け 17:00〜18:59 / 夜 19:00〜翌5:59（いつも日本時間で決める）
  */
 
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
+import { atJstTime, toJstParts } from '../Domain/JapanTime';
 import { useTimeOfDayStore } from '../Store/TimeOfDayStore';
 
 export type TimeOfDay = 'day' | 'dusk' | 'night';
@@ -18,9 +19,9 @@ export const TIME_OF_DAY_LABEL: Record<TimeOfDay, string> = {
   night: '夜',
 };
 
-// 端末の時刻から時間帯を決める
+// 時刻（日本時間）から時間帯を決める
 export function getTimeOfDay(date: Date): TimeOfDay {
-  const hour = date.getHours();
+  const hour = toJstParts(date).hour;
   if (hour >= 6 && hour < 17) {
     return 'day';
   }
@@ -38,25 +39,25 @@ export function resolveTimeOfDay(
   return override ?? getTimeOfDay(now);
 }
 
-// 時刻を「22:14」の形にする
+// 時刻を「22:14」の形にする（日本時間）
 export function formatClock(date: Date): string {
-  const h = String(date.getHours()).padStart(2, '0');
-  const m = String(date.getMinutes()).padStart(2, '0');
+  const p = toJstParts(date);
+  const h = String(p.hour).padStart(2, '0');
+  const m = String(p.minute).padStart(2, '0');
   return `${h}:${m}`;
 }
 
 // 次の分の切り替わりまでのミリ秒
 export function msUntilNextMinute(now: Date): number {
-  return 60000 - (now.getSeconds() * 1000 + now.getMilliseconds());
+  const p = toJstParts(now);
+  return 60000 - (p.second * 1000 + p.millisecond);
 }
 
 /**
- * 開発時の「時刻を指定する」用：今日の h:m:s を「今」にするための、端末の時刻とのずれ（ミリ秒）
+ * 開発時の「時刻を指定する」用：今日（日本時間）の h:m:s を「今」にするための、端末の時刻とのずれ（ミリ秒）
  */
 export function offsetForClock(realNow: Date, h: number, m: number, s = 0): number {
-  const target = new Date(realNow.getTime());
-  target.setHours(h, m, s, 0);
-  return target.getTime() - realNow.getTime();
+  return atJstTime(realNow, h, m, s).getTime() - realNow.getTime();
 }
 
 // アプリの中の「今」（端末の時刻＋開発時のずれ。本番ではずれは常に0）

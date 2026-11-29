@@ -13,9 +13,10 @@ import {
   updateStreakOnVisit,
   type StreakState,
 } from '../Src/Domain/VisitStats';
+import { fromJst } from '../Src/Domain/JapanTime';
 
 // 月は 1〜12 で書く
-const local = (y: number, m: number, d: number, h = 12, min = 0) => new Date(y, m - 1, d, h, min);
+const local = (y: number, m: number, d: number, h = 12, min = 0) => fromJst(y, m, d, h, min);
 
 const NONE: StreakState = { streakDays: 0, lastVisitDate: null };
 

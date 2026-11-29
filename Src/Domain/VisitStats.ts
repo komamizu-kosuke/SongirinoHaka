@@ -1,7 +1,7 @@
 /**
  * お参り回数・前回のお参り・連続日数の計算
  *
- * 連続日数の決まり（日付の区切りは端末の時刻の0時）
+ * 連続日数の決まり（日付の区切りは日本時間の0時）
  * - 今日お参りしていれば、今日まで続いている日数
  * - 今日まだでも、昨日お参りしていれば、昨日までの日数を出し続ける（今日お参りすると1増える）
  * - 最後のお参りが一昨日以前なら 0
@@ -9,6 +9,7 @@
  */
 
 import type { VisitLog } from './Grave';
+import { toJstParts } from './JapanTime';
 
 // その墓のお参り回数
 export function countVisits(logs: readonly VisitLog[], graveId: string): number {
@@ -29,11 +30,12 @@ export function getLastVisitAt(
   return last;
 }
 
-// 端末の時刻での日付を「2026-11-29」の形にする
+// 日本時間での日付を「2026-11-29」の形にする
 export function toDateKey(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
+  const p = toJstParts(date);
+  const y = p.year;
+  const m = String(p.month).padStart(2, '0');
+  const d = String(p.day).padStart(2, '0');
   return `${y}-${m}-${d}`;
 }
 

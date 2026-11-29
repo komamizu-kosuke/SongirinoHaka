@@ -2,6 +2,8 @@
  * 表示用の書式
  */
 
+import { toJstParts } from './JapanTime';
+
 // 3桁ごとにカンマを入れる（端末の言語設定に左右されないよう自分で入れる）
 export function withCommas(n: number): string {
   return String(Math.trunc(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -25,16 +27,16 @@ export function formatLossShort(lossManYen: number): string {
   return formatLoss(lossManYen).replace(/円$/, '');
 }
 
-// 日付を「2026/11/29」の形にする（端末の時刻）
+// 日付を「2026/11/29」の形にする（日本時間）
 export function formatDate(ms: number): string {
-  const d = new Date(ms);
+  const d = toJstParts(ms);
   const p = (v: number) => String(v).padStart(2, '0');
-  return `${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())}`;
+  return `${d.year}/${p(d.month)}/${p(d.day)}`;
 }
 
-// 日時を「2026/11/29 22:14」の形にする（端末の時刻）
+// 日時を「2026/11/29 22:14」の形にする（日本時間）
 export function formatDateTime(ms: number): string {
-  const d = new Date(ms);
+  const d = toJstParts(ms);
   const p = (v: number) => String(v).padStart(2, '0');
-  return `${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  return `${d.year}/${p(d.month)}/${p(d.day)} ${p(d.hour)}:${p(d.minute)}`;
 }

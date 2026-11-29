@@ -15,9 +15,10 @@ import {
   useTimeOfDayTicker,
 } from '../Src/Graveyard/TimeOfDay';
 import { useTimeOfDayStore } from '../Src/Store/TimeOfDayStore';
+import { fromJst } from '../Src/Domain/JapanTime';
 
 // 端末の時刻の h:m を作る
-const at = (h: number, m: number) => new Date(2026, 10, 29, h, m, 0);
+const at = (h: number, m: number) => fromJst(2026, 11, 29, h, m, 0);
 
 describe('getTimeOfDay：時間帯の境界', () => {
   test.each([
@@ -94,12 +95,12 @@ describe('端末のローカル時刻で判定する', () => {
 
 describe('時刻を指定する（開発用）', () => {
   test('次の分の切り替わりまで', () => {
-    expect(msUntilNextMinute(new Date(2026, 10, 29, 5, 59, 50, 0))).toBe(10000);
-    expect(msUntilNextMinute(new Date(2026, 10, 29, 5, 59, 0, 0))).toBe(60000);
+    expect(msUntilNextMinute(fromJst(2026, 11, 29, 5, 59, 50, 0))).toBe(10000);
+    expect(msUntilNextMinute(fromJst(2026, 11, 29, 5, 59, 0, 0))).toBe(60000);
   });
 
   test('指定した時刻になるずれ', () => {
-    const real = new Date(2026, 10, 29, 10, 0, 0, 0);
+    const real = fromJst(2026, 11, 29, 10, 0, 0, 0);
     const offset = offsetForClock(real, 5, 59, 50);
     const shown = new Date(real.getTime() + offset);
     expect([shown.getHours(), shown.getMinutes(), shown.getSeconds()]).toEqual([5, 59, 50]);
@@ -126,7 +127,7 @@ describe('アプリを開いたまま境目を越えると、時間帯が切り�
   beforeEach(() => {
     seen = [];
     jest.useFakeTimers();
-    jest.setSystemTime(new Date(2026, 10, 29, 10, 0, 0, 0));
+    jest.setSystemTime(fromJst(2026, 11, 29, 10, 0, 0, 0));
     useTimeOfDayStore.setState({ override: null, offsetMs: 0, now: new Date() });
   });
   afterEach(() => {

@@ -15,6 +15,7 @@ import type { GraveInput } from '../Domain/Grave';
 import type { GraveKind } from '../Domain/GraveKind';
 import { makeGraveName } from '../Domain/GraveName';
 import type { GraveService } from '../Data/GraveService';
+import { atJstTime } from '../Domain/JapanTime';
 
 export type DemoKind = 'real' | 'fictional' | 'product';
 
@@ -94,11 +95,9 @@ export const DEMO_GRAVES: DemoGrave[] = [
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// d日前の h:m（端末の時刻）
+// d日前の h:m（日本時間）
 function daysAgo(now: Date, d: number, h: number, m: number): Date {
-  const date = new Date(now.getTime() - d * DAY_MS);
-  date.setHours(h, m, 0, 0);
-  return date;
+  return atJstTime(new Date(now.getTime() - d * DAY_MS), h, m);
 }
 
 /**

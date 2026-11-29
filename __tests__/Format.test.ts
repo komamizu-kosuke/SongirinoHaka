@@ -5,6 +5,7 @@
 import type { Grave } from '../Src/Domain/Grave';
 import { formatDateTime, formatLoss, withCommas } from '../Src/Domain/Format';
 import { toGraveScene } from '../Src/Graveyard/GraveScene';
+import { fromJst } from '../Src/Domain/JapanTime';
 
 describe('損額の表示', () => {
   test.each([
@@ -26,7 +27,7 @@ describe('損額の表示', () => {
 });
 
 test('日時の表示（端末の時刻）', () => {
-  expect(formatDateTime(new Date(2026, 0, 5, 7, 3).getTime())).toBe('2026/01/05 07:03');
+  expect(formatDateTime(fromJst(2026, 1, 5, 7, 3).getTime())).toBe('2026/01/05 07:03');
 });
 
 describe('墓の表示情報', () => {
