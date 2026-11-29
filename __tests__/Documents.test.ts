@@ -24,6 +24,11 @@ describe('全体の書き方', () => {
     expect(about).toMatch(/自分自身のためのアプリ/);
   });
 
+  test('墓に眠っているのは会社ではなく、買った株や投資商品であること', () => {
+    expect(terms).toMatch(/墓に眠っているのは会社ではなく、利用者が買った株や投資商品です/);
+    expect(about).toMatch(/墓に眠っているのは会社ではなく、あなたが買った株や投資商品です/);
+  });
+
   test('墓に記す名前は、会社や商品が死んだという意味ではないこと', () => {
     for (const text of [terms, about]) {
       expect(text).toMatch(/「死んだ」「失敗した」という意味ではありません/);
