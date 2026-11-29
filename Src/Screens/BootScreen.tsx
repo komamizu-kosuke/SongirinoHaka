@@ -1,5 +1,5 @@
 /**
- * 起動時の振り分け（暗い画面のまま、すぐに次の画面へ入れ替える）
+ * 起動時の振り分け（起動画面と同じ色の画面のまま、すぐに次の画面へ入れ替える）
  * 利用規約に未同意なら利用規約、墓が0基なら画面1、1基以上なら画面7
  */
 
@@ -18,6 +18,6 @@ export function BootScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.splash,
   },
 });

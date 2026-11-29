@@ -4,6 +4,8 @@
     <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
         <!-- Customize your theme here. -->
         <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
+        <!-- 起動の瞬間に白い画面が出ないよう、画面の背景を起動画面と同じ暗い色にする（Android 11以前にも効く） -->
+        <item name="android:windowBackground">@color/splash_background</item>
     </style>
 
 </resources>

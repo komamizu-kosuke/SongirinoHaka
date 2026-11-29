@@ -5,6 +5,9 @@
 
 export const COLORS = {
   background: '#0a0a0c',
+  // 起動画面（Android）の背景と同じ色。起動直後の画面をこの色にして、色が急に切り替わって見えないようにする
+  // android/app/src/main/res/values/colors.xml の splash_background と同じ値にすること
+  splash: '#15151C',
   panel: 'rgba(9, 9, 11, 0.9)',
   panelBorder: '#3b3529',
   gold: '#c9b78a',
