@@ -1,6 +1,6 @@
 /**
  * 画面4 お参り
- * 「線香を焚く」→ 点火 → お鈴（音・振動、5秒の余韻のバー）→ 合掌 → 完了
+ * 「お参りする」→ 点火 → お鈴（音・振動、5秒の余韻のバー）→ 合掌 → 完了
  * - 「完了」になったときだけ、お参りログを記録し、右上のお参り回数が＋1される
  * - 合掌の途中で画面を離れた・アプリを離れたときは、記録せずに待機に戻る
  * - 「水を替える」ボタンは作らない（水は飾りとして固定）
@@ -159,6 +159,18 @@ export function VisitScreen() {
     }
   };
 
+  // 画面7・画面3の「お参りする」から来たときは、墓を読み込んだらすぐに始める（1回だけ）
+  const autoStart = route.params.autoStart === true;
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (autoStart && !autoStarted.current && state.status === 'ready') {
+      autoStarted.current = true;
+      // 戻ってきたときに、もう一度始まらないようにする
+      navigation.setParams({ autoStart: false });
+      onIgnite();
+    }
+  });
+
   const scene = useMemo(
     () => (state.status === 'ready' ? toGraveScene(state.grave, state.visit.count) : null),
     [state],
@@ -200,7 +212,7 @@ export function VisitScreen() {
           <Text style={[styles.doneText, { fontSize: 11.5 * s, height: 18 * s, marginBottom: 4 * s }]}>
             {phase === 'done' ? (saveError ? 'お参りを記録できませんでした' : 'お参りしました') : ''}
           </Text>
-          <FramedButton label={running ? 'お参り中…' : '線香を焚く'} scale={s} disabled={running} onPress={onIgnite} />
+          <FramedButton label={running ? 'お参り中…' : 'お参りする'} scale={s} disabled={running} onPress={onIgnite} />
 
           <View style={[styles.barRow, { marginTop: 12 * s }]}>
             <Text style={[styles.barLabel, { fontSize: 11 * s }]}>お鈴の余韻</Text>

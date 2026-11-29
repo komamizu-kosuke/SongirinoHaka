@@ -1,7 +1,7 @@
 /**
  * 画面1 初期画面（墓が0基のとき）
- * 「まずは、損切りして二度と触りたくない銘柄を登録しよう。」
- * - 墓を作成する → 画面2
+ * 「損切りして二度と触りたくない銘柄を登録しよう。」
+ * - 墓を建てる → 画面2
  * - お墓参りをする：墓が無いときは押せない（※まだ墓が建てられていません）
  *   ※ 画面7（再訪時の初期画面）を作るまでは、墓があれば損額が最大の墓のお参りへ進む
  */
@@ -82,11 +82,11 @@ export function StartScreen() {
         ]}
       >
         <Text style={[styles.message, { fontSize: 14 * s, lineHeight: 28 * s }]}>
-          {'まずは、損切りして\n二度と触りたくない銘柄を\n登録しよう。'}
+          {'損切りして\n二度と触りたくない銘柄を\n登録しよう。'}
         </Text>
 
         <FramedButton
-          label="墓を作成する"
+          label="墓を建てる"
           scale={s}
           disabled={!canBuild}
           onPress={() => navigation.navigate('GraveCreate')}

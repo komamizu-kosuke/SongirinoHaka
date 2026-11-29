@@ -21,7 +21,8 @@ export type MainStackParamList = {
   // 3 墓が建つ
   GraveBuilt: { graveId: string };
   // 4 お参り
-  Visit: { graveId: string };
+  // autoStart：開いたらすぐにお参り（線香・お鈴・合掌）を始める
+  Visit: { graveId: string; autoStart?: boolean };
   // 6-1 墓じまい選択（下から出るシート）
   CloseGrave: undefined;
   // 6-2 墓じまい完了

@@ -255,7 +255,7 @@ export function GraveCreateScreen() {
         >
           <Text style={[styles.backText, { fontSize: 22 * s }]}>‹</Text>
         </Pressable>
-        <Text style={[styles.title, { fontSize: 18 * s, letterSpacing: 7 * s }]}>墓を作成する</Text>
+        <Text style={[styles.title, { fontSize: 18 * s, letterSpacing: 7 * s }]}>墓を建てる</Text>
       </View>
 
       <ScrollView

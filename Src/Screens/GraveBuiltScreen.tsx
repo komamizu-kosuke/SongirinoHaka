@@ -71,7 +71,7 @@ export function GraveBuiltScreen() {
         <FramedButton
           label="お参りをする"
           scale={s}
-          onPress={() => navigation.replace('Visit', { graveId })}
+          onPress={() => navigation.replace('Visit', { graveId, autoStart: true })}
           style={[
             styles.bottomButton,
             { left: toScreenX(viewport, 24), width: 342 * s, top: toScreenY(viewport, 756) },

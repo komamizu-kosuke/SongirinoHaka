@@ -2,11 +2,11 @@
  * 画面7 再訪時の初期画面（墓が1基以上のとき）
  * 損切り額が最大の墓（同額なら建立日が古い方）を表示する
  * 「おかえりなさい。チャートを開く前に、まずは手を合わせましょう。」、損切り額の順位、前回のお参り日時、連続日数
- * 墓に触れる（または下のボタン）とお参りへ
+ * 「お参りする」を押すと、お参りの画面を開いてすぐにお参り（線香・お鈴・合掌）を始める
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AppHeader } from '../Components/AppHeader';
@@ -65,29 +65,14 @@ export function HomeScreen() {
   }, [version, tick, setCurrent]);
 
   const scene = useMemo(() => (info ? toGraveScene(info.grave, info.visit.count) : null), [info]);
-  const goVisit = () => info && navigation.navigate('Visit', { graveId: info.grave.id });
+  // 「お参りする」で、お参りの画面を開いてすぐに始める
+  const goVisit = () => info && navigation.navigate('Visit', { graveId: info.grave.id, autoStart: true });
 
   const lastVisit = info?.visit.lastVisitAt;
 
   return (
     <View style={styles.root}>
       <GraveyardCanvas viewport={viewport} timeOfDay={timeOfDay} scene={scene} />
-
-      {/* 墓に触れるとお参りへ（墓のあたり一帯） */}
-      {info && (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${info.grave.graveName}にお参りする`}
-          onPress={goVisit}
-          style={{
-            position: 'absolute',
-            left: toScreenX(viewport, 30),
-            top: toScreenY(viewport, 236),
-            width: 330 * s,
-            height: 440 * s,
-          }}
-        />
-      )}
 
       <AppHeader viewport={viewport} />
 
@@ -120,7 +105,7 @@ export function HomeScreen() {
             </Text>
           </View>
           <FramedButton
-            label="墓に触れてお参りする"
+            label="お参りする"
             scale={s}
             onPress={goVisit}
             style={[styles.bottomButton, { left: toScreenX(viewport, 24), width: 342 * s, top: toScreenY(viewport, 756) }]}

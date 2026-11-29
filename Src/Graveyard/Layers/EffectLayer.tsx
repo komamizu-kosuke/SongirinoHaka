@@ -19,8 +19,8 @@ import type { GraveGrade } from '../../Domain/GraveGrade';
 import { GRAVE_LAYOUTS } from '../GraveyardLayout';
 
 // ---- 煙の調整用の定数（速さを変えるときは SMOKE_SPEED だけを変える） ----
-// 煙の速さの倍率（1 = 最初の試作の速さ。0.5 で半分の速さ）
-const SMOKE_SPEED = 0.5;
+// 煙の速さの倍率（1 = 最初の試作の速さ）。0.5 から、さらに0.8倍にして 0.4
+const SMOKE_SPEED = 0.4;
 // 煙が昇る高さ（速さを変えても、この高さまで昇ってから消える）
 const RISE = 250;
 // 速さ1のときに、1粒が昇りきって消えるまでの時間（ミリ秒）

@@ -29,7 +29,8 @@ export const TEST_GRAVES: GraveInput[] = [
     will: '上がると思った？',
   }),
   make({
-    securityCode: '7777',
+    // 架空の会社なので、実在の会社の証券コードは使わない（7777 は実在の銘柄のコードだったため外した）
+    securityCode: null,
     productName: '夢見バイオ',
     causeOfDeath: '治験失敗でS安3連発',
     holdingMonths: 44,
