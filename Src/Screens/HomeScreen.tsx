@@ -1,7 +1,7 @@
 /**
  * 画面7 再訪時の初期画面（墓が1基以上のとき）
  * 損切り額が最大の墓（同額なら建立日が古い方）を表示する
- * 「おかえりなさい。チャートを開く前に、まずは手を合わせましょう。」、損切り額の順位、前回のお参り日時、連続日数
+ * 「おかえりなさい。チャートを開く前に、まずは手を合わせましょう。」、連続日数、前回のお参り日時
  * 「お参りする」を押すと、お参りの画面を開いてすぐにお参り（線香・お鈴・合掌）を始める
  */
 
@@ -15,7 +15,7 @@ import { GraveRecordButton, GraveRecordPanel } from '../Components/GraveRecord';
 
 import { getGraveService } from '../Data/AppData';
 import type { FeaturedGraveInfo } from '../Data/GraveService';
-import { formatDateTime, formatLossShort } from '../Domain/Format';
+import { formatDateTime } from '../Domain/Format';
 import { GraveyardCanvas } from '../Graveyard/GraveyardCanvas';
 import { toGraveScene } from '../Graveyard/GraveScene';
 import { useTimeOfDay } from '../Graveyard/TimeOfDay';
@@ -85,7 +85,7 @@ export function HomeScreen() {
 
       {info && (
         <>
-          {/* 上から順に：あいさつ → 順位と連続日数 → 前回のお参り（墓の上に重ならないよう、まとめて流し込む） */}
+          {/* 上から順に：あいさつ → 連続日数 → 前回のお参り（墓の上に重ならないよう、まとめて流し込む） */}
           <View style={[styles.top, { left: toScreenX(viewport, 22), top: toScreenY(viewport, 100), width: 346 * s }]}>
             <View style={[styles.panel, { paddingVertical: 8 * s, paddingHorizontal: 10 * s }]}>
               <Text style={[styles.welcome, { fontSize: 14.5 * s, letterSpacing: 5 * s }]}>おかえりなさい。</Text>
@@ -95,11 +95,6 @@ export function HomeScreen() {
             </View>
 
             <View style={[styles.chipRow, { marginTop: 6 * s }]}>
-              <View style={[styles.chip, { paddingVertical: 3 * s, paddingHorizontal: 7 * s }]}>
-                <Text style={[styles.chipText, { fontSize: 10.5 * s }]}>
-                  損切り額最大 <Text style={styles.loss}>{formatLossShort(info.grave.lossManYen)}</Text>（{info.total}基中{info.rank}位）
-                </Text>
-              </View>
               <View style={[styles.chip, { paddingVertical: 3 * s, paddingHorizontal: 7 * s }]}>
                 <Text style={[styles.chipText, { fontSize: 10.5 * s }]}>
                   {info.streakDays > 0 ? `${info.streakDays}日連続お参り中` : '連続お参り 0日'}
@@ -174,7 +169,7 @@ const styles = StyleSheet.create({
   },
   chipRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
   },
   chip: {
     backgroundColor: COLORS.panel,
@@ -184,9 +179,6 @@ const styles = StyleSheet.create({
   chipText: {
     color: COLORS.text,
     fontFamily: SERIF,
-  },
-  loss: {
-    color: COLORS.danger,
   },
   bottomButton: {
     position: 'absolute',
