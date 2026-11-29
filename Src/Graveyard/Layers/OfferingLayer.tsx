@@ -66,7 +66,6 @@ function OfferingLayerBase({ palette, grade }: Props) {
 
       {/* 水鉢の水 */}
       <Rect x={L.waterBowl.x + 5} y={L.waterBowl.y + 1} width={L.waterBowl.width - 10} height={4} color="#5d7f8e" />
-      <Rect x={L.waterBowl.x + 9} y={L.waterBowl.y + 1.5} width={L.waterBowl.width * 0.3} height={1.2} color="#cfe3ea" />
 
       {/* 線香（香炉に立てた3本） */}
       {[-5, 0, 5].map((dx, i) => (
