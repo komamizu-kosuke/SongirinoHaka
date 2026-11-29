@@ -52,6 +52,16 @@ export function Sheen({ box, opacity = 0.18 }: { box: Box; opacity?: number }) {
   );
 }
 
+// 台（墓誌）：銘柄・死因などを刻む横長の石。内側を少し沈めて、刻む面に見せる
+export function Plaque({ box, colors, inset }: { box: Box; colors: StoneColors; inset: string }) {
+  return (
+    <Group>
+      <Stone box={box} colors={colors} />
+      <Rect x={box.x + 6} y={box.y + 5} width={box.width - 12} height={box.height - 10} color={inset} />
+    </Group>
+  );
+}
+
 // 花立て（上に黒い穴）
 export function Vase({ box, colors }: { box: Box; colors: StoneColors }) {
   return (

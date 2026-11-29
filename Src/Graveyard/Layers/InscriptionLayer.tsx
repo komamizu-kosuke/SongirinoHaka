@@ -1,7 +1,7 @@
 /**
  * 層4：刻字（墓名、台に刻む情報、右上のお参り回数）
  * - 墓名：縦書きは1文字ずつ配置（長音記号やかっこは90度回す）。和洋型は横書き
- * - 台の情報：銘柄・死因・保有期間・損額・遺言。入りきらないときは文字を小さくする
+ * - 台の情報：銘柄・死因・保有期間・損額・遺言。長い値は折り返す。入りきらないときは小さくするが、最小の大きさ（12）より小さくしない
  * フォントは、明朝体を同梱するまで端末のセリフ体で仮に表示する
  */
 
@@ -86,8 +86,9 @@ function layoutPlaque(rows: PlaqueRow[], area: GraveLayout['plaqueText'], colors
   let result: Placed[] = [];
   for (let size = area.fontSize; size >= area.minFontSize - 0.01; size -= 0.5) {
     result = [];
-    const labelSize = Math.min(size, area.labelWidth / 4.3);
-    const gap = size * 0.42;
+    // 見出し（「保有期間」の4文字）が見出しの幅に入る大きさ。値と同じ大きさを上限にする
+    const labelSize = Math.min(size, area.labelWidth / 4.2);
+    const gap = size * 0.3;
     let y = area.y;
     for (const row of rows) {
       const label = buildText(row.label, { color: colors.label, fontSize: labelSize });
@@ -130,19 +131,6 @@ function InscriptionLayerBase({ palette, scene }: Props) {
     [scene.graveName, layout, nameColor],
   );
 
-  const extra = useMemo<Placed[]>(() => {
-    const items: Placed[] = [];
-    if (layout.subLineBox) {
-      items.push(layoutLine(scene.subLine, layout.subLineBox, 9, plaqueColors.value, 0.25));
-    }
-    if (layout.plaqueTitle) {
-      const title = buildText('墓　誌', { color: plaqueColors.label, fontSize: 8, letterSpacing: 2 });
-      const w = title.getMaxIntrinsicWidth();
-      items.push({ paragraph: title, x: layout.plaqueTitle.x - w / 2, y: layout.plaqueTitle.y, width: w, height: title.getHeight() });
-    }
-    return items;
-  }, [scene.subLine, layout, plaqueColors]);
-
   const plaque = useMemo(
     () => layoutPlaque(scene.rows, layout.plaqueText, plaqueColors),
     [scene.rows, layout, plaqueColors],
@@ -158,7 +146,7 @@ function InscriptionLayerBase({ palette, scene }: Props) {
 
   return (
     <Group>
-      {[...name, ...extra].map((p, i) => (
+      {name.map((p, i) => (
         <Paragraph
           key={i}
           paragraph={p.paragraph}
