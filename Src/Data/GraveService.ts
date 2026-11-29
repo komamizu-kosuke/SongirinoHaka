@@ -95,6 +95,12 @@ export class GraveService {
     return this.graves.deleteGraveWithLogs(graveId);
   }
 
+  // すべての墓・お参りログと連続日数を消す。利用規約の同意とお鈴の音の設定は残す（開発時の「デモデータを作る」用）
+  async deleteAllGraves(): Promise<void> {
+    await this.graves.deleteAll();
+    this.settings.setStreakState({ streakDays: 0, lastVisitDate: null });
+  }
+
   // すべての墓・お参りログ・アプリ設定を消す（開発時の「全データを消す」用）
   async deleteAllData(): Promise<void> {
     await this.graves.deleteAll();

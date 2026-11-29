@@ -3,6 +3,7 @@
  * - 時間帯の手動切り替え（昼・夕焼け・夜・自動）
  * - 時刻を指定する（5:59・6:00・16:59・17:00・18:59・19:00。指定した時刻から時計が進む）
  * - テスト用の墓を一括で作る（墓格4種＋最大文字数の墓）
+ * - デモデータを作る（墓30基。今の墓とお参りの記録は消える）
  * - 全データを消す（墓・お参りログ・アプリ設定）
  *
  * App.tsx で __DEV__ のときだけ読み込む。本番（リリースビルド）では __DEV__ が false になるため、
@@ -22,6 +23,7 @@ import { useTimeOfDayStore } from '../Store/TimeOfDayStore';
 import { useDataVersionStore } from '../Store/DataVersionStore';
 import { COLORS } from '../Theme/Colors';
 import { useViewport } from '../Theme/Viewport';
+import { seedDemoData } from './DemoData';
 import { TEST_GRAVES } from './TestGraves';
 import { TimeOfDaySwitch } from './TimeOfDaySwitch';
 
@@ -87,6 +89,27 @@ export function DevPanel() {
     }
   };
 
+  // デモデータ（30基）を作る。今の墓とお参りログは消える
+  const seedDemo = () => {
+    Alert.alert('デモデータを作る', '今の墓とお参りの記録を消して、デモデータの墓を30基作ります。よろしいですか？', [
+      { text: 'やめる', style: 'cancel' },
+      {
+        text: '作る',
+        onPress: async () => {
+          try {
+            const service = await getGraveService();
+            const built = await seedDemoData(service, new Date());
+            bump();
+            resetToEntry();
+            setMessage(`デモデータの墓を${built}基作りました`);
+          } catch (e) {
+            setMessage(`作れませんでした：${e instanceof Error ? e.message : String(e)}`);
+          }
+        },
+      },
+    ]);
+  };
+
   const clearAll = () => {
     Alert.alert('全データを消す', '墓・お参りログ・アプリ設定をすべて消します。よろしいですか？', [
       { text: 'やめる', style: 'cancel' },
@@ -132,6 +155,7 @@ export function DevPanel() {
         <DevButton label="テスト用の墓を作る" onPress={seed} />
         <DevButton label="全データを消す" onPress={clearAll} danger />
       </View>
+      <DevButton label="デモデータを作る（30基）" onPress={seedDemo} />
       {message && <Text style={styles.message}>{message}</Text>}
       {/* サイドバーの墓の一覧を作るまでの代わり：墓を選んでお参りの画面を開く */}
       <DevButton label={graves === null ? '墓の一覧を出す' : '墓の一覧を閉じる'} onPress={toggleGraves} />

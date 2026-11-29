@@ -115,9 +115,9 @@ export function countChars(text: string): number {
   return Array.from(text).length;
 }
 
-// 半角の英数字を全角にする
+// 半角の英数字と記号（& など）を全角にする（縦書きで1文字ずつ立てるため）
 export function toFullWidthAlnum(text: string): string {
-  return text.replace(/[0-9A-Za-z]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0xfee0));
+  return text.replace(/[!-~]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0xfee0));
 }
 
 // 先頭と末尾の「・」を外す
