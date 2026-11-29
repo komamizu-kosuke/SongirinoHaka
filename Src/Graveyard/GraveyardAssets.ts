@@ -53,6 +53,7 @@ export type GraveyardPalette = {
   celestialGlow: string;
   starColor: string;
   // 2 遠景
+  // 地面の色（地平線→画面の下）。地平線に境目が出ないよう、最初の色は空の最後の色（skyColors の末尾）と同じにする
   groundColors: [string, string];
   farGraveColor: string;
   treeColor: string;
@@ -80,7 +81,7 @@ export type GraveyardPalette = {
 // 色をそのまま使う行列
 const IDENTITY = [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0];
 
-const PALETTES: Record<TimeOfDay, GraveyardPalette> = {
+export const PALETTES: Record<TimeOfDay, GraveyardPalette> = {
   // 昼：くすんだ青空と白い太陽。墓石は明るいグレー
   day: {
     skyColors: ['#5f7686', '#8fa2ac', '#bcc4c4'],
@@ -89,7 +90,7 @@ const PALETTES: Record<TimeOfDay, GraveyardPalette> = {
     celestialColor: '#f4f2ea',
     celestialGlow: '#ffffff',
     starColor: '#ffffff',
-    groundColors: ['#5b5d55', '#2c2d29'],
+    groundColors: ['#bcc4c4', '#2c2d29'],
     farGraveColor: '#7d807b',
     treeColor: '#3c3a36',
     fogColor: '#e6e8e6',
@@ -113,7 +114,7 @@ const PALETTES: Record<TimeOfDay, GraveyardPalette> = {
     celestialColor: '#f7a95a',
     celestialGlow: '#ffb86b',
     starColor: '#ffffff',
-    groundColors: ['#1d1420', '#0b080d'],
+    groundColors: ['#e8914b', '#0b080d'],
     farGraveColor: '#1c1320',
     treeColor: '#120c15',
     fogColor: '#e7b9a0',
@@ -141,7 +142,7 @@ const PALETTES: Record<TimeOfDay, GraveyardPalette> = {
     celestialColor: '#e8e4c8',
     celestialGlow: '#cfd8ff',
     starColor: '#dfe6ff',
-    groundColors: ['#12141c', '#06070b'],
+    groundColors: ['#151b30', '#06070b'],
     farGraveColor: '#232838',
     treeColor: '#0c0e16',
     fogColor: '#b9c3d8',

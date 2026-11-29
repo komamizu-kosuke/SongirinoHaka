@@ -46,12 +46,12 @@ type Props = {
 function FarLayerBase({ palette, clock }: Props) {
   return (
     <Group>
-      {/* 地面 */}
+      {/* 地面（空と1だけ重ねて、地平線に細い線が出ないようにする。重なった部分は空と同じ色） */}
       <Rect
         x={-BLEED}
-        y={HORIZON_Y}
+        y={HORIZON_Y - 1}
         width={VIRTUAL_WIDTH + BLEED * 2}
-        height={VIRTUAL_HEIGHT - HORIZON_Y + BLEED}
+        height={VIRTUAL_HEIGHT - HORIZON_Y + BLEED + 1}
         dither
       >
         <LinearGradient
