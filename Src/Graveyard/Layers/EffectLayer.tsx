@@ -16,11 +16,19 @@ import { useDerivedValue } from 'react-native-reanimated';
 import type { GraveyardPalette } from '../GraveyardAssets';
 import { NORMAL_GRAVE } from '../GraveyardLayout';
 
-// 煙の粒の数と、1粒が消えるまでの時間（ミリ秒）
-const PARTICLE_COUNT = 16;
-const LIFE_MS = 4200;
-// 煙が昇る高さ
+// ---- 煙の調整用の定数（速さを変えるときは SMOKE_SPEED だけを変える） ----
+// 煙の速さの倍率（1 = 最初の試作の速さ。0.5 で半分の速さ）
+const SMOKE_SPEED = 0.5;
+// 煙が昇る高さ（速さを変えても、この高さまで昇ってから消える）
 const RISE = 250;
+// 速さ1のときに、1粒が昇りきって消えるまでの時間（ミリ秒）
+const BASE_LIFE_MS = 4200;
+// 1粒の表示時間。速さを半分にすると2倍の長さになり、同じ高さまで届く
+const LIFE_MS = BASE_LIFE_MS / SMOKE_SPEED;
+// 煙の粒の数。粒どうしの縦の間隔は RISE ÷ 粒の数 で決まり、速さに関係しないので、
+// 速さを変えても濃さは変わらない
+const PARTICLE_COUNT = 16;
+// 左右のゆらぎは、昇った割合（0〜1）に合わせて揺らすので、昇る速さに合わせて自然に遅くなる
 
 type ParticleProps = {
   clock: SharedValue<number>;
