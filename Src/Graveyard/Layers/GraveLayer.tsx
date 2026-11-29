@@ -30,7 +30,7 @@ function GraveLayerBase({ palette, grade }: Props) {
   return (
     <Group>
       {/* 地面に落ちる影（色フィルターの外） */}
-      <Oval x={-10} y={640} width={410} height={52} color="#000000" opacity={0.35} />
+      <Oval x={-10} y={622} width={410} height={50} color="#000000" opacity={0.35} />
 
       <Group
         layer={
