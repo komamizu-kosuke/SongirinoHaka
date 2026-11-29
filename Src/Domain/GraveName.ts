@@ -120,14 +120,18 @@ export function toFullWidthAlnum(text: string): string {
   return text.replace(/[!-~]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0xfee0));
 }
 
-// 先頭と末尾の「・」を外す
+// 先頭に残ってはいけない文字（「・」と閉じかっこ）と、末尾に残ってはいけない文字（「・」と開きかっこ）
+const BAD_HEAD = /^[・･）)」』】］〕〉》｝}]$/u;
+const BAD_TAIL = /^[・･（(「『【［〔〈《｛{]$/u;
+
+// 先頭と末尾の「・」や、切ったあとに残ったかっこを外す（例：「金地金（」→「金地金」）
 function trimDots(units: Unit[]): Unit[] {
   let start = 0;
   let end = units.length;
-  while (start < end && DOT.test(units[start].ch)) {
+  while (start < end && BAD_HEAD.test(units[start].ch)) {
     start += 1;
   }
-  while (end > start && DOT.test(units[end - 1].ch)) {
+  while (end > start && BAD_TAIL.test(units[end - 1].ch)) {
     end -= 1;
   }
   return units.slice(start, end);
