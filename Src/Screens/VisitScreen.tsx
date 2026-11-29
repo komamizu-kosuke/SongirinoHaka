@@ -113,8 +113,27 @@ export function VisitScreen() {
     }
   }, [flow, resetView]);
 
-  // 画面を離れたら、途中のお参りはやめる（記録しない）
-  useFocusEffect(useCallback(() => cancel, [cancel]));
+  // 画面を離れたら、途中のお参りはやめる（記録しない）。お鈴の余韻のバーも0に戻す（ほかの墓から戻ってきたときに0から始まる）
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        cancel();
+        resetView();
+      },
+      [cancel, resetView],
+    ),
+  );
+
+  // お参りする墓が変わったら、お鈴の余韻のバーを0に戻す
+  const shownGraveId = useRef(graveId);
+  useEffect(() => {
+    if (shownGraveId.current !== graveId) {
+      shownGraveId.current = graveId;
+      cancel();
+      resetView();
+      setSaveError(false);
+    }
+  }, [graveId, cancel, resetView]);
 
   // アプリを離れたら、途中のお参りはやめる（記録しない）
   useEffect(() => {

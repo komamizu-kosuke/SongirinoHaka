@@ -1,5 +1,5 @@
 /**
- * 画面上部：左に「☰」（サイドバーを開く）、中央にアプリ名、右に時間帯と時刻（例：夜 22:14）
+ * 画面上部：左に「☰」（サイドバーを開く）、中央にアプリ名、右に時刻（例：22:14）
  * 大きさは墓地の画面と同じ拡大率に合わせる
  */
 
@@ -7,7 +7,7 @@ import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { DrawerActions, useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { formatClock, TIME_OF_DAY_LABEL, useTimeOfDay } from '../Graveyard/TimeOfDay';
+import { formatClock, useTimeOfDay } from '../Graveyard/TimeOfDay';
 import { COLORS, SERIF } from '../Theme/Colors';
 import { toScreenY, type Viewport } from '../Theme/Viewport';
 
@@ -34,7 +34,7 @@ export function AppHeader({ viewport, menuDisabled = false }: Props) {
     return () => drawer.setOptions({ swipeEnabled: true });
   }, [menuDisabled, navigation]);
   const insets = useSafeAreaInsets();
-  const { now, timeOfDay } = useTimeOfDay();
+  const { now } = useTimeOfDay();
   const s = viewport.scale;
   const top = Math.max(insets.top + 4, toScreenY(viewport, HEADER_TOP));
 
@@ -69,7 +69,7 @@ export function AppHeader({ viewport, menuDisabled = false }: Props) {
       </Text>
 
       <Text style={[styles.clock, { fontSize: 11.5 * s }]}>
-        {`${TIME_OF_DAY_LABEL[timeOfDay]} ${formatClock(now)}`}
+        {formatClock(now)}
       </Text>
     </View>
   );

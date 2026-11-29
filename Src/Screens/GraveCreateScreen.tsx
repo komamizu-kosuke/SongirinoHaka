@@ -379,7 +379,7 @@ export function GraveCreateScreen() {
           scale={s}
           value={cause}
           onChangeText={setCause}
-          placeholder="例：決算跨ぎでナンピンし、窓を開けて沈む"
+          placeholder="例：追証が払えずに強制決済"
         />
         <Hint
           scale={s}
@@ -473,7 +473,7 @@ export function GraveCreateScreen() {
           scale={s}
           value={will}
           onChangeText={setWill}
-          placeholder="例：含み損は、含まれていない。"
+          placeholder="例：致命傷になる前に損切りしろ。"
           multiline
           style={{ minHeight: 64 * s, textAlignVertical: 'top' }}
         />
