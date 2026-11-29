@@ -25,6 +25,8 @@ export type MainStackParamList = {
   Visit: { graveId: string; autoStart?: boolean };
   // 6-1 墓じまい選択（下から出るシート）
   CloseGrave: undefined;
+  // 墓じまいの前の供養（10秒）。終わったら墓を削除して 6-2 へ
+  Memorial: { graveId: string };
   // 6-2 墓じまい完了
   CloseGraveDone: { productName: string; remaining: number };
 };

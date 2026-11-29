@@ -19,6 +19,7 @@ import { CloseGraveScreen } from '../Screens/CloseGraveScreen';
 import { GraveBuiltScreen } from '../Screens/GraveBuiltScreen';
 import { GraveCreateScreen } from '../Screens/GraveCreateScreen';
 import { HomeScreen } from '../Screens/HomeScreen';
+import { MemorialScreen } from '../Screens/MemorialScreen';
 import { Sidebar } from '../Screens/Sidebar';
 import { StartScreen } from '../Screens/StartScreen';
 import { TermsScreen } from '../Screens/TermsScreen';
@@ -58,6 +59,7 @@ function MainStack() {
         component={CloseGraveScreen}
         options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }}
       />
+      <Stack.Screen name="Memorial" component={MemorialScreen} />
       <Stack.Screen name="CloseGraveDone" component={CloseGraveDoneScreen} />
     </Stack.Navigator>
   );

@@ -2,7 +2,8 @@
  * 画面6-1 墓じまい選択
  * 前の画面の上に重ね、下からシートを出して墓を選ぶ
  * 「（墓名）をしまいます。誓いを破り、再びこの銘柄に触れますか？」→「墓をしまう」「やめておく」
- * 墓じまいは取り消せない（墓とお参りログを一緒に消す）ので、必ずこの確認を挟む
+ * →念押し「本当に墓じまいしますか？」→「墓じまいする」「やめておく」
+ * →10秒の供養（MemorialScreen）。墓とお参りログの削除は、供養が終わってから行う
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -16,7 +17,6 @@ import { getGraveService } from '../Data/AppData';
 import type { Grave } from '../Domain/Grave';
 import type { MainStackParamList } from '../Navigation/Types';
 import { useCurrentGraveStore } from '../Store/CurrentGraveStore';
-import { useDataVersionStore } from '../Store/DataVersionStore';
 import { COLORS, SERIF } from '../Theme/Colors';
 import { useViewport } from '../Theme/Viewport';
 
@@ -27,12 +27,10 @@ export function CloseGraveScreen() {
   const insets = useSafeAreaInsets();
   const { scale } = useViewport();
   const s = Math.min(scale, 1.1);
-  const bump = useDataVersionStore(st => st.bump);
   const currentId = useCurrentGraveStore(st => st.graveId);
   const [graves, setGraves] = useState<Grave[] | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [step, setStep] = useState<'select' | 'confirm'>('select');
   const slide = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -61,27 +59,12 @@ export function CloseGraveScreen() {
 
   const selected = graves?.find(g => g.id === selectedId) ?? null;
 
-  const onClose = async () => {
-    if (!selected || busy) {
+  // 「墓をしまう」→ 念押しの確認 →「墓じまいする」→ 10秒の供養（削除は供養が終わってから）
+  const onConfirm = () => {
+    if (!selected) {
       return;
     }
-    setBusy(true);
-    setError(null);
-    try {
-      const service = await getGraveService();
-      const ok = await service.closeGrave(selected.id);
-      if (!ok) {
-        setError('墓が見つかりませんでした');
-        return;
-      }
-      const remaining = (await service.listGraves()).length;
-      bump();
-      navigation.replace('CloseGraveDone', { productName: selected.productName, remaining });
-    } catch {
-      setError('墓じまいできませんでした。もう一度お試しください');
-    } finally {
-      setBusy(false);
-    }
+    navigation.replace('Memorial', { graveId: selected.id });
   };
 
   const translateY = slide.interpolate({ inputRange: [0, 1], outputRange: [500, 0] });
@@ -106,38 +89,66 @@ export function CloseGraveScreen() {
       >
         <View style={[styles.handle, { marginBottom: 14 * s }]} />
         <Text style={[styles.title, { fontSize: 18 * s, letterSpacing: 8 * s }]}>墓じまい</Text>
-        <Text style={[styles.sub, { fontSize: 12 * s, marginTop: 6 * s, marginBottom: 12 * s }]}>
-          墓をしまう銘柄を選んでください
-        </Text>
 
-        <ScrollView style={[styles.list, { maxHeight: 220 * s }]}>
-          {graves?.map(g => (
-            <GraveListItem key={g.id} grave={g} selected={g.id === selectedId} scale={s} onPress={() => setSelectedId(g.id)} />
-          ))}
-        </ScrollView>
+        {step === 'select' ? (
+          <>
+            <Text style={[styles.sub, { fontSize: 12 * s, marginTop: 6 * s, marginBottom: 12 * s }]}>
+              墓をしまう銘柄を選んでください
+            </Text>
 
-        <Text style={[styles.confirm, { fontSize: 13 * s, lineHeight: 22 * s, marginTop: 14 * s, minHeight: 44 * s }]}>
-          {selected
-            ? `「${selected.graveName}」をしまいます。\n誓いを破り、再びこの銘柄に触れますか？`
-            : '墓を選んでください'}
-        </Text>
-        {error && <Text style={[styles.error, { fontSize: 12 * s }]}>{error}</Text>}
+            <ScrollView style={[styles.list, { maxHeight: 220 * s }]}>
+              {graves?.map(g => (
+                <GraveListItem key={g.id} grave={g} selected={g.id === selectedId} scale={s} onPress={() => setSelectedId(g.id)} />
+              ))}
+            </ScrollView>
 
-        <FramedButton
-          label={busy ? 'しまっています…' : '墓をしまう'}
-          scale={s}
-          tone="danger"
-          disabled={!selected || busy}
-          onPress={onClose}
-          style={{ marginTop: 12 * s }}
-        />
-        <FramedButton
-          label="やめておく"
-          scale={s}
-          tone="muted"
-          onPress={() => navigation.goBack()}
-          style={{ marginTop: 10 * s }}
-        />
+            <Text style={[styles.confirm, { fontSize: 13 * s, lineHeight: 22 * s, marginTop: 14 * s, minHeight: 44 * s }]}>
+              {selected
+                ? `「${selected.graveName}」をしまいます。\n誓いを破り、再びこの銘柄に触れますか？`
+                : '墓を選んでください'}
+            </Text>
+
+            <FramedButton
+              label="墓をしまう"
+              scale={s}
+              tone="danger"
+              disabled={!selected}
+              onPress={() => setStep('confirm')}
+              style={{ marginTop: 12 * s }}
+            />
+            <FramedButton
+              label="やめておく"
+              scale={s}
+              tone="muted"
+              onPress={() => navigation.goBack()}
+              style={{ marginTop: 10 * s }}
+            />
+          </>
+        ) : (
+          <>
+            {/* 念押しの確認 */}
+            <Text style={[styles.ask, { fontSize: 17 * s, marginTop: 22 * s, letterSpacing: 2 * s }]}>
+              本当に墓じまいしますか？
+            </Text>
+            <Text style={[styles.confirm, { fontSize: 12.5 * s, lineHeight: 21 * s, marginTop: 12 * s }]}>
+              {`「${selected?.graveName ?? ''}」とお参りの記録は、\n10秒の供養のあとに消え、元に戻せません。`}
+            </Text>
+            <FramedButton
+              label="墓じまいする"
+              scale={s}
+              tone="danger"
+              onPress={onConfirm}
+              style={{ marginTop: 22 * s }}
+            />
+            <FramedButton
+              label="やめておく"
+              scale={s}
+              tone="muted"
+              onPress={() => setStep('select')}
+              style={{ marginTop: 10 * s }}
+            />
+          </>
+        )}
       </Animated.View>
     </View>
   );
@@ -185,8 +196,9 @@ const styles = StyleSheet.create({
     fontFamily: SERIF,
     textAlign: 'center',
   },
-  error: {
-    color: COLORS.danger,
+  ask: {
+    color: '#e0b8a8',
+    fontFamily: SERIF,
     textAlign: 'center',
   },
 });

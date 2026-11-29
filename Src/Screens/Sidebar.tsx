@@ -3,11 +3,11 @@
  * - 墓の一覧（○/30基、損額の大きい順。墓名と損額）。選ぶとその墓のお参りへ
  * - 新規の墓を建設（30基あるときは押せない）、墓じまいをする
  * - お鈴の音 あり／なし（利用規約の上。手順1で決めた場所）
- * - 利用規約、このアプリについて、アプリを終了
+ * - 利用規約、このアプリについて、アプリを終了（確認してから閉じる）
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { BackHandler, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, BackHandler, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import type { DrawerContentComponentProps } from '@react-navigation/drawer';
 import { useDrawerStatus } from '@react-navigation/drawer';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -58,6 +58,14 @@ export function Sidebar({ navigation }: DrawerContentComponentProps) {
   const onToggleSound = (value: boolean) => {
     setSound(value);
     getSettings().setSoundEnabled(value);
+  };
+
+  // アプリを終了する前に確認する
+  const confirmExit = () => {
+    Alert.alert('アプリを終了しますか？', undefined, [
+      { text: 'やめておく', style: 'cancel' },
+      { text: '終了する', style: 'destructive', onPress: () => BackHandler.exitApp() },
+    ]);
   };
 
   const count = graves?.length ?? 0;
@@ -140,7 +148,7 @@ export function Sidebar({ navigation }: DrawerContentComponentProps) {
         label="アプリを終了"
         scale={s}
         fontSize={13}
-        onPress={() => BackHandler.exitApp()}
+        onPress={confirmExit}
         tone="muted"
         style={{ marginTop: 10 * s }}
       />
