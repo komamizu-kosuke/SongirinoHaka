@@ -6,12 +6,32 @@
  * 起動時に、まだ適用していないバージョンだけを順に、1つずつトランザクションで適用する。
  */
 
-import type { SqlExecutor } from './SqlExecutor';
+import type { GraveKind } from '../Domain/GraveKind';
+import type { SqlExecutor, SqlTransaction } from './SqlExecutor';
 
 export type Migration = {
   version: number;
+  // 表の形を変えるSQL（入力された文字は入らない、決まったSQLだけ）
   statements: string[];
+  // すでにあるデータを新しい形に直す処理（statements のあと、同じトランザクションで行う）
+  migrate?: (tx: SqlTransaction) => Promise<void>;
 };
+
+/**
+ * バージョン2：墓に「種類」を足し、墓名を「銘柄名の部分」だけにする
+ * - 種類：証券コードがあれば株式（stock）、なければその他（other）
+ * - 墓名：これまでは「（銘柄名）之墓」で保存していたので、末尾の「之墓」を外す
+ *   （表示するときに、種類に合わせて「株之墓」「口之墓」「之墓」を付ける）
+ */
+export function migrateGraveRowToV2(row: {
+  security_code: unknown;
+  grave_name: unknown;
+}): { kind: GraveKind; graveName: string } {
+  const code = typeof row.security_code === 'string' ? row.security_code.trim() : '';
+  const name = typeof row.grave_name === 'string' ? row.grave_name : '';
+  const base = name.endsWith('之墓') && name.length > 2 ? name.slice(0, -2) : name;
+  return { kind: code !== '' ? 'stock' : 'other', graveName: base };
+}
 
 export const MIGRATIONS: Migration[] = [
   {
@@ -37,6 +57,21 @@ export const MIGRATIONS: Migration[] = [
       )`,
       'CREATE INDEX idx_visit_logs_grave ON visit_logs (grave_id, visited_at)',
     ],
+  },
+  {
+    version: 2,
+    statements: ["ALTER TABLE graves ADD COLUMN kind TEXT NOT NULL DEFAULT 'other'"],
+    migrate: async tx => {
+      const result = await tx.execute('SELECT id, security_code, grave_name FROM graves');
+      for (const row of result.rows) {
+        const next = migrateGraveRowToV2(row as { security_code: unknown; grave_name: unknown });
+        await tx.execute('UPDATE graves SET kind = ?, grave_name = ? WHERE id = ?', [
+          next.kind,
+          next.graveName,
+          String(row.id),
+        ]);
+      }
+    },
   },
 ];
 
@@ -70,6 +105,9 @@ export async function runMigrations(
     await db.transaction(async tx => {
       for (const sql of m.statements) {
         await tx.execute(sql);
+      }
+      if (m.migrate) {
+        await m.migrate(tx);
       }
       await tx.execute(`PRAGMA user_version = ${m.version}`);
     });

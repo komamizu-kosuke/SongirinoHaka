@@ -13,9 +13,10 @@ import { InMemoryGraveRepository } from '../TestSupport/InMemoryGraveRepository'
 import { InMemoryStorage } from '../TestSupport/InMemoryStorage';
 
 const input: GraveInput = {
+  kind: 'stock',
   securityCode: '9999',
   productName: '架空ホールディングス',
-  graveName: '架空ＨＤ之墓',
+  graveName: '架空ＨＤ',
   causeOfDeath: '決算またぎ',
   holdingMonths: 3,
   lossManYen: 80,

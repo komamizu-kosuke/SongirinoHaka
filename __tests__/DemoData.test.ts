@@ -3,6 +3,8 @@
  */
 
 import { DEMO_GRAVES, seedDemoData } from '../Src/Dev/DemoData';
+import { fullGraveName } from '../Src/Domain/GraveKind';
+import { normalizeEngravedName } from '../Src/Domain/GraveName';
 import { getGraveGrade } from '../Src/Domain/GraveGrade';
 import { MAX_GRAVES } from '../Src/Domain/GraveRules';
 import { normalizeGraveInput, validateGraveInput } from '../Src/Domain/GraveValidation';
@@ -20,7 +22,7 @@ describe('デモデータの中身', () => {
   });
 
   test('内訳：実在17基・架空3基・商品10基', () => {
-    const count = (k: string) => DEMO_GRAVES.filter(g => g.kind === k).length;
+    const count = (k: string) => DEMO_GRAVES.filter(g => g.category === k).length;
     expect([count('real'), count('fictional'), count('product')]).toEqual([17, 3, 10]);
   });
 
@@ -31,7 +33,7 @@ describe('デモデータの中身', () => {
   });
 
   test('実在の銘柄で証券コードがあるものは、内蔵の銘柄一覧と証券コード・名前が一致する', () => {
-    const withCode = DEMO_GRAVES.filter(g => g.kind === 'real' && g.input.securityCode);
+    const withCode = DEMO_GRAVES.filter(g => g.category === 'real' && g.input.securityCode);
     expect(withCode.length).toBeGreaterThanOrEqual(14);
     for (const g of withCode) {
       expect(stocks.get(g.input.securityCode as string)).toBe(g.input.productName);
@@ -39,7 +41,7 @@ describe('デモデータの中身', () => {
   });
 
   test('架空の会社と商品は、銘柄一覧にある証券コードを使わない', () => {
-    for (const g of DEMO_GRAVES.filter(d => d.kind !== 'real')) {
+    for (const g of DEMO_GRAVES.filter(d => d.category !== 'real')) {
       if (g.input.securityCode) {
         expect(stocks.has(g.input.securityCode)).toBe(false);
       }
@@ -62,41 +64,47 @@ describe('デモデータの中身', () => {
     expect(new Set(DEMO_GRAVES.map(g => g.builtDaysAgo)).size).toBe(30);
   });
 
-  test('墓名（自動省略の結果。2基は重なりを避けるため手で付けている）', () => {
-    expect(DEMO_GRAVES.map(g => g.input.graveName)).toEqual([
-      '三菱ＵＦＪ之墓',
-      'ＭＳ＆ＡＤ之墓',
-      'パナソニック之墓',
-      'Ｖｅｒｉｔａ之墓',
-      'トライアル之墓',
-      'トヨタ自動車之墓',
-      'ソフトバンク之墓',
-      'ソニーＧ之墓',
-      '東京之墓',
-      'レーザーテッ之墓',
-      '楽天Ｇ之墓',
-      '任天堂之墓',
-      '日本郵船之墓',
-      'セブン＆アイ之墓',
-      'テスラ之墓',
-      'エヌビディア之墓',
-      'アップル之墓',
-      '架空ＨＤ之墓',
-      '幻想電機之墓',
-      '夢見バイオ之墓',
-      'ｅＭＡＸＩＳ之墓',
-      '米国株式之墓',
-      'ひふみ投信之墓',
-      '楽天之墓',
+  test('墓名（墓に刻む名前は7文字以内。後ろに種類の言葉が付く）', () => {
+    expect(DEMO_GRAVES.map(g => fullGraveName(normalizeEngravedName(g.input.graveName), g.input.kind))).toEqual([
+      '三菱ＵＦＪＦＧ株之墓',
+      'ＭＳ＆ＡＤ株之墓',
+      'パナソニック株之墓',
+      'Ｖｅｒｉｔａｓ株之墓',
+      'トライアルＨＤ株之墓',
+      'トヨタ自動車株之墓',
+      'ソフトバンクＧ株之墓',
+      'ソニーグループ株之墓',
+      '東エレ株之墓',
+      'レーザーテック株之墓',
+      '楽天グループ株之墓',
+      '任天堂株之墓',
+      '日本郵船株之墓',
+      'セブン＆アイ株之墓',
+      'テスラ株之墓',
+      'エヌビディア株之墓',
+      'アップル株之墓',
+      '架空ＨＤ株之墓',
+      '幻想電機株之墓',
+      '夢見バイオ株之墓',
+      'オルカン口之墓',
+      'Ｓ＆Ｐ５００口之墓',
+      'ひふみ投信口之墓',
+      '楽天・全米株式口之墓',
       '純金積立之墓',
       '金地金之墓',
       '銀地金之墓',
       'プラチナ積立之墓',
-      'マンション之墓',
-      '不動産之墓',
+      '区分マンション之墓',
+      'クラファン之墓',
     ]);
   });
 
+  test('種類：実在・架空は株式、投資信託は投資信託、金・不動産などはその他', () => {
+    const kinds = DEMO_GRAVES.map(g => g.input.kind);
+    expect(kinds.filter(k => k === 'stock').length).toBe(20);
+    expect(kinds.filter(k => k === 'fund').length).toBe(4);
+    expect(kinds.filter(k => k === 'other').length).toBe(6);
+  });
   test('お参りの日は、その墓を建てた日より後', () => {
     for (const g of DEMO_GRAVES) {
       for (const d of g.visitDaysAgo ?? []) {

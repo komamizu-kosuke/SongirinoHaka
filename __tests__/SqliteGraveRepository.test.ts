@@ -6,7 +6,7 @@
  */
 
 import type { GraveInput } from '../Src/Domain/Grave';
-import { LATEST_DB_VERSION, runMigrations, type Migration } from '../Src/Data/Migrations';
+import { LATEST_DB_VERSION, migrateGraveRowToV2, runMigrations, type Migration } from '../Src/Data/Migrations';
 import { SqliteGraveRepository } from '../Src/Data/SqliteGraveRepository';
 import { RecordingSqlExecutor } from '../TestSupport/RecordingSqlExecutor';
 
@@ -14,6 +14,7 @@ import { RecordingSqlExecutor } from '../TestSupport/RecordingSqlExecutor';
 const EVIL = "x'); DROP TABLE graves; --";
 
 const evilInput: GraveInput = {
+  kind: 'stock',
   securityCode: EVIL,
   productName: EVIL,
   graveName: EVIL,
@@ -139,6 +140,7 @@ describe('マイグレーション', () => {
     const created = db.calls.filter(c => c.sql.startsWith('CREATE'));
     expect(created.some(c => c.sql.includes('CREATE TABLE graves'))).toBe(true);
     expect(created.some(c => c.sql.includes('CREATE TABLE visit_logs'))).toBe(true);
+    expect(db.calls.some(c => c.sql.includes('ADD COLUMN kind'))).toBe(true);
     expect(created.every(c => c.transaction !== null)).toBe(true);
   });
 
@@ -161,6 +163,53 @@ describe('マイグレーション', () => {
     expect(applied.map(c => c.sql)).toEqual(['ALTER TABLE a ADD COLUMN y', 'ALTER TABLE a ADD COLUMN z']);
     // バージョンごとに別のトランザクション
     expect(applied[0].transaction).not.toBe(applied[1].transaction);
+  });
+
+  test('バージョン1のデータを、バージョン2（種類・墓に刻む名前）に移す', async () => {
+    let version = 1;
+    // バージョン1の墓（墓名は「〇〇之墓」で保存していた）
+    const oldRows = [
+      { id: 'a', security_code: '7203', grave_name: 'トヨタ自動車之墓' },
+      { id: 'b', security_code: null, grave_name: '純金積立之墓' },
+      { id: 'c', security_code: '', grave_name: '之墓' },
+      { id: 'd', security_code: '130A', grave_name: '手で付けた名前' },
+    ];
+    const db = new RecordingSqlExecutor(sql => {
+      if (sql === 'PRAGMA user_version') {
+        return { rows: [{ user_version: version }] };
+      }
+      const m = sql.match(/^PRAGMA user_version = (\d+)$/);
+      if (m) {
+        version = Number(m[1]);
+      }
+      if (sql.startsWith('SELECT id, security_code, grave_name FROM graves')) {
+        return { rows: oldRows };
+      }
+      return {};
+    });
+
+    await runMigrations(db);
+    expect(version).toBe(2);
+    const alter = db.calls.find(c => c.sql.includes('ADD COLUMN kind'));
+    const updates = db.calls.filter(c => c.sql.startsWith('UPDATE graves SET kind = ?, grave_name = ? WHERE id = ?'));
+    expect(updates.map(c => c.params)).toEqual([
+      ['stock', 'トヨタ自動車', 'a'],
+      ['other', '純金積立', 'b'],
+      ['other', '之墓', 'c'],
+      ['stock', '手で付けた名前', 'd'],
+    ]);
+    // 表の変更とデータの移し替えは、同じトランザクションの中
+    expect(alter?.transaction).not.toBeNull();
+    expect(updates.every(c => c.transaction === alter?.transaction)).toBe(true);
+  });
+
+  test('バージョン1から2への移し替えのきまり', () => {
+    expect(migrateGraveRowToV2({ security_code: '7203', grave_name: 'トヨタ自動車之墓' })).toEqual({
+      kind: 'stock',
+      graveName: 'トヨタ自動車',
+    });
+    expect(migrateGraveRowToV2({ security_code: null, grave_name: '金之墓' })).toEqual({ kind: 'other', graveName: '金' });
+    expect(migrateGraveRowToV2({ security_code: '  ', grave_name: '金' })).toEqual({ kind: 'other', graveName: '金' });
   });
 
   test('番号が飛んでいたら止める', async () => {

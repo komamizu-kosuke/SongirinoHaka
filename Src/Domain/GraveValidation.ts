@@ -3,13 +3,15 @@
  */
 
 import type { GraveInput } from './Grave';
-import { countChars, MAX_GRAVE_NAME_LENGTH } from './GraveName';
+import { isGraveKind } from './GraveKind';
+import { countChars, MAX_GRAVE_BASE_LENGTH, normalizeEngravedName } from './GraveName';
 import { MAX_HOLDING_MONTHS } from './HoldingPeriod';
 
 // 文字数と値の上限
 export const GRAVE_LIMITS = {
   productName: 40,
-  graveName: MAX_GRAVE_NAME_LENGTH,
+  // 墓に刻む名前（後ろの「株之墓」などは含まない）。最大7文字
+  graveName: MAX_GRAVE_BASE_LENGTH,
   causeOfDeath: 25,
   will: 60,
   minLossManYen: 1,
@@ -40,9 +42,10 @@ export function normalizeGraveInput(input: GraveInput): GraveInput {
   const code = input.securityCode === null ? '' : normalizeSecurityCode(input.securityCode);
   const will = input.will === null ? '' : input.will.trim();
   return {
+    kind: input.kind,
     securityCode: code === '' ? null : code,
     productName: input.productName.trim(),
-    graveName: input.graveName.trim(),
+    graveName: normalizeEngravedName(input.graveName),
     causeOfDeath: input.causeOfDeath.trim(),
     holdingMonths: input.holdingMonths,
     lossManYen: input.lossManYen,
@@ -66,6 +69,10 @@ function checkRequiredText(value: string, max: number, label: string): string | 
 export function validateGraveInput(input: GraveInput): GraveErrors {
   const errors: GraveErrors = {};
 
+  if (!isGraveKind(input.kind)) {
+    errors.kind = '種類を選んでください';
+  }
+
   if (input.securityCode !== null && !isSecurityCode(input.securityCode)) {
     errors.securityCode = '証券コードは英数字4桁で入力してください';
   }
@@ -74,7 +81,7 @@ export function validateGraveInput(input: GraveInput): GraveErrors {
   if (product) {
     errors.productName = product;
   }
-  const grave = checkRequiredText(input.graveName, GRAVE_LIMITS.graveName, '墓名');
+  const grave = checkRequiredText(input.graveName, GRAVE_LIMITS.graveName, '墓に刻む名前');
   if (grave) {
     errors.graveName = grave;
   }

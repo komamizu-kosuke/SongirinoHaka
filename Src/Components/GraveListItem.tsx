@@ -6,6 +6,7 @@
 
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Grave } from '../Domain/Grave';
+import { fullGraveName } from '../Domain/GraveKind';
 import { getGraveGrade, type GraveGrade } from '../Domain/GraveGrade';
 import { formatLossShort } from '../Domain/Format';
 import { COLORS, SERIF } from '../Theme/Colors';
@@ -30,7 +31,7 @@ export function GraveListItem({ grave, selected, onPress, scale }: Props) {
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      accessibilityLabel={`${grave.graveName}、損額${formatLossShort(grave.lossManYen)}`}
+      accessibilityLabel={`${fullGraveName(grave.graveName, grave.kind)}、損額${formatLossShort(grave.lossManYen)}`}
       onPress={onPress}
       style={({ pressed }) => [
         styles.row,
@@ -44,7 +45,7 @@ export function GraveListItem({ grave, selected, onPress, scale }: Props) {
         <Text style={[styles.tagText, { fontSize: 11 * scale }]}>{GRADE_SHORT_LABEL[grade]}</Text>
       </View>
       <Text style={[styles.name, { fontSize: 14.5 * scale }]} numberOfLines={1}>
-        {grave.graveName}
+        {fullGraveName(grave.graveName, grave.kind)}
       </Text>
       <Text style={[styles.loss, { fontSize: 12 * scale, marginLeft: 8 * scale }]}>
         {formatLossShort(grave.lossManYen)}

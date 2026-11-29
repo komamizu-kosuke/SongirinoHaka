@@ -2,7 +2,9 @@
  * 画面2 墓を作成
  * 証券コード・銘柄名・墓名・死因・保有期間・損額・遺言を入力して、墓を建てる
  * - 証券コードを4桁入れると、内蔵の銘柄一覧から銘柄名を入れる。名前の一部で探すこともできる
- * - 墓名は銘柄名から自動で作る（8文字以内）。編集もできる
+ * - 種類（株式／投資信託／その他）を選ぶ。銘柄一覧から選んだときは株式にする
+ * - 墓に刻む名前（最大7文字・必須）は、銘柄名を入れたあとに出す。案を入れておき、利用者が書き換えられる
+ *   後ろに種類の「株之墓」「口之墓」「之墓」が付く。完成した墓名を下に表示する
  * - 損額に合わせて、予定の墓格を表示する
  * - 同じ銘柄の墓があるときは警告だけ出し、建てるのは許す
  * - 入力の上限は、画面（上限を超えたら知らせて保存しない）と保存処理（GraveService）の両方でかける
@@ -19,7 +21,8 @@ import { getGraveService } from '../Data/AppData';
 import { lookupStockName, searchStockList } from '../Data/StockListRepository';
 import type { GraveInput } from '../Domain/Grave';
 import { getGraveGrade, GRAVE_GRADE_LABEL } from '../Domain/GraveGrade';
-import { countChars, makeGraveName } from '../Domain/GraveName';
+import { fullGraveName, GRAVE_KIND_LABEL, GRAVE_KINDS, GRAVE_SUFFIX, type GraveKind } from '../Domain/GraveKind';
+import { countChars, makeGraveName, normalizeEngravedName } from '../Domain/GraveName';
 import { MAX_GRAVES } from '../Domain/GraveRules';
 import {
   GRAVE_LIMITS,
@@ -73,6 +76,9 @@ export function GraveCreateScreen() {
   const [code, setCode] = useState('');
   const [codeStatus, setCodeStatus] = useState<'none' | 'found' | 'notFound'>('none');
   const [productName, setProductName] = useState('');
+  // 種類（株式／投資信託／その他）。墓名の後ろの「株之墓」「口之墓」「之墓」が決まる
+  const [graveKind, setGraveKind] = useState<GraveKind>('stock');
+  // 墓に刻む名前（最大7文字）。銘柄名を入れると案が入り、利用者が書き換えられる
   const [graveName, setGraveName] = useState('');
   const [graveNameEdited, setGraveNameEdited] = useState(false);
   const [cause, setCause] = useState('');
@@ -142,6 +148,8 @@ export function GraveCreateScreen() {
       const found = lookupStockName(next);
       if (found) {
         applyProductName(found);
+        // 銘柄一覧から選んだときは、種類を株式にする
+        setGraveKind('stock');
         setCodeStatus('found');
       } else {
         setCodeStatus('notFound');
@@ -169,6 +177,7 @@ export function GraveCreateScreen() {
     setCode(item.code);
     setCodeStatus('found');
     applyProductName(item.name);
+    setGraveKind('stock');
     setSuggestionsClosed(true);
   };
 
@@ -193,6 +202,7 @@ export function GraveCreateScreen() {
   const onSubmit = async () => {
     setFormError(null);
     const input: GraveInput = normalizeGraveInput({
+      kind: graveKind,
       securityCode: code === '' ? null : code,
       productName,
       graveName,
@@ -263,6 +273,29 @@ export function GraveCreateScreen() {
         contentContainerStyle={{ paddingHorizontal: 24 * s, paddingBottom: 60 * s }}
         keyboardShouldPersistTaps="handled"
       >
+        {/* 種類 */}
+        <Label text="種類" scale={s} />
+        <View style={styles.row}>
+          {GRAVE_KINDS.map((k, i) => (
+            <Pressable
+              key={k}
+              accessibilityRole="button"
+              accessibilityState={{ selected: graveKind === k }}
+              onPress={() => setGraveKind(k)}
+              style={[
+                styles.kind,
+                { paddingVertical: 10 * s, marginRight: i === GRAVE_KINDS.length - 1 ? 0 : 6 * s },
+                graveKind === k && styles.kindSelected,
+              ]}
+            >
+              <Text style={[styles.kindText, { fontSize: 12.5 * s }, graveKind === k && styles.kindTextSelected]}>
+                {GRAVE_KIND_LABEL[k]}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+        <Hint scale={s} left={`墓名は「〇〇${GRAVE_SUFFIX[graveKind]}」になります`} error={errors.kind} />
+
         {/* 銘柄 */}
         <Label text="損切りした株・投資商品名" scale={s} />
         <View style={styles.row}>
@@ -319,20 +352,26 @@ export function GraveCreateScreen() {
           </Text>
         )}
 
-        {/* 墓名 */}
-        <Label text="墓名" scale={s} />
-        <Input
-          scale={s}
-          value={graveName}
-          onChangeText={onChangeGraveName}
-          placeholder="（銘柄名）之墓"
-        />
-        <Hint
-          scale={s}
-          left="銘柄名から自動で作ります（編集できます）"
-          right={`${countChars(graveName)} / ${GRAVE_LIMITS.graveName}`}
-          error={errors.graveName ?? overLimit(graveName, GRAVE_LIMITS.graveName, '墓名')}
-        />
+        {/* 墓に刻む名前（銘柄・商品名を入れたあとに出す） */}
+        {productName.trim() !== '' && (
+          <>
+            <Label text={`墓に刻む名前（${GRAVE_LIMITS.graveName}文字まで）`} scale={s} />
+            <Input scale={s} value={graveName} onChangeText={onChangeGraveName} placeholder="例：レーザーテック" />
+            <Hint
+              scale={s}
+              left="銘柄名から作った案です。自由に書き換えられます"
+              right={`${countChars(graveName.trim())} / ${GRAVE_LIMITS.graveName}`}
+              error={errors.graveName ?? overLimit(graveName.trim(), GRAVE_LIMITS.graveName, '墓に刻む名前')}
+            />
+            {/* 完成した墓名（英数字は全角にして刻む） */}
+            <Text style={[styles.preview, { fontSize: 15 * s, marginTop: 6 * s, letterSpacing: 2 * s }]}>
+              墓名：
+              {normalizeEngravedName(graveName) === ''
+                ? '（未入力）'
+                : fullGraveName(normalizeEngravedName(graveName), graveKind)}
+            </Text>
+          </>
+        )}
 
         {/* 死因 */}
         <Label text="死因" scale={s} />
@@ -632,6 +671,10 @@ const styles = StyleSheet.create({
   },
   pressed: {
     backgroundColor: '#1c1913',
+  },
+  preview: {
+    color: COLORS.goldBright,
+    fontFamily: SERIF,
   },
   suggestionText: {
     color: COLORS.text,

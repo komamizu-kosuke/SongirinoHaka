@@ -1,44 +1,32 @@
 /**
  * キャンバスに描く墓の情報（保存された墓から、画面に出す形に直したもの）
+ * 台には銘柄名と損切り額の2つだけを刻む（ほかの情報は「墓誌を見る」のパネルで見る）
  */
 
 import type { Grave } from '../Domain/Grave';
 import { getGraveGrade, type GraveGrade } from '../Domain/GraveGrade';
+import { GRAVE_SUFFIX } from '../Domain/GraveKind';
 import { formatLoss } from '../Domain/Format';
-import { formatHoldingPeriod } from '../Domain/HoldingPeriod';
-
-export type PlaqueRow = {
-  label: string;
-  value: string;
-  // 損額のように、色を変えて目立たせる行
-  accent?: boolean;
-};
 
 export type GraveScene = {
   grade: GraveGrade;
-  graveName: string;
-  // 和洋型の墓名の下に入れる「証券コード 銘柄名」
-  subLine: string;
-  rows: PlaqueRow[];
+  // 墓に刻む名前（利用者が決めた、最大7文字）
+  baseName: string;
+  // 種類から決まる「株之墓」「口之墓」「之墓」
+  suffix: string;
+  // 台に刻む2行
+  productName: string;
+  lossText: string;
   visitCount: number;
 };
 
 export function toGraveScene(grave: Grave, visitCount: number): GraveScene {
-  const product = [grave.securityCode, grave.productName].filter(Boolean).join(' ');
-  const rows: PlaqueRow[] = [
-    { label: '銘柄', value: product },
-    { label: '死因', value: grave.causeOfDeath },
-    { label: '保有期間', value: formatHoldingPeriod(grave.holdingMonths) },
-    { label: '損額', value: formatLoss(grave.lossManYen), accent: true },
-  ];
-  if (grave.will) {
-    rows.push({ label: '遺言', value: `「${grave.will}」` });
-  }
   return {
     grade: getGraveGrade(grave.lossManYen),
-    graveName: grave.graveName,
-    subLine: product,
-    rows,
+    baseName: grave.graveName,
+    suffix: GRAVE_SUFFIX[grave.kind],
+    productName: grave.productName,
+    lossText: `損切り額　${formatLoss(grave.lossManYen)}`,
     visitCount,
   };
 }

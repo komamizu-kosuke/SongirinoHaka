@@ -13,6 +13,7 @@ import {
 
 const grave = (id: string, lossManYen: number, createdAt: number): Grave => ({
   id,
+  kind: 'stock',
   securityCode: null,
   productName: id,
   graveName: `${id}之墓`,

@@ -4,6 +4,7 @@
  */
 
 import type { Grave, GraveInput, VisitLog } from '../Domain/Grave';
+import { isGraveKind } from '../Domain/GraveKind';
 import type { GraveRepository, VisitSummary } from './GraveRepository';
 import type { SqlExecutor, SqlTransaction } from './SqlExecutor';
 
@@ -15,12 +16,13 @@ export const UUID_SQL =
   'lower(hex(randomblob(6)))';
 
 const GRAVE_COLUMNS =
-  'id, security_code, product_name, grave_name, cause_of_death, holding_months, loss_man_yen, will, created_at';
+  'id, kind, security_code, product_name, grave_name, cause_of_death, holding_months, loss_man_yen, will, created_at';
 
 // 表の1行を墓の形にする
 function toGrave(row: Record<string, unknown>): Grave {
   return {
     id: String(row.id),
+    kind: isGraveKind(row.kind) ? row.kind : 'other',
     securityCode: row.security_code == null ? null : String(row.security_code),
     productName: String(row.product_name),
     graveName: String(row.grave_name),
@@ -76,9 +78,10 @@ export class SqliteGraveRepository implements GraveRepository {
       }
       const id = await newUuid(tx);
       await tx.execute(
-        `INSERT INTO graves (${GRAVE_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO graves (${GRAVE_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           id,
+          input.kind,
           input.securityCode,
           input.productName,
           input.graveName,

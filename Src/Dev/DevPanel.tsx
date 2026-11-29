@@ -1,5 +1,6 @@
 /**
  * 開発時だけ表示する確認用のパネル
+ * - 墓石への墓名の刻み方の切り替え（案1：1列 / 案2：2列。見比べ用）
  * - 時間帯の手動切り替え（昼・夕焼け・夜・自動）
  * - 時刻を指定する（5:59・6:00・16:59・17:00・18:59・19:00。指定した時刻から時計が進む）
  * - テスト用の墓を一括で作る（墓格4種＋最大文字数の墓）
@@ -15,10 +16,12 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { getGraveService } from '../Data/AppData';
 import { formatLoss } from '../Domain/Format';
 import type { Grave } from '../Domain/Grave';
+import { fullGraveName } from '../Domain/GraveKind';
 import { getGraveGrade, GRAVE_GRADE_LABEL } from '../Domain/GraveGrade';
 import { MAX_GRAVES } from '../Domain/GraveRules';
 import { offsetForClock } from '../Graveyard/TimeOfDay';
 import { navigationRef, resetToEntry } from '../Navigation/NavigationRef';
+import { useGraveStyleStore } from '../Store/GraveStyleStore';
 import { useTimeOfDayStore } from '../Store/TimeOfDayStore';
 import { useDataVersionStore } from '../Store/DataVersionStore';
 import { COLORS } from '../Theme/Colors';
@@ -33,6 +36,8 @@ export function DevPanel() {
   const bump = useDataVersionStore(s => s.bump);
   const { scale } = useViewport();
   const [graves, setGraves] = useState<Grave[] | null>(null);
+  const nameStyle = useGraveStyleStore(s => s.nameStyle);
+  const setNameStyle = useGraveStyleStore(s => s.setNameStyle);
 
   const toggleGraves = async () => {
     if (graves !== null) {
@@ -143,6 +148,12 @@ export function DevPanel() {
     <View style={styles.panel}>
       <Text style={styles.title}>開発用（本番では表示されません）</Text>
       <TimeOfDaySwitch scale={Math.min(1, scale)} />
+      {/* 墓石への墓名の刻み方（見比べ用の2案） */}
+      <Text style={styles.caption}>墓石の刻み方（今：{nameStyle === 'single' ? '案1 1列' : '案2 2列'}）</Text>
+      <View style={styles.wrapRow}>
+        <DevChip label="案1：1列" onPress={() => setNameStyle('single')} />
+        <DevChip label="案2：2列" onPress={() => setNameStyle('double')} />
+      </View>
       {/* 時刻を指定する（境目の確認用）。指定した時刻の50秒から時計が進む */}
       <Text style={styles.caption}>時刻を指定する（その分の50秒から進みます）</Text>
       <View style={styles.wrapRow}>
@@ -165,7 +176,7 @@ export function DevPanel() {
           {graves.map(g => (
             <Pressable key={g.id} onPress={() => openVisit(g.id)} style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
               <Text style={styles.itemText} numberOfLines={1}>
-                {GRAVE_GRADE_LABEL[getGraveGrade(g.lossManYen)]}　{g.graveName}　{formatLoss(g.lossManYen)}
+                {GRAVE_GRADE_LABEL[getGraveGrade(g.lossManYen)]}　{fullGraveName(g.graveName, g.kind)}　{formatLoss(g.lossManYen)}
               </Text>
             </Pressable>
           ))}

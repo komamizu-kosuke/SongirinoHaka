@@ -54,9 +54,10 @@ describe('保有期間', () => {
 
 describe('入力チェック', () => {
   const valid: GraveInput = {
+    kind: 'stock',
     securityCode: '7203',
     productName: '架空ホールディングス',
-    graveName: '架空ＨＤ之墓',
+    graveName: '架空ＨＤ',
     causeOfDeath: '決算またぎ',
     holdingMonths: 14,
     lossManYen: 80,
@@ -82,7 +83,7 @@ describe('入力チェック', () => {
 
   test.each([
     ['productName', 40],
-    ['graveName', 8],
+    ['graveName', 7],
     ['causeOfDeath', 25],
   ] as const)('%s は必須で %i 文字まで', (field, max) => {
     expect(validateGraveInput({ ...valid, [field]: 'あ'.repeat(max) })[field]).toBeUndefined();
@@ -97,7 +98,7 @@ describe('入力チェック', () => {
   });
 
   test('絵文字は1文字として数える', () => {
-    expect(validateGraveInput({ ...valid, graveName: '😭'.repeat(8) }).graveName).toBeUndefined();
+    expect(validateGraveInput({ ...valid, graveName: '😭'.repeat(7) }).graveName).toBeUndefined();
   });
 
   test.each([

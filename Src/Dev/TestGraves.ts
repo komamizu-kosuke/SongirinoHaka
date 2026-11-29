@@ -13,6 +13,7 @@ const make = (over: Omit<GraveInput, 'graveName'> & { graveName?: string }): Gra
 
 export const TEST_GRAVES: GraveInput[] = [
   make({
+    kind: 'stock',
     securityCode: '9999',
     productName: '架空ホールディングス',
     causeOfDeath: '決算跨ぎでナンピンし、窓を開けて沈む',
@@ -21,6 +22,7 @@ export const TEST_GRAVES: GraveInput[] = [
     will: '含み損は、含まれていない。',
   }),
   make({
+    kind: 'stock',
     securityCode: '8888',
     productName: '幻想電機',
     causeOfDeath: '材料出尽くしの高値掴み',
@@ -29,7 +31,8 @@ export const TEST_GRAVES: GraveInput[] = [
     will: '上がると思った？',
   }),
   make({
-    // 架空の会社なので、実在の会社の証券コードは使わない（7777 は実在の銘柄のコードだったため外した）
+    // 架空の会社なので、実在の会社の証券コードは使わない
+    kind: 'stock',
     securityCode: null,
     productName: '夢見バイオ',
     causeOfDeath: '治験失敗でS安3連発',
@@ -38,6 +41,7 @@ export const TEST_GRAVES: GraveInput[] = [
     will: '夢は、見るものだ。',
   }),
   make({
+    kind: 'stock',
     securityCode: '0001',
     productName: '架空商事',
     causeOfDeath: '全力レバレッジで追証、そして退場',
@@ -46,9 +50,11 @@ export const TEST_GRAVES: GraveInput[] = [
     will: '市場は、いつもそこにある。',
   }),
   make({
+    // すべての項目が最大の文字数（墓名は 7文字＋口之墓 で10文字）
+    kind: 'fund',
     securityCode: null,
     productName: 'あ'.repeat(20) + 'ＡＢＣＤＥＦＧＨＩＪ' + 'ー'.repeat(10),
-    graveName: '最大文字数之墓テ',
+    graveName: '最大文字数テス',
     causeOfDeath: '死'.repeat(25),
     holdingMonths: 611,
     lossManYen: 999999,

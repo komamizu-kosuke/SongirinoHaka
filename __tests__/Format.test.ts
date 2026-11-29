@@ -32,9 +32,10 @@ test('日時の表示（端末の時刻）', () => {
 describe('墓の表示情報', () => {
   const grave: Grave = {
     id: 'g',
+    kind: 'stock',
     securityCode: '9999',
     productName: '架空ホールディングス',
-    graveName: '架空ＨＤ之墓',
+    graveName: '架空ＨＤ',
     causeOfDeath: '決算跨ぎ',
     holdingMonths: 16,
     lossManYen: 480,
@@ -42,23 +43,21 @@ describe('墓の表示情報', () => {
     createdAt: 0,
   };
 
-  test('台に刻む5行と墓格', () => {
+  test('墓石の名前・台に刻む2行（銘柄名と損切り額）・墓格', () => {
     const scene = toGraveScene(grave, 12);
     expect(scene.grade).toBe('ichi');
     expect(scene.visitCount).toBe(12);
-    expect(scene.rows.map(r => [r.label, r.value])).toEqual([
-      ['銘柄', '9999 架空ホールディングス'],
-      ['死因', '決算跨ぎ'],
-      ['保有期間', '1年4ヶ月'],
-      ['損額', '−480万円'],
-      ['遺言', '「含み損は、含まれていない。」'],
-    ]);
-    expect(scene.rows.find(r => r.label === '損額')?.accent).toBe(true);
+    expect(scene.baseName).toBe('架空ＨＤ');
+    expect(scene.suffix).toBe('株之墓');
+    expect(scene.productName).toBe('架空ホールディングス');
+    expect(scene.lossText).toBe('損切り額　−480万円');
   });
 
-  test('証券コードと遺言が無いとき', () => {
-    const scene = toGraveScene({ ...grave, securityCode: null, will: null }, 0);
-    expect(scene.rows.map(r => r.label)).toEqual(['銘柄', '死因', '保有期間', '損額']);
-    expect(scene.rows[0].value).toBe('架空ホールディングス');
+  test.each([
+    ['stock', '株之墓'],
+    ['fund', '口之墓'],
+    ['other', '之墓'],
+  ] as const)('種類 %s の墓は「%s」', (kind, suffix) => {
+    expect(toGraveScene({ ...grave, kind }, 0).suffix).toBe(suffix);
   });
 });

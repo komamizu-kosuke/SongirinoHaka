@@ -15,6 +15,7 @@ import { FramedButton } from '../Components/FramedButton';
 import { GraveListItem } from '../Components/GraveListItem';
 import { getGraveService } from '../Data/AppData';
 import type { Grave } from '../Domain/Grave';
+import { fullGraveName } from '../Domain/GraveKind';
 import type { MainStackParamList } from '../Navigation/Types';
 import { useCurrentGraveStore } from '../Store/CurrentGraveStore';
 import { COLORS, SERIF } from '../Theme/Colors';
@@ -104,7 +105,7 @@ export function CloseGraveScreen() {
 
             <Text style={[styles.confirm, { fontSize: 13 * s, lineHeight: 22 * s, marginTop: 14 * s, minHeight: 44 * s }]}>
               {selected
-                ? `「${selected.graveName}」をしまいます。\n誓いを破り、再びこの銘柄に触れますか？`
+                ? `「${fullGraveName(selected.graveName, selected.kind)}」をしまいます。\n誓いを破り、再びこの銘柄に触れますか？`
                 : '墓を選んでください'}
             </Text>
 
@@ -131,7 +132,7 @@ export function CloseGraveScreen() {
               本当に墓じまいしますか？
             </Text>
             <Text style={[styles.confirm, { fontSize: 12.5 * s, lineHeight: 21 * s, marginTop: 12 * s }]}>
-              {`「${selected?.graveName ?? ''}」とお参りの記録は、\n10秒の供養のあとに消え、元に戻せません。`}
+              {`「${selected ? fullGraveName(selected.graveName, selected.kind) : ''}」とお参りの記録は、\n10秒の供養のあとに消え、元に戻せません。`}
             </Text>
             <FramedButton
               label="墓じまいする"

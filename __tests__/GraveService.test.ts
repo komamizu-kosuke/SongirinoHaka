@@ -11,9 +11,10 @@ import { InMemoryStorage } from '../TestSupport/InMemoryStorage';
 const local = (y: number, m: number, d: number, h = 12) => new Date(y, m - 1, d, h);
 
 const input = (over: Partial<GraveInput> = {}): GraveInput => ({
+  kind: 'stock',
   securityCode: '9999',
   productName: '架空ホールディングス',
-  graveName: '架空ＨＤ之墓',
+  graveName: '架空ＨＤ',
   causeOfDeath: '決算またぎ',
   holdingMonths: 3,
   lossManYen: 80,
