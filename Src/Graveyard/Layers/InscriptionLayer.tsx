@@ -115,8 +115,15 @@ function layoutName(scene: GraveScene, layout: GraveLayout, style: NameStyle, co
       : layoutDoubleColumn(scene.baseName, scene.suffix, layout.nameBox, layout.nameFontSize, color);
   }
   // 和洋型は横書き（案1：1行 / 案2：上に銘柄名、下に「株之墓」など）
-  if (style === 'single' || !layout.suffixLineBox) {
+  if (!layout.suffixLineBox) {
     return [layoutLine(full, layout.nameBox, layout.nameFontSize, color, 0.06)];
+  }
+  if (style === 'single') {
+    // 1行のときは、2行目の場所も含めた墓石の面全体の、上下の中心に刻む
+    const top = layout.nameBox.y;
+    const bottom = layout.suffixLineBox.y + layout.suffixLineBox.height;
+    const faceBox = { x: layout.nameBox.x, y: top, width: layout.nameBox.width, height: bottom - top };
+    return [layoutLine(full, faceBox, layout.nameFontSize, color, 0.06)];
   }
   return [
     layoutLine(scene.baseName, layout.nameBox, layout.nameFontSize, color, 0.06),
