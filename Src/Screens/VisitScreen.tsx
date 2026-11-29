@@ -16,6 +16,7 @@ import { vibrateBell } from '../Audio/Haptics';
 import { AppHeader } from '../Components/AppHeader';
 import { FramedButton } from '../Components/FramedButton';
 import { GraveMissing } from '../Components/GraveMissing';
+import { GraveRecordButton, GraveRecordPanel } from '../Components/GraveRecord';
 import { getGraveService, getSettings } from '../Data/AppData';
 import { VISIT_TIMING, VisitFlow, type VisitPhase } from '../Domain/VisitFlow';
 import { GraveyardCanvas } from '../Graveyard/GraveyardCanvas';
@@ -41,6 +42,7 @@ export function VisitScreen() {
   const { state } = useGrave(graveId);
   const bump = useDataVersionStore(st => st.bump);
   const s = viewport.scale;
+  const [recordOpen, setRecordOpen] = useState(false);
 
   const [phase, setPhase] = useState<VisitPhase>('idle');
   const [lit, setLit] = useState(false);
@@ -207,7 +209,7 @@ export function VisitScreen() {
       )}
 
       {scene && (
-        <View style={[styles.bottom, { left: toScreenX(viewport, 24), width: 342 * s, top: toScreenY(viewport, 716) }]}>
+        <View style={[styles.bottom, { left: toScreenX(viewport, 24), width: 342 * s, top: toScreenY(viewport, 744) }]}>
           {/* 完了の文字の場所は先に取っておき、ボタンが動かないようにする */}
           <Text style={[styles.doneText, { fontSize: 11.5 * s, height: 18 * s, marginBottom: 4 * s }]}>
             {phase === 'done' ? (saveError ? 'お参りを記録できませんでした' : 'お参りしました') : ''}
@@ -226,6 +228,26 @@ export function VisitScreen() {
             </Text>
           </View>
         </View>
+      )}
+
+      {/* 墓誌を見る（墓の下、お参りするボタンの上） */}
+      {state.status === 'ready' && (
+        <>
+          <GraveRecordButton
+            onPress={() => setRecordOpen(true)}
+            scale={s}
+            left={toScreenX(viewport, 115)}
+            top={toScreenY(viewport, 708)}
+            width={160 * s}
+          />
+          <GraveRecordPanel
+            visible={recordOpen}
+            onClose={() => setRecordOpen(false)}
+            grave={state.grave}
+            visit={state.visit}
+            scale={s}
+          />
+        </>
       )}
 
       {(state.status === 'missing' || state.status === 'error') && (

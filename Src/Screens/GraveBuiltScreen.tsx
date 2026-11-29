@@ -4,13 +4,15 @@
  * 墓が建つときの演出（約3秒・飛ばせる）は手順9で入れる
  */
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AppHeader } from '../Components/AppHeader';
 import { FramedButton } from '../Components/FramedButton';
 import { GraveMissing } from '../Components/GraveMissing';
+import { GraveRecordButton, GraveRecordPanel } from '../Components/GraveRecord';
+
 import { GRAVE_GRADE_LABEL, getGraveGrade, type GraveGrade } from '../Domain/GraveGrade';
 import { GraveyardCanvas } from '../Graveyard/GraveyardCanvas';
 import { toGraveScene } from '../Graveyard/GraveScene';
@@ -39,6 +41,7 @@ export function GraveBuiltScreen() {
   const { timeOfDay } = useTimeOfDay();
   const { state } = useGrave(graveId);
   const s = viewport.scale;
+  const [recordOpen, setRecordOpen] = useState(false);
 
   const scene = useMemo(
     () => (state.status === 'ready' ? toGraveScene(state.grave, state.visit.count) : null),
@@ -77,6 +80,26 @@ export function GraveBuiltScreen() {
             { left: toScreenX(viewport, 24), width: 342 * s, top: toScreenY(viewport, 756) },
           ]}
         />
+      )}
+
+      {/* 墓誌を見る（墓の下、お参りするボタンの上） */}
+      {state.status === 'ready' && (
+        <>
+          <GraveRecordButton
+            onPress={() => setRecordOpen(true)}
+            scale={s}
+            left={toScreenX(viewport, 115)}
+            top={toScreenY(viewport, 708)}
+            width={160 * s}
+          />
+          <GraveRecordPanel
+            visible={recordOpen}
+            onClose={() => setRecordOpen(false)}
+            grave={state.grave}
+            visit={state.visit}
+            scale={s}
+          />
+        </>
       )}
 
       {(state.status === 'missing' || state.status === 'error') && (

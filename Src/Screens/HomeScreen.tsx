@@ -11,6 +11,8 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AppHeader } from '../Components/AppHeader';
 import { FramedButton } from '../Components/FramedButton';
+import { GraveRecordButton, GraveRecordPanel } from '../Components/GraveRecord';
+
 import { getGraveService } from '../Data/AppData';
 import type { FeaturedGraveInfo } from '../Data/GraveService';
 import { formatDateTime, formatLossShort } from '../Domain/Format';
@@ -35,6 +37,7 @@ export function HomeScreen() {
   const [info, setInfo] = useState<FeaturedGraveInfo | null>(null);
   const [tick, setTick] = useState(0);
   const s = viewport.scale;
+  const [recordOpen, setRecordOpen] = useState(false);
 
   useFocusEffect(useCallback(() => setTick(t => t + 1), []));
 
@@ -108,7 +111,27 @@ export function HomeScreen() {
             label="お参りする"
             scale={s}
             onPress={goVisit}
-            style={[styles.bottomButton, { left: toScreenX(viewport, 24), width: 342 * s, top: toScreenY(viewport, 756) }]}
+            style={[styles.bottomButton, { left: toScreenX(viewport, 24), width: 342 * s, top: toScreenY(viewport, 760) }]}
+          />
+        </>
+      )}
+
+      {/* 墓誌を見る（墓の下、お参りするボタンの上） */}
+      {info && (
+        <>
+          <GraveRecordButton
+            onPress={() => setRecordOpen(true)}
+            scale={s}
+            left={toScreenX(viewport, 115)}
+            top={toScreenY(viewport, 708)}
+            width={160 * s}
+          />
+          <GraveRecordPanel
+            visible={recordOpen}
+            onClose={() => setRecordOpen(false)}
+            grave={info.grave}
+            visit={info.visit}
+            scale={s}
           />
         </>
       )}
