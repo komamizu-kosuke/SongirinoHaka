@@ -16,6 +16,7 @@ import { GraveListItem } from '../Components/GraveListItem';
 import { getGraveService, getSettings } from '../Data/AppData';
 import type { Grave } from '../Domain/Grave';
 import { MAX_GRAVES } from '../Domain/GraveRules';
+import { openGraveFromSidebar } from '../Navigation/NavigationRef';
 import { useCurrentGraveStore } from '../Store/CurrentGraveStore';
 import { useDataVersionStore } from '../Store/DataVersionStore';
 import { COLORS, SERIF } from '../Theme/Colors';
@@ -48,7 +49,7 @@ export function Sidebar({ navigation }: DrawerContentComponentProps) {
   }, [status, version]);
 
   const goMain = useCallback(
-    (screen: 'Visit' | 'GraveCreate' | 'CloseGrave' | 'About' | 'Terms' | 'PrivacyPolicy', params?: object) => {
+    (screen: 'GraveCreate' | 'CloseGrave' | 'About' | 'Terms' | 'PrivacyPolicy', params?: object) => {
       navigation.closeDrawer();
       navigation.navigate('Main', { screen, params });
     },
@@ -97,7 +98,10 @@ export function Sidebar({ navigation }: DrawerContentComponentProps) {
             grave={g}
             selected={g.id === currentId}
             scale={s}
-            onPress={() => goMain('Visit', { graveId: g.id })}
+            onPress={() => {
+              navigation.closeDrawer();
+              openGraveFromSidebar(g.id);
+            }}
           />
         ))}
       </ScrollView>

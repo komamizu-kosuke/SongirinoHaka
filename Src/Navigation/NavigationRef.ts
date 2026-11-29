@@ -10,6 +10,25 @@ import type { RootDrawerParamList } from './Types';
 export const navigationRef = createNavigationContainerRef<RootDrawerParamList>();
 
 /**
+ * サイドバーで選んだ墓のお参りの画面を開く。積み重ねは「画面7 → その墓」の2枚に作り直す
+ * （墓を切り替えるたびに画面が裏に積み重なり、見えないキャンバスが増えて重くなるのを防ぐ）
+ * 今その墓を表示しているときは、何もしない
+ */
+export function openGraveFromSidebar(graveId: string): void {
+  if (!navigationRef.isReady()) {
+    return;
+  }
+  const current = navigationRef.getCurrentRoute();
+  if (current?.name === 'Visit' && (current.params as { graveId?: string } | undefined)?.graveId === graveId) {
+    return;
+  }
+  navigationRef.reset({
+    index: 0,
+    routes: [{ name: 'Main', state: { index: 1, routes: [{ name: 'Home' }, { name: 'Visit', params: { graveId } }] } }],
+  });
+}
+
+/**
  * 起動時と同じ振り分けで、画面を入れ替える（戻るボタンで前の画面に戻れないよう、積み重ねを作り直す）
  * checkTerms：利用規約の同意も確かめるか（起動時だけ true）
  */

@@ -5,11 +5,12 @@
  */
 
 import { StyleSheet } from 'react-native';
-import { Canvas, Group, useClock } from '@shopify/react-native-skia';
+import { Canvas, Group } from '@shopify/react-native-skia';
 import type { Viewport } from '../Theme/Viewport';
 import { useGraveyardAssets } from './GraveyardAssets';
 import type { GraveScene } from './GraveScene';
 import type { TimeOfDay } from './TimeOfDay';
+import { useSceneClock } from './UseSceneClock';
 import { SkyLayer } from './Layers/SkyLayer';
 import { FarLayer } from './Layers/FarLayer';
 import { GraveLayer } from './Layers/GraveLayer';
@@ -29,8 +30,8 @@ type Props = {
 
 export function GraveyardCanvas({ viewport, timeOfDay, scene, incenseLit = false, showEmptyPlot = false }: Props) {
   const palette = useGraveyardAssets(timeOfDay);
-  // 動く部分（霧・煙）が使う時計。UIスレッドで進む
-  const clock = useClock();
+  // 動く部分（霧・煙）が使う時計。画面が表に出ているあいだだけ進む
+  const clock = useSceneClock();
 
   return (
     <Canvas style={StyleSheet.absoluteFill}>

@@ -57,5 +57,7 @@ jest.mock('react-native-reanimated', () => {
     default: { createAnimatedComponent: component => component },
     useSharedValue: initial => makeShared(initial),
     useDerivedValue: compute => makeShared(compute()),
+    // 毎フレームの処理：Jest では動かさない
+    useFrameCallback: () => ({ setActive: () => {}, isActive: false, callbackId: -1 }),
   };
 });
