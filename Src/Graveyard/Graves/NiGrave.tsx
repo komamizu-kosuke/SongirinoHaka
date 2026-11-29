@@ -28,9 +28,9 @@ export function NiGrave() {
       </RoundedRect>
       <Sheen box={{ x: 118, y: 350, width: 244, height: 112 }} opacity={0.2} />
 
-      {/* 台（2段） */}
+      {/* 台（2段）。下の段は基礎として外柵の高さまで伸ばし、宙に浮かないようにする（下端は外柵と階段に隠れる） */}
       <Stone box={{ x: 140, y: 462, width: 200, height: 22 }} colors={GRANITE} />
-      <Stone box={{ x: 110, y: 484, width: 260, height: 40 }} colors={GRANITE_DARK} />
+      <Stone box={{ x: 110, y: 484, width: 260, height: 112 }} colors={GRANITE_DARK} />
 
       {/* 墓誌 */}
       {EPITAPH && (
