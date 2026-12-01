@@ -32,7 +32,8 @@ export type GraveLayout = {
   // 和洋型（横書き）で、2行に分ける刻み方（案2）のときの「株之墓」などの行
   suffixLineBox?: Box;
   // 台に刻む2行（銘柄名・損切り額）の範囲と、文字の大きさの上限
-  plaqueText: Box & { nameFontSize: number; lossFontSize: number };
+  // splitLoss：幅の狭い墓誌では「損切り額」とその額を2行に分ける（途中で折り返さないように）
+  plaqueText: Box & { nameFontSize: number; lossFontSize: number; splitLoss?: boolean };
   // 台の見出し（和洋型の「墓誌」）
   plaqueTitle?: Point;
   // 花立て（花はこの上に立つ）
@@ -82,7 +83,7 @@ export const GRAVE_LAYOUTS: Record<GraveGrade, GraveLayout> = {
     nameBox: { x: 130, y: 362, width: 220, height: 58 },
     nameFontSize: 34,
     suffixLineBox: { x: 130, y: 418, width: 220, height: 34 },
-    plaqueText: { x: 20, y: 448, width: 100, height: 120, nameFontSize: 14, lossFontSize: 13 },
+    plaqueText: { x: 20, y: 448, width: 100, height: 120, nameFontSize: 14, lossFontSize: 13, splitLoss: true },
     plaqueTitle: { x: 68, y: 428 },
     vases: [
       { x: 122, y: 536, width: 20, height: 44 },

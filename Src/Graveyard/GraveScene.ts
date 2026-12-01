@@ -17,8 +17,13 @@ export type GraveScene = {
   // 台に刻む2行
   productName: string;
   lossText: string;
+  // 損切り額の見出しと額（墓誌で2行に分けて刻むとき）
+  lossLabel: string;
+  lossAmount: string;
   visitCount: number;
 };
+
+const LOSS_LABEL = '損切り額';
 
 export function toGraveScene(grave: Grave, visitCount: number): GraveScene {
   return {
@@ -26,7 +31,9 @@ export function toGraveScene(grave: Grave, visitCount: number): GraveScene {
     baseName: grave.graveName,
     suffix: GRAVE_SUFFIX[grave.kind],
     productName: grave.productName,
-    lossText: `損切り額　${formatLoss(grave.lossManYen)}`,
+    lossText: `${LOSS_LABEL}　${formatLoss(grave.lossManYen)}`,
+    lossLabel: LOSS_LABEL,
+    lossAmount: formatLoss(grave.lossManYen),
     visitCount,
   };
 }

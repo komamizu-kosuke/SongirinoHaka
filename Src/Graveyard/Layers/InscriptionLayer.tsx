@@ -140,7 +140,9 @@ function layoutPlaque(scene: GraveScene, area: GraveLayout['plaqueText'], colors
   for (let size = area.nameFontSize; size >= MIN_ENGRAVE_FONT_SIZE - 0.01; size -= 0.5) {
     const lossSize = Math.max(MIN_ENGRAVE_FONT_SIZE, Math.min(area.lossFontSize, size));
     const name = buildText(scene.productName, { color: colors.value, fontSize: size, width: area.width, center: true });
-    const loss = buildText(scene.lossText, { color: colors.accent, fontSize: lossSize, width: area.width, center: true });
+    // 幅の狭い墓誌では「損切り額」とその額を2行に分ける
+    const lossText = area.splitLoss ? `${scene.lossLabel}\n${scene.lossAmount}` : scene.lossText;
+    const loss = buildText(lossText, { color: colors.accent, fontSize: lossSize, width: area.width, center: true });
     const gap = size * 0.4;
     const total = name.getHeight() + gap + loss.getHeight();
     const top = area.y + Math.max(0, (area.height - total) / 2);
