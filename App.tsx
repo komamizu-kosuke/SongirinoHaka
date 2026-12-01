@@ -2,8 +2,9 @@
  * 損切りの墓 アプリの入口
  */
 
-import type { ComponentType } from 'react';
+import { useEffect, type ComponentType } from 'react';
 import { StatusBar, StyleSheet } from 'react-native';
+import { startBgmService } from './Src/Audio/Bgm';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useTimeOfDayTicker } from './Src/Graveyard/TimeOfDay';
@@ -15,6 +16,8 @@ const DevPanel: ComponentType | null = __DEV__ ? require('./Src/Dev/DevPanel').D
 function App() {
   // 時計（時間帯の自動切り替え）はアプリ全体でここだけで進める
   useTimeOfDayTicker();
+  // BGM（アプリの前面・裏の切り替えと、ほかのアプリの音を見張る）
+  useEffect(() => startBgmService(), []);
 
   return (
     // サイドバーのスワイプなどのため、ジェスチャーのルート部品で全体を囲む

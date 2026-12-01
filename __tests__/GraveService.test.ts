@@ -200,27 +200,54 @@ describe('全データを消す（開発用）', () => {
       throw new Error('建てられなかった');
     }
     await service.recordVisit(a.grave.id, local(2026, 11, 2));
-    settings.setSoundEnabled(false);
+    settings.setBgmEnabled(false);
+    settings.setSeEnabled(false);
     settings.setAgreedTermsVersion('1');
 
     await service.deleteAllData();
     expect(repo.graves).toEqual([]);
     expect(repo.logs).toEqual([]);
     expect(settings.getStreakState()).toEqual({ streakDays: 0, lastVisitDate: null });
-    expect(settings.getSoundEnabled()).toBe(true);
+    expect(settings.getBgmEnabled()).toBe(true);
+    expect(settings.getSeEnabled()).toBe(true);
     expect(settings.getAgreedTermsVersion()).toBeNull();
   });
 });
 
 describe('アプリ設定', () => {
-  test('はじめはお鈴の音オン、利用規約は未同意', () => {
+  test('はじめはBGMも効果音もオン、利用規約は未同意', () => {
     const settings = new SettingsRepository(new InMemoryStorage());
-    expect(settings.getSoundEnabled()).toBe(true);
+    expect(settings.getBgmEnabled()).toBe(true);
+    expect(settings.getSeEnabled()).toBe(true);
     expect(settings.getAgreedTermsVersion()).toBeNull();
-    settings.setSoundEnabled(false);
+    settings.setBgmEnabled(false);
+    settings.setSeEnabled(false);
     settings.setAgreedTermsVersion('1');
-    expect(settings.getSoundEnabled()).toBe(false);
+    expect(settings.getBgmEnabled()).toBe(false);
+    expect(settings.getSeEnabled()).toBe(false);
     expect(settings.getAgreedTermsVersion()).toBe('1');
+  });
+
+  test('BGMと効果音は別々に保存され、読み直しても保たれる（再起動の代わり）', () => {
+    const storage = new InMemoryStorage();
+    new SettingsRepository(storage).setBgmEnabled(false);
+    const again = new SettingsRepository(storage);
+    expect(again.getBgmEnabled()).toBe(false);
+    expect(again.getSeEnabled()).toBe(true);
+    new SettingsRepository(storage).setSeEnabled(false);
+    expect(new SettingsRepository(storage).getSeEnabled()).toBe(false);
+    expect(new SettingsRepository(storage).getBgmEnabled()).toBe(false);
+  });
+
+  test('前の版の「お鈴の音」がオフなら、効果音もオフとして引き継ぐ', () => {
+    const storage = new InMemoryStorage();
+    storage.set('soundEnabled', false);
+    const settings = new SettingsRepository(storage);
+    expect(settings.getSeEnabled()).toBe(false);
+    expect(settings.getBgmEnabled()).toBe(true);
+    settings.setSeEnabled(true);
+    expect(settings.getSeEnabled()).toBe(true);
+    expect(storage.getBoolean('soundEnabled')).toBeUndefined();
   });
 
   test('壊れた値が入っていても、連続日数は0として読む', () => {

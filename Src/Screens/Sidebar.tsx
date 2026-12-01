@@ -2,7 +2,8 @@
  * 画面5 サイドバー（墓地案内）
  * - 墓の一覧（○/30基、損額の大きい順。墓名と損額）。選ぶとその墓のお参りへ
  * - 新規の墓を建設（30基あるときは押せない）、墓じまいをする
- * - お鈴の音 あり／なし（利用規約の上。手順1で決めた場所）
+ * - BGM・効果音（ボタンの音とお鈴）のオン／オフ（利用規約の上）
+ * - 開いている間は、BGMをさらに小さくする
  * - 利用規約、このアプリについて、プライバシーポリシー、アプリを終了（確認してから閉じる）
  */
 
@@ -11,6 +12,7 @@ import { Alert, BackHandler, Pressable, ScrollView, StyleSheet, Switch, Text, Vi
 import type { DrawerContentComponentProps } from '@react-navigation/drawer';
 import { useDrawerStatus } from '@react-navigation/drawer';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { setBgmEnabled, setBgmSidebarOpen } from '../Audio/Bgm';
 import { FramedButton } from '../Components/FramedButton';
 import { GraveListItem } from '../Components/GraveListItem';
 import { getGraveService, getSettings } from '../Data/AppData';
@@ -30,7 +32,13 @@ export function Sidebar({ navigation }: DrawerContentComponentProps) {
   const version = useDataVersionStore(st => st.version);
   const currentId = useCurrentGraveStore(st => st.graveId);
   const [graves, setGraves] = useState<Grave[] | null>(null);
-  const [sound, setSound] = useState(() => getSettings().getSoundEnabled());
+  const [bgm, setBgm] = useState(() => getSettings().getBgmEnabled());
+  const [se, setSe] = useState(() => getSettings().getSeEnabled());
+
+  // 開いている間は、BGMをさらに小さくする
+  useEffect(() => {
+    setBgmSidebarOpen(status === 'open');
+  }, [status]);
 
   // サイドバーを開いたときと、データが変わったときに読み直す
   useEffect(() => {
@@ -42,7 +50,8 @@ export function Sidebar({ navigation }: DrawerContentComponentProps) {
       .then(sv => sv.listGraves())
       .then(list => alive && setGraves(list))
       .catch(() => alive && setGraves([]));
-    setSound(getSettings().getSoundEnabled());
+    setBgm(getSettings().getBgmEnabled());
+    setSe(getSettings().getSeEnabled());
     return () => {
       alive = false;
     };
@@ -56,9 +65,14 @@ export function Sidebar({ navigation }: DrawerContentComponentProps) {
     [navigation],
   );
 
-  const onToggleSound = (value: boolean) => {
-    setSound(value);
-    getSettings().setSoundEnabled(value);
+  const onToggleBgm = (value: boolean) => {
+    setBgm(value);
+    setBgmEnabled(value);
+  };
+
+  const onToggleSe = (value: boolean) => {
+    setSe(value);
+    getSettings().setSeEnabled(value);
   };
 
   // アプリを終了する前に確認する
@@ -132,16 +146,23 @@ export function Sidebar({ navigation }: DrawerContentComponentProps) {
       <View style={styles.flex} />
 
       <View style={[styles.rule, { marginBottom: 10 * s }]} />
-      <View style={[styles.soundRow, { marginBottom: 6 * s }]}>
-        <Text style={[styles.link, { fontSize: 13 * s }]}>お鈴の音　{sound ? 'あり' : 'なし'}</Text>
-        <Switch
-          accessibilityLabel="お鈴の音"
-          value={sound}
-          onValueChange={onToggleSound}
-          trackColor={{ false: '#3a3a3a', true: '#6e5d3c' }}
-          thumbColor={sound ? COLORS.gold : '#8a8a8a'}
-        />
-      </View>
+      {[
+        { label: 'BGM', value: bgm, onChange: onToggleBgm },
+        { label: '効果音', value: se, onChange: onToggleSe },
+      ].map(row => (
+        <View key={row.label} style={[styles.soundRow, { marginBottom: 2 * s }]}>
+          <Text style={[styles.link, { fontSize: 13 * s }]}>
+            {row.label}　{row.value ? 'あり' : 'なし'}
+          </Text>
+          <Switch
+            accessibilityLabel={row.label}
+            value={row.value}
+            onValueChange={row.onChange}
+            trackColor={{ false: '#3a3a3a', true: '#6e5d3c' }}
+            thumbColor={row.value ? COLORS.gold : '#8a8a8a'}
+          />
+        </View>
+      ))}
       <Pressable accessibilityRole="link" onPress={() => goMain('Terms', { mode: 'read' })} hitSlop={6}>
         <Text style={[styles.link, { fontSize: 13 * s, paddingVertical: 8 * s }]}>利用規約</Text>
       </Pressable>

@@ -1,6 +1,6 @@
 /**
  * アプリ設定（react-native-mmkv に保存する）
- * 連続日数・最後にお参りした日・お鈴の音のオン／オフ・同意済みの利用規約の版
+ * 連続日数・最後にお参りした日・BGMと効果音のオン／オフ・同意済みの利用規約の版
  * MMKV を開くのは AppData.ts（このファイルはネイティブの部品に依存しないので、テストでそのまま使える）
  */
 
@@ -19,9 +19,13 @@ export interface KeyValueStorage {
 const KEYS = {
   streakDays: 'streakDays',
   lastVisitDate: 'lastVisitDate',
-  soundEnabled: 'soundEnabled',
+  bgmEnabled: 'bgmEnabled',
+  seEnabled: 'seEnabled',
   agreedTermsVersion: 'agreedTermsVersion',
 } as const;
+
+// 前の版の「お鈴の音のオン／オフ」。効果音（seEnabled）に置き換えた。残っていれば効果音の値として引き継ぐ
+const OLD_SOUND_KEY = 'soundEnabled';
 
 export class SettingsRepository {
   constructor(private readonly storage: KeyValueStorage) {}
@@ -44,13 +48,23 @@ export class SettingsRepository {
     }
   }
 
-  // お鈴の音（はじめはオン）
-  getSoundEnabled(): boolean {
-    return this.storage.getBoolean(KEYS.soundEnabled) ?? true;
+  // BGM（はじめはオン）
+  getBgmEnabled(): boolean {
+    return this.storage.getBoolean(KEYS.bgmEnabled) ?? true;
   }
 
-  setSoundEnabled(enabled: boolean): void {
-    this.storage.set(KEYS.soundEnabled, enabled);
+  setBgmEnabled(enabled: boolean): void {
+    this.storage.set(KEYS.bgmEnabled, enabled);
+  }
+
+  // 効果音（ボタンの音・お鈴の音。はじめはオン）
+  getSeEnabled(): boolean {
+    return this.storage.getBoolean(KEYS.seEnabled) ?? this.storage.getBoolean(OLD_SOUND_KEY) ?? true;
+  }
+
+  setSeEnabled(enabled: boolean): void {
+    this.storage.set(KEYS.seEnabled, enabled);
+    this.storage.remove(OLD_SOUND_KEY);
   }
 
   // 同意済みの利用規約の版。まだ同意していなければ null
@@ -64,7 +78,7 @@ export class SettingsRepository {
 
   // すべての設定を消して、はじめの状態に戻す（開発時の「全データを消す」用）
   clearAll(): void {
-    for (const key of Object.values(KEYS)) {
+    for (const key of [...Object.values(KEYS), OLD_SOUND_KEY]) {
       this.storage.remove(key);
     }
   }

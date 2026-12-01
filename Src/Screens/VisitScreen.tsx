@@ -17,7 +17,7 @@ import { AppHeader } from '../Components/AppHeader';
 import { FramedButton } from '../Components/FramedButton';
 import { GraveMissing } from '../Components/GraveMissing';
 import { GraveRecordButton, GraveRecordPanel } from '../Components/GraveRecord';
-import { getGraveService, getSettings } from '../Data/AppData';
+import { getGraveService } from '../Data/AppData';
 import { VISIT_TIMING, VisitFlow, type VisitPhase } from '../Domain/VisitFlow';
 import { GraveyardCanvas } from '../Graveyard/GraveyardCanvas';
 import { toGraveScene } from '../Graveyard/GraveScene';
@@ -62,9 +62,8 @@ export function VisitScreen() {
     flowRef.current = new VisitFlow({
       onPhase: p => setPhase(p),
       onBell: () => {
-        if (getSettings().getSoundEnabled()) {
-          playBell();
-        }
+        // 効果音がオフなら鳴らさない（playBell の中で確かめる）。鳴っている間はBGMを下げる
+        playBell();
         vibrateBell();
         bellStartedAt.current = Date.now();
         progress.setValue(0);

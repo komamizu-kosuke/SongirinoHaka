@@ -10,6 +10,7 @@ import { DarkTheme, NavigationContainer, type Theme } from '@react-navigation/na
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createDrawerNavigator } from '@react-navigation/drawer';
 import type { ReactNode } from 'react';
+import { setBgmRoute } from '../Audio/Bgm';
 import { COLORS } from '../Theme/Colors';
 import { useViewport } from '../Theme/Viewport';
 import { AboutScreen } from '../Screens/AboutScreen';
@@ -71,7 +72,13 @@ function MainStack() {
 export function RootNavigator({ children }: { children?: ReactNode }) {
   const viewport = useViewport();
   return (
-    <NavigationContainer ref={navigationRef} theme={THEME}>
+    <NavigationContainer
+      ref={navigationRef}
+      theme={THEME}
+      // 今の画面をBGMに知らせる（墓地の画面では流し、入力画面などでは止める）
+      onReady={() => setBgmRoute(navigationRef.getCurrentRoute()?.name)}
+      onStateChange={() => setBgmRoute(navigationRef.getCurrentRoute()?.name)}
+    >
       <Drawer.Navigator
         drawerContent={props => <Sidebar {...props} />}
         screenOptions={{

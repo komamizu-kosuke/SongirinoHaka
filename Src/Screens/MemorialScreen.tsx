@@ -14,7 +14,7 @@ import { vibrateBell } from '../Audio/Haptics';
 import { AppHeader } from '../Components/AppHeader';
 import { FramedButton } from '../Components/FramedButton';
 import { GraveMissing } from '../Components/GraveMissing';
-import { getGraveService, getSettings } from '../Data/AppData';
+import { getGraveService } from '../Data/AppData';
 import { MEMORIAL_DURATION_MS, MemorialFlow, type MemorialPhase } from '../Domain/MemorialFlow';
 import { GraveyardCanvas } from '../Graveyard/GraveyardCanvas';
 import { toGraveScene } from '../Graveyard/GraveScene';
@@ -58,9 +58,8 @@ export function MemorialScreen() {
     flowRef.current = new MemorialFlow({
       onPhase: p => setPhase(p),
       onStart: () => {
-        if (getSettings().getSoundEnabled()) {
-          playBell();
-        }
+        // 効果音がオフなら鳴らさない（playBell の中で確かめる）。鳴っている間はBGMを下げる
+        playBell();
         vibrateBell();
         startedAt.current = Date.now();
         progress.setValue(0);

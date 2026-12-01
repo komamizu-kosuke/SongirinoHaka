@@ -1,10 +1,14 @@
 /**
  * お鈴の音（仮）：react-native-audio-api で、減衰する金属的な音を合成して鳴らす
- * 本番の音源を用意するまでの仮の音。作り込みは手順9で行う
- * マナーモードの判定は、手順9以降で入れる
+ * 本番の音源を用意するまでの仮の音
+ * - お鈴は「効果音」に含める（効果音がオフなら鳴らさない）
+ * - 鳴っている間（5秒）は、BGMの音量を半分に下げる
+ * マナーモードの判定は、手順10で確かめる
  */
 
-import { AudioContext } from 'react-native-audio-api';
+import { getSettings } from '../Data/AppData';
+import { getAudio } from './AudioEngine';
+import { duckBgm } from './Bgm';
 
 // お鈴の倍音（周波数と、強さ、消えるまでの秒数）
 const PARTIALS = [
@@ -14,19 +18,18 @@ const PARTIALS = [
   { freq: 6800, gain: 0.03, decay: 0.9 },
 ];
 
-let context: AudioContext | null = null;
-
-function getContext(): AudioContext {
-  if (!context) {
-    context = new AudioContext();
-  }
-  return context;
-}
-
-// お鈴を1回鳴らす。音が出せないときは何もしない（お参りは続ける）
+// お鈴を1回鳴らす。効果音がオフのときや、音が出せないときは何もしない（お参りは続ける）
 export function playBell(): void {
+  if (!getSettings().getSeEnabled()) {
+    return;
+  }
+  duckBgm();
+  const audio = getAudio();
+  if (!audio) {
+    return;
+  }
   try {
-    const ctx = getContext();
+    const { ctx, seBus } = audio;
     const now = ctx.currentTime;
     for (const p of PARTIALS) {
       const osc = ctx.createOscillator();
@@ -39,7 +42,7 @@ export function playBell(): void {
       gain.gain.exponentialRampToValueAtTime(p.gain, now + 0.008);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + p.decay);
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(seBus);
       osc.start(now);
       osc.stop(now + p.decay + 0.05);
     }

@@ -37,9 +37,18 @@ jest.mock('@op-engineering/op-sqlite', () => {
   };
 });
 
-// 音（react-native-audio-api）：鳴らさない
+// 音（react-native-audio-api）：鳴らさない（AudioContext を作ろうとすると失敗し、アプリ側は無音で続ける）
 jest.mock('react-native-audio-api', () => ({
-  AudioContext: class {},
+  AudioContext: class {
+    constructor() {
+      throw new Error('Jest では音を出さない');
+    }
+  },
+  decodeAudioData: async () => null,
+  AudioManager: {
+    observeAudioInterruptions: () => {},
+    addSystemEventListener: () => ({ remove: () => {} }),
+  },
 }));
 
 jest.mock('react-native-reanimated', () => {
