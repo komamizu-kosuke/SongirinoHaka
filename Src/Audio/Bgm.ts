@@ -1,9 +1,10 @@
 /**
- * BGM（墓地の画面で流す、暗い雰囲気の音）
- * - 音源：読経（bgm_okyo.mp3）か寺の鐘（bgm_kane.mp3）を、Src/Config/Sound.ts の BGM_KIND で切り替える
- *   音源ファイルが無い間は、低い鐘の音を合成して8〜12秒おきに鳴らす（読経は合成しない）
- * - 流し始めは2秒でフェードイン、止めるときは1秒でフェードアウト
- * - 画面ごとの音量は BgmRules.ts で決める（入力画面などでは止め、サイドバーではさらに小さく）
+ * BGM（墓地の画面で流す、寺の鐘）
+ * - 一定のリズムで「ゴーン……（余韻）……　　ゴーン……」と、BELL_INTERVAL_SEC（10秒）おきに鐘を鳴らす
+ *   1回の鐘は BELL_DECAY_SEC（7秒）かけて消え、次の鐘までに静かな間ができる
+ * - 音源ファイル（bgm_kane.mp3 / bgm_okyo.mp3）がある間はそれをループ再生、無い間は鐘の音を合成する
+ * - 音量は最大の30%。最初の1回の鐘だけ、2秒かけてフェードインする。墓地の画面を開いて1秒後に最初の鐘を鳴らす
+ * - 画面ごとの音量は BgmRules.ts で決める（入力画面・サイドバーなどでは止める）
  * - お鈴が鳴る間（5秒）は、音量を半分に下げる
  * - アプリが裏に回ったら止め、戻ったら再開する
  * - 電話の着信など、ほかのアプリが音を使うときは止める（Android のオーディオフォーカスに従う）
@@ -13,17 +14,22 @@ import { AppState } from 'react-native';
 import { AudioManager, type AudioBufferSourceNode } from 'react-native-audio-api';
 import { SOUND_FILES } from '../Assets/Sounds/SoundFiles';
 import {
+  BELL_BASE_HZ,
+  BELL_DECAY_SEC,
   BELL_DUCK_MS,
+  BELL_INTERVAL_SEC,
   BGM_CHANGE_SEC,
   BGM_FADE_IN_SEC,
   BGM_FADE_OUT_SEC,
   BGM_KIND,
-  SYNTH_BELL_INTERVAL_SEC,
+  FIRST_BELL_DELAY_SEC,
   type BgmLevel,
 } from '../Config/Sound';
 import { getSettings } from '../Data/AppData';
 import { getAudio, loadSound, resumeAudio, suspendAudio } from './AudioEngine';
+import { bellPartials, STRIKE_BOOST, STRIKE_SEC, TAIL_LEVEL, TAIL_RELEASE_SEC } from './BellDesign';
 import { bgmLevelForRoute, bgmTargetVolume, type BgmState } from './BgmRules';
+import { getNoiseBuffer } from './Noise';
 
 const state: BgmState = {
   enabled: true,
@@ -74,17 +80,9 @@ function setFocus(want: boolean) {
   }
 }
 
-// ---- 合成した鐘の音（音源ファイルが無い間の代用） ----
+// ---- 合成した寺の鐘（音源ファイルが無い間の代用） ----
 
-// 鐘の倍音（基音に対する比、強さ、消えるまでの秒数、うなりの幅（Hz））
-const BELL_BASE_HZ = 98;
-const BELL_PARTIALS = [
-  { ratio: 0.5, gain: 0.22, decay: 11, beat: 0.6 },
-  { ratio: 1, gain: 0.32, decay: 9, beat: 1.3 },
-  { ratio: 2.0, gain: 0.1, decay: 6, beat: 1.8 },
-  { ratio: 2.76, gain: 0.08, decay: 4.5, beat: 2.2 },
-  { ratio: 4.07, gain: 0.035, decay: 2.8, beat: 0 },
-];
+const PARTIALS = bellPartials(BELL_BASE_HZ, BELL_DECAY_SEC);
 
 function strikeSynthBell() {
   const audio = getAudio();
@@ -93,26 +91,45 @@ function strikeSynthBell() {
   }
   const { ctx, bgmBus } = audio;
   const now = ctx.currentTime;
-  for (const p of BELL_PARTIALS) {
-    const freq = BELL_BASE_HZ * p.ratio;
-    // 少しずらした2つの音を重ねて、うなり（ゴーン…ウォンウォン）を出す
-    for (const shift of p.beat > 0 ? [0, p.beat] : [0]) {
+  for (const p of PARTIALS) {
+    // 少しずらした2つの音を重ねて、ゆっくりした「うなり」を出す
+    const shifts = p.beat > 0 ? [0, p.beat] : [0];
+    for (const shift of shifts) {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq + shift, now);
-      const peak = p.beat > 0 ? p.gain / 2 : p.gain;
+      osc.frequency.setValueAtTime(p.freq + shift, now);
+      const peak = p.gain / shifts.length;
+      // 打った瞬間はごく短く強く、そこから指数関数的に消していく
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(peak, now + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + p.decay);
+      gain.gain.linearRampToValueAtTime(peak * STRIKE_BOOST, now + 0.004);
+      gain.gain.exponentialRampToValueAtTime(peak, now + STRIKE_SEC);
+      gain.gain.exponentialRampToValueAtTime(peak * TAIL_LEVEL, now + p.decay);
+      gain.gain.linearRampToValueAtTime(0, now + p.decay + TAIL_RELEASE_SEC);
       osc.connect(gain);
       gain.connect(bgmBus);
       osc.start(now);
-      osc.stop(now + p.decay + 0.1);
+      osc.stop(now + p.decay + TAIL_RELEASE_SEC + 0.05);
     }
   }
+  // 撞木（しゅもく）が当たった瞬間の、短い打撃音
+  const hit = ctx.createBufferSource();
+  hit.buffer = getNoiseBuffer(audio);
+  const band = ctx.createBiquadFilter();
+  band.type = 'bandpass';
+  band.frequency.setValueAtTime(900, now);
+  const hitGain = ctx.createGain();
+  hitGain.gain.setValueAtTime(0.0001, now);
+  hitGain.gain.linearRampToValueAtTime(0.35, now + 0.003);
+  hitGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+  hit.connect(band);
+  band.connect(hitGain);
+  hitGain.connect(bgmBus);
+  hit.start(now);
+  hit.stop(now + 0.08);
 }
 
+// 鐘を一定の間隔で鳴らし続ける（最初の1回は FIRST_BELL_DELAY_SEC 後）
 function startSynthBell(): { stop: () => void } {
   let timer: ReturnType<typeof setTimeout> | null = null;
   let active = true;
@@ -121,11 +138,9 @@ function startSynthBell(): { stop: () => void } {
       return;
     }
     strikeSynthBell();
-    const { min, max } = SYNTH_BELL_INTERVAL_SEC;
-    timer = setTimeout(next, (min + Math.random() * (max - min)) * 1000);
+    timer = setTimeout(next, BELL_INTERVAL_SEC * 1000);
   };
-  // フェードインの途中で最初の1回を鳴らす
-  timer = setTimeout(next, 400);
+  timer = setTimeout(next, FIRST_BELL_DELAY_SEC * 1000);
   return {
     stop: () => {
       active = false;
@@ -191,8 +206,11 @@ function apply(fadeOutSec = BGM_FADE_OUT_SEC) {
       return;
     }
     if (!playing) {
+      // 音の処理が止まったままにならないよう、流し始める前に必ず再開させる
+      resumeAudio();
       rampTo(0, 0);
       playing = startSource();
+      // 最初の1回の鐘だけ、フェードインする
       rampTo(target, BGM_FADE_IN_SEC);
     } else {
       rampTo(target, BGM_CHANGE_SEC);
@@ -203,15 +221,13 @@ function apply(fadeOutSec = BGM_FADE_OUT_SEC) {
   if (!state.interrupted) {
     setFocus(false);
   }
-  if (!playing || stopTimer) {
+  if (!playing) {
     return;
   }
+  // 次の鐘はもう鳴らさない。鳴っている余韻はフェードアウトさせる
+  playing.stop();
+  playing = null;
   rampTo(0, fadeOutSec);
-  stopTimer = setTimeout(() => {
-    stopTimer = null;
-    playing?.stop();
-    playing = null;
-  }, fadeOutSec * 1000 + 50);
 }
 
 function updateLevel() {

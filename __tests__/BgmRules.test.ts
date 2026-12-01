@@ -18,8 +18,9 @@ describe('画面ごとの音量の段階', () => {
     expect(bgmLevelForRoute('CloseGrave', false)).toBe('confirm');
   });
 
-  test('サイドバーを開いているときは、さらに小さくする（止めている画面は止めたまま）', () => {
-    expect(bgmLevelForRoute('Home', true)).toBe('quiet');
+  test('サイドバーを開いているときは止める', () => {
+    expect(bgmLevelForRoute('Home', true)).toBe('off');
+    expect(bgmLevelForRoute('Visit', true)).toBe('off');
     expect(bgmLevelForRoute('About', true)).toBe('off');
   });
 
@@ -41,9 +42,9 @@ describe('音量', () => {
     expect(bgmTargetVolume({ ...base, ducked: true })).toBeCloseTo(0.15);
   });
 
-  test('確認・サイドバーでは下げる', () => {
+  test('墓じまいの確認では少し下げる', () => {
     expect(bgmTargetVolume({ ...base, level: 'confirm' })).toBeLessThan(0.3);
-    expect(bgmTargetVolume({ ...base, level: 'quiet' })).toBeLessThan(bgmTargetVolume({ ...base, level: 'confirm' }));
+    expect(bgmTargetVolume({ ...base, level: 'confirm' })).toBeGreaterThan(0);
   });
 
   test.each([

@@ -25,12 +25,11 @@ const ROUTE_LEVELS: Record<string, BgmLevel> = {
 };
 
 export function bgmLevelForRoute(routeName: string | undefined, sidebarOpen: boolean): BgmLevel {
-  const level = (routeName && ROUTE_LEVELS[routeName]) || 'off';
-  // サイドバーを開いているときは、流れていればさらに小さくする
-  if (sidebarOpen && level !== 'off') {
-    return 'quiet';
+  // サイドバーを開いているときは止める
+  if (sidebarOpen) {
+    return 'off';
   }
-  return level;
+  return (routeName && ROUTE_LEVELS[routeName]) || 'off';
 }
 
 export type BgmState = {

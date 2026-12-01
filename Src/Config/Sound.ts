@@ -1,5 +1,5 @@
 /**
- * 音の設定（BGMの種類と音量、フェードの長さ）
+ * 音の設定（BGMの種類と音量、鐘を鳴らす間隔、フェードの長さ）
  */
 
 // BGMの種類（okyo：読経 / kane：寺の鐘）
@@ -15,15 +15,23 @@ export const BGM_LEVELS = {
   graveyard: 1,
   // 墓じまいの確認（少し下げる）
   confirm: 0.6,
-  // サイドバーを開いているとき（さらに小さく）
-  quiet: 0.3,
-  // 入力画面・このアプリについて・利用規約など（止める）
+  // 入力画面・サイドバー・このアプリについて・利用規約など（止める）
   off: 0,
 } as const;
 
 export type BgmLevel = keyof typeof BGM_LEVELS;
 
-// 再生を始めるときのフェードイン（秒）
+// ---- 寺の鐘（合成音） ----
+// 鐘を鳴らす間隔（秒）。「ゴーン……（余韻）……　　ゴーン……」の1周期
+export const BELL_INTERVAL_SEC = 10;
+// 1回の鐘の余韻が消えるまでの秒数（6〜8秒）。間隔との差が、次の鐘までの静かな間になる
+export const BELL_DECAY_SEC = 7;
+// 墓地の画面を開いてから、最初の鐘を鳴らすまでの秒数（3秒以内）
+export const FIRST_BELL_DELAY_SEC = 1;
+// 鐘の基音（Hz、90〜110Hz程度）
+export const BELL_BASE_HZ = 100;
+
+// 流し始めのフェードイン（秒）。最初の1回の鐘だけにかかる
 export const BGM_FADE_IN_SEC = 2;
 // 止めるとき（画面を離れるとき）のフェードアウト（秒）
 export const BGM_FADE_OUT_SEC = 1;
@@ -32,6 +40,3 @@ export const BGM_CHANGE_SEC = 0.4;
 // お鈴が鳴っている間、BGMを下げる時間（ミリ秒）と倍率
 export const BELL_DUCK_MS = 5000;
 export const BELL_DUCK_RATIO = 0.5;
-
-// 合成した鐘の音を鳴らす間隔（秒、この範囲でばらつかせる）
-export const SYNTH_BELL_INTERVAL_SEC = { min: 8, max: 12 };
