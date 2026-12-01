@@ -191,7 +191,7 @@ export function MemorialScreen() {
           {error && <Text style={[styles.error, { fontSize: 12 * s, marginBottom: 6 * s }]}>{error}</Text>}
           {interrupted ? (
             <View style={styles.row}>
-              <FramedButton label="もう一度供養する" scale={s} tone="danger" fontSize={14} onPress={begin} style={styles.half} />
+              <FramedButton label="もう一度供養する" scale={s} tapSound="none" tone="danger" fontSize={14} onPress={begin} style={styles.half} />
               <View style={{ width: 10 * s }} />
               <FramedButton label="やめておく" scale={s} tone="muted" fontSize={14} onPress={() => navigation.goBack()} style={styles.half} />
             </View>

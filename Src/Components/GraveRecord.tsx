@@ -7,7 +7,8 @@
  * 死因（25文字）・遺言（60文字）が最大でも切れないよう、値は折り返し、カードの中はスクロールできる
  */
 
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { TapPressable } from './TapPressable';
 import type { Grave } from '../Domain/Grave';
 import { formatDate, formatDateTime, formatLoss } from '../Domain/Format';
 import { fullGraveName, GRAVE_KIND_LABEL } from '../Domain/GraveKind';
@@ -25,7 +26,7 @@ type ButtonProps = {
 
 export function GraveRecordButton({ onPress, scale, left, top, width }: ButtonProps) {
   return (
-    <Pressable
+    <TapPressable
       accessibilityRole="button"
       accessibilityLabel="墓誌を見る"
       onPress={onPress}
@@ -36,7 +37,7 @@ export function GraveRecordButton({ onPress, scale, left, top, width }: ButtonPr
       ]}
     >
       <Text style={[styles.buttonText, { fontSize: 13 * scale, letterSpacing: 4 * scale }]}>墓誌を見る</Text>
-    </Pressable>
+    </TapPressable>
   );
 }
 
@@ -68,7 +69,7 @@ export function GraveRecordPanel({ visible, onClose, grave, visit, scale }: Pane
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.overlay}>
         {/* カードの外を押すと閉じる */}
-        <Pressable accessibilityLabel="墓誌を閉じる" style={StyleSheet.absoluteFill} onPress={onClose} />
+        <TapPressable accessibilityLabel="墓誌を閉じる" style={StyleSheet.absoluteFill} onPress={onClose} />
         <View style={styles.card}>
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20 * s }}>
             <Text style={[styles.title, { fontSize: 18 * s, letterSpacing: 8 * s, marginBottom: 14 * s }]}>墓誌</Text>
@@ -81,7 +82,7 @@ export function GraveRecordPanel({ visible, onClose, grave, visit, scale }: Pane
               </View>
             ))}
           </ScrollView>
-          <Pressable
+          <TapPressable
             accessibilityRole="button"
             accessibilityLabel="閉じる"
             onPress={onClose}
@@ -89,7 +90,7 @@ export function GraveRecordPanel({ visible, onClose, grave, visit, scale }: Pane
             style={styles.closeButton}
           >
             <Text style={[styles.closeText, { fontSize: 18 * s }]}>✕</Text>
-          </Pressable>
+          </TapPressable>
         </View>
       </View>
     </Modal>

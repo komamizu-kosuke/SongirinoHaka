@@ -9,7 +9,8 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { TapPressable } from '../Components/TapPressable';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -79,9 +80,9 @@ export function CloseGraveScreen() {
   return (
     <View style={styles.root}>
       {/* 後ろの画面を暗くする。触ると閉じる */}
-      <Pressable accessibilityLabel="閉じる" style={StyleSheet.absoluteFill} onPress={() => navigation.goBack()}>
+      <TapPressable accessibilityLabel="閉じる" style={StyleSheet.absoluteFill} onPress={() => navigation.goBack()}>
         <Animated.View style={[StyleSheet.absoluteFill, styles.dim, { opacity: slide }]} />
-      </Pressable>
+      </TapPressable>
 
       <Animated.View
         style={[
@@ -130,6 +131,7 @@ export function CloseGraveScreen() {
               scale={s}
               fontSize={14}
               tone="danger"
+              tapSound="heavy"
               disabled={!selected || shownId !== selected.id}
               onPress={() => setStep('confirm')}
               style={[styles.minor, { marginTop: 12 * s }]}

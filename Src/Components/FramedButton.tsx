@@ -1,9 +1,11 @@
 /**
  * 金色の枠のボタン（画面イメージの「墓を作成する」「お参りをする」など）
  * 押せないときは、暗い枠と薄い文字にする
+ * 押すと、短く暗い音を鳴らす（TapPressable）
  */
 
-import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
+import { TapPressable, type TapSound } from './TapPressable';
 import { COLORS, SERIF } from '../Theme/Colors';
 
 type Props = {
@@ -16,11 +18,23 @@ type Props = {
   fontSize?: number;
   // 色合い（gold：通常 / danger：墓じまいなど / muted：控えめ）
   tone?: 'gold' | 'danger' | 'muted';
+  // 押したときの音（normal：通常 / heavy：少し重い音 / none：鳴らさない）
+  tapSound?: TapSound;
 };
 
-export function FramedButton({ label, onPress, disabled = false, scale, style, fontSize = 16, tone = 'gold' }: Props) {
+export function FramedButton({
+  label,
+  onPress,
+  disabled = false,
+  scale,
+  style,
+  fontSize = 16,
+  tone = 'gold',
+  tapSound = 'normal',
+}: Props) {
   return (
-    <Pressable
+    <TapPressable
+      tapSound={tapSound}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}
@@ -48,7 +62,7 @@ export function FramedButton({ label, onPress, disabled = false, scale, style, f
       >
         {label}
       </Text>
-    </Pressable>
+    </TapPressable>
   );
 }
 

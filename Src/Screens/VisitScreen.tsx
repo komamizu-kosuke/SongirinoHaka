@@ -236,7 +236,7 @@ export function VisitScreen() {
           <Text style={[styles.doneText, { fontSize: 11.5 * s, height: 18 * s, marginBottom: 4 * s }]}>
             {phase === 'done' && saveError ? 'お参りを記録できませんでした' : ''}
           </Text>
-          <FramedButton label={running ? 'お参り中…' : 'お参りする'} scale={s} disabled={running} onPress={onIgnite} />
+          <FramedButton label={running ? 'お参り中…' : 'お参りする'} scale={s} tapSound="none" disabled={running} onPress={onIgnite} />
 
           <View style={[styles.barRow, { marginTop: 12 * s }]}>
             <Text style={[styles.barLabel, { fontSize: 11 * s }]}>お鈴の余韻</Text>

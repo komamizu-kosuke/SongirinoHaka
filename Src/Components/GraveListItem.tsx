@@ -4,7 +4,8 @@
  * 「壱・弐・参」の番号は墓格と紛らわしいため付けない（手順1で決めたとおり）
  */
 
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { TapPressable } from './TapPressable';
 import type { Grave } from '../Domain/Grave';
 import { fullGraveName } from '../Domain/GraveKind';
 import { formatLossShort } from '../Domain/Format';
@@ -19,7 +20,7 @@ type Props = {
 
 export function GraveListItem({ grave, selected, onPress, scale }: Props) {
   return (
-    <Pressable
+    <TapPressable
       accessibilityRole="button"
       accessibilityState={{ selected }}
       accessibilityLabel={`${fullGraveName(grave.graveName, grave.kind)}、損額${formatLossShort(grave.lossManYen)}`}
@@ -38,7 +39,7 @@ export function GraveListItem({ grave, selected, onPress, scale }: Props) {
       <Text style={[styles.loss, { fontSize: 12 * scale, marginLeft: 8 * scale }]}>
         {formatLossShort(grave.lossManYen)}
       </Text>
-    </Pressable>
+    </TapPressable>
   );
 }
 

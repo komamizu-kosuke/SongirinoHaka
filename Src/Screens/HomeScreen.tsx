@@ -115,6 +115,8 @@ export function HomeScreen() {
           <FramedButton
             label="お参りする"
             scale={s}
+            // 押すとすぐにお鈴が鳴るので、ボタンの音は鳴らさない
+            tapSound="none"
             onPress={goVisit}
             style={[styles.bottomButton, { left: toScreenX(viewport, 24), width: 342 * s, top: toScreenY(viewport, 760) }]}
           />

@@ -9,6 +9,7 @@
 import { useMemo } from 'react';
 import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { playTap } from '../Audio/TapSound';
 import { DocumentHeader } from '../Components/DocumentHeader';
 import { aboutInserts } from '../Texts/AboutInserts';
 import { ABOUT } from '../Texts/Documents';
@@ -21,6 +22,7 @@ const NIGHT_BACKGROUND = '#07080d';
 
 // メールアプリ・ブラウザで開く（開けなくても何もしない）
 function openLink(url: string) {
+  playTap();
   Linking.openURL(url).catch(() => undefined);
 }
 

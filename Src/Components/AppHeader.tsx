@@ -4,7 +4,8 @@
  */
 
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { TapPressable } from './TapPressable';
 import { DrawerActions, useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { formatClock, useTimeOfDay } from '../Graveyard/TimeOfDay';
@@ -45,7 +46,7 @@ export function AppHeader({ viewport, menuDisabled = false }: Props) {
         { top, left: viewport.offsetX + 16 * s, right: viewport.offsetX + 16 * s, height: HEADER_HEIGHT * s },
       ]}
     >
-      <Pressable
+      <TapPressable
         accessibilityRole="button"
         accessibilityLabel="サイドバーを開く"
         accessibilityState={{ disabled: menuDisabled }}
@@ -62,7 +63,7 @@ export function AppHeader({ viewport, menuDisabled = false }: Props) {
         {[0, 1, 2].map(i => (
           <View key={i} style={[styles.menuLine, { width: 20 * s, marginVertical: 2.5 * s }]} />
         ))}
-      </Pressable>
+      </TapPressable>
 
       <Text style={[styles.title, { fontSize: 17 * s, letterSpacing: 7 * s }]} numberOfLines={1}>
         損切りの墓

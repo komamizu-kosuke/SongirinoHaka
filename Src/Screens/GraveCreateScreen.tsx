@@ -12,7 +12,8 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { TapPressable } from '../Components/TapPressable';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AppHeader, HEADER_HEIGHT, HEADER_TOP } from '../Components/AppHeader';
@@ -256,7 +257,7 @@ export function GraveCreateScreen() {
       <AppHeader viewport={viewport} />
 
       <View style={[styles.titleRow, { top, height: 44 * s, paddingHorizontal: 18 * s }]}>
-        <Pressable
+        <TapPressable
           accessibilityRole="button"
           accessibilityLabel="戻る"
           hitSlop={12}
@@ -264,7 +265,7 @@ export function GraveCreateScreen() {
           style={styles.back}
         >
           <Text style={[styles.backText, { fontSize: 22 * s }]}>‹</Text>
-        </Pressable>
+        </TapPressable>
         <Text style={[styles.title, { fontSize: 18 * s, letterSpacing: 7 * s }]}>墓を建てる</Text>
       </View>
 
@@ -277,7 +278,7 @@ export function GraveCreateScreen() {
         <Label text="種類" scale={s} />
         <View style={styles.row}>
           {GRAVE_KINDS.map((k, i) => (
-            <Pressable
+            <TapPressable
               key={k}
               accessibilityRole="button"
               accessibilityState={{ selected: graveKind === k }}
@@ -291,7 +292,7 @@ export function GraveCreateScreen() {
               <Text style={[styles.kindText, { fontSize: 12.5 * s }, graveKind === k && styles.kindTextSelected]}>
                 {GRAVE_KIND_LABEL[k]}
               </Text>
-            </Pressable>
+            </TapPressable>
           ))}
         </View>
         <Hint scale={s} left={`墓名は「〇〇${GRAVE_SUFFIX[graveKind]}」になります`} error={errors.kind} />
@@ -334,7 +335,7 @@ export function GraveCreateScreen() {
         {suggestions.length > 0 && (
           <View style={[styles.suggestions, { marginBottom: 8 * s }]}>
             {suggestions.map(item => (
-              <Pressable
+              <TapPressable
                 key={item.code}
                 onPress={() => onPickSuggestion(item)}
                 style={({ pressed }) => [styles.suggestion, { padding: 8 * s }, pressed && styles.pressed]}
@@ -342,7 +343,7 @@ export function GraveCreateScreen() {
                 <Text style={[styles.suggestionText, { fontSize: 12.5 * s }]} numberOfLines={1}>
                   {item.code}　{item.name}
                 </Text>
-              </Pressable>
+              </TapPressable>
             ))}
           </View>
         )}
@@ -392,7 +393,7 @@ export function GraveCreateScreen() {
         <Label text="保有期間" scale={s} />
         <View style={styles.row}>
           {HOLDING_KINDS.map(k => (
-            <Pressable
+            <TapPressable
               key={k}
               accessibilityRole="button"
               accessibilityState={{ selected: kind === k }}
@@ -407,7 +408,7 @@ export function GraveCreateScreen() {
               <Text style={[styles.kindText, { fontSize: 12.5 * s }, kind === k && styles.kindTextSelected]}>
                 {HOLDING_SHORT_LABEL[k]}
               </Text>
-            </Pressable>
+            </TapPressable>
           ))}
         </View>
         {kind !== 'underMonth' && (

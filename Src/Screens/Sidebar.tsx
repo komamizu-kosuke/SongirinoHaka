@@ -8,11 +8,13 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, BackHandler, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, BackHandler, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { TapPressable } from '../Components/TapPressable';
 import type { DrawerContentComponentProps } from '@react-navigation/drawer';
 import { useDrawerStatus } from '@react-navigation/drawer';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { setBgmEnabled, setBgmSidebarOpen } from '../Audio/Bgm';
+import { playTap } from '../Audio/TapSound';
 import { FramedButton } from '../Components/FramedButton';
 import { GraveListItem } from '../Components/GraveListItem';
 import { getGraveService, getSettings } from '../Data/AppData';
@@ -68,11 +70,14 @@ export function Sidebar({ navigation }: DrawerContentComponentProps) {
   const onToggleBgm = (value: boolean) => {
     setBgm(value);
     setBgmEnabled(value);
+    playTap();
   };
 
   const onToggleSe = (value: boolean) => {
     setSe(value);
     getSettings().setSeEnabled(value);
+    // 効果音をオンにしたときだけ鳴る（オフにしたときは鳴らない）
+    playTap();
   };
 
   // アプリを終了する前に確認する
@@ -90,9 +95,9 @@ export function Sidebar({ navigation }: DrawerContentComponentProps) {
     <View style={[styles.root, { paddingTop: insets.top + 20 * s, paddingBottom: insets.bottom + 16 * s }]}>
       <View style={styles.headerRow}>
         <Text style={[styles.title, { fontSize: 18 * s, letterSpacing: 6 * s }]}>墓地案内</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="サイドバーを閉じる" hitSlop={12} onPress={() => navigation.closeDrawer()}>
+        <TapPressable accessibilityRole="button" accessibilityLabel="サイドバーを閉じる" hitSlop={12} onPress={() => navigation.closeDrawer()}>
           <Text style={[styles.close, { fontSize: 22 * s }]}>×</Text>
-        </Pressable>
+        </TapPressable>
       </View>
 
       <View style={[styles.subRow, { marginTop: 22 * s, marginBottom: 8 * s }]}>
@@ -163,15 +168,15 @@ export function Sidebar({ navigation }: DrawerContentComponentProps) {
           />
         </View>
       ))}
-      <Pressable accessibilityRole="link" onPress={() => goMain('Terms', { mode: 'read' })} hitSlop={6}>
+      <TapPressable accessibilityRole="link" onPress={() => goMain('Terms', { mode: 'read' })} hitSlop={6}>
         <Text style={[styles.link, { fontSize: 13 * s, paddingVertical: 8 * s }]}>利用規約</Text>
-      </Pressable>
-      <Pressable accessibilityRole="link" onPress={() => goMain('About')} hitSlop={6}>
+      </TapPressable>
+      <TapPressable accessibilityRole="link" onPress={() => goMain('About')} hitSlop={6}>
         <Text style={[styles.link, { fontSize: 13 * s, paddingVertical: 8 * s }]}>このアプリについて</Text>
-      </Pressable>
-      <Pressable accessibilityRole="link" onPress={() => goMain('PrivacyPolicy')} hitSlop={6}>
+      </TapPressable>
+      <TapPressable accessibilityRole="link" onPress={() => goMain('PrivacyPolicy')} hitSlop={6}>
         <Text style={[styles.link, { fontSize: 13 * s, paddingVertical: 8 * s }]}>プライバシーポリシー</Text>
-      </Pressable>
+      </TapPressable>
       <FramedButton
         label="アプリを終了"
         scale={s}

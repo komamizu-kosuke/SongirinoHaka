@@ -2,7 +2,8 @@
  * 文書の画面（利用規約・このアプリについて）の上部：戻る「‹」と題名
  */
 
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { TapPressable } from './TapPressable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, SERIF } from '../Theme/Colors';
 
@@ -19,9 +20,9 @@ export function DocumentHeader({ title, scale, onBack }: Props) {
   return (
     <View style={[styles.row, { paddingTop: insets.top + 18 * s, paddingBottom: 14 * s }]}>
       {onBack && (
-        <Pressable accessibilityRole="button" accessibilityLabel="戻る" hitSlop={12} onPress={onBack} style={styles.back}>
+        <TapPressable accessibilityRole="button" accessibilityLabel="戻る" hitSlop={12} onPress={onBack} style={styles.back}>
           <Text style={[styles.backText, { fontSize: 24 * s }]}>‹</Text>
-        </Pressable>
+        </TapPressable>
       )}
       <Text style={[styles.title, { fontSize: 18 * s, letterSpacing: 6 * s }]}>{title}</Text>
     </View>
