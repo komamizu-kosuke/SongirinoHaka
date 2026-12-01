@@ -4,7 +4,7 @@
  *   1回の鐘は BELL_DECAY_SEC（7秒）かけて消え、次の鐘までに静かな間ができる
  * - 音源ファイル（bgm_kane.mp3 / bgm_okyo.mp3）がある間はそれをループ再生、無い間は鐘の音を合成する
  * - 音量は最大の30%。最初の1回の鐘だけ、2秒かけてフェードインする。墓地の画面を開いて1秒後に最初の鐘を鳴らす
- * - 画面ごとの音量は BgmRules.ts で決める（入力画面・サイドバーなどでは止める）
+ * - 画面ごとの音量は BgmRules.ts で決める（入力画面などでは止める。サイドバーを開いたときは次の鐘を止め、鳴っている余韻は鳴らし切る）
  * - お鈴が鳴る間（5秒）は、音量を半分に下げる
  * - アプリが裏に回ったら止め、戻ったら再開する
  * - 電話の着信など、ほかのアプリが音を使うときは止める（Android のオーディオフォーカスに従う）
@@ -44,7 +44,7 @@ let sidebarOpen = false;
 let started = false;
 
 // 流しているかどうかと、止めるための処理
-let playing: { stop: () => void } | null = null;
+let playing: Playing | null = null;
 let stopTimer: ReturnType<typeof setTimeout> | null = null;
 let duckTimer: ReturnType<typeof setTimeout> | null = null;
 // オーディオフォーカスを持っているか
@@ -129,8 +129,16 @@ function strikeSynthBell() {
   hit.stop(now + 0.08);
 }
 
-// 鐘を一定の間隔で鳴らし続ける（最初の1回は FIRST_BELL_DELAY_SEC 後）
-function startSynthBell(): { stop: () => void } {
+// 流しているBGM。canRingOut：止めるときに、鳴っている余韻をそのまま鳴らし切れるか（合成の鐘だけ）
+type Playing = { stop: () => void; canRingOut: boolean };
+
+// 最後に鐘を打った時刻（ミリ秒）
+let lastStrikeAt = 0;
+// サイドバーを開いて、次の鐘を止め、今の余韻だけを鳴らし切っている間
+let ringingOut = false;
+
+// 鐘を一定の間隔で鳴らし続ける（最初の1回は firstDelayMs 後）
+function startSynthBell(firstDelayMs: number = FIRST_BELL_DELAY_SEC * 1000): Playing {
   let timer: ReturnType<typeof setTimeout> | null = null;
   let active = true;
   const next = () => {
@@ -138,10 +146,12 @@ function startSynthBell(): { stop: () => void } {
       return;
     }
     strikeSynthBell();
+    lastStrikeAt = Date.now();
     timer = setTimeout(next, BELL_INTERVAL_SEC * 1000);
   };
-  timer = setTimeout(next, FIRST_BELL_DELAY_SEC * 1000);
+  timer = setTimeout(next, firstDelayMs);
   return {
+    canRingOut: true,
     stop: () => {
       active = false;
       if (timer) {
@@ -153,9 +163,9 @@ function startSynthBell(): { stop: () => void } {
 
 // ---- 音源ファイルのループ再生 ----
 
-function startFileLoop(source: number): { stop: () => void } {
+function startFileLoop(source: number): Playing {
   let node: AudioBufferSourceNode | null = null;
-  let synth: { stop: () => void } | null = null;
+  let synth: Playing | null = null;
   let active = true;
   loadSound(source).then(buffer => {
     const audio = getAudio();
@@ -174,6 +184,8 @@ function startFileLoop(source: number): { stop: () => void } {
     node.start();
   });
   return {
+    // ループ再生の音源は途中で止めるしかないので、余韻は鳴らし切れない（フェードアウトする）
+    canRingOut: false,
     stop: () => {
       active = false;
       try {
@@ -186,10 +198,15 @@ function startFileLoop(source: number): { stop: () => void } {
   };
 }
 
-function startSource(): { stop: () => void } {
+function startSource(firstDelayMs?: number): Playing {
   // 読経のファイルが無いときは、鐘（ファイルが無ければ合成）にする
   const file = BGM_KIND === 'okyo' ? SOUND_FILES.bgmOkyo ?? SOUND_FILES.bgmKane : SOUND_FILES.bgmKane;
-  return file !== null ? startFileLoop(file) : startSynthBell();
+  return file !== null ? startFileLoop(file) : startSynthBell(firstDelayMs);
+}
+
+// サイドバーを開いただけで止めるとき（ほかに止める理由が無いとき）は、余韻を鳴らし切る
+function canLetRingOut(): boolean {
+  return sidebarOpen && state.enabled && state.appActive && !state.interrupted;
 }
 
 // ---- 今の状態に合わせて、流す・音量を変える・止める ----
@@ -208,10 +225,20 @@ function apply(fadeOutSec = BGM_FADE_OUT_SEC) {
     if (!playing) {
       // 音の処理が止まったままにならないよう、流し始める前に必ず再開させる
       resumeAudio();
-      rampTo(0, 0);
-      playing = startSource();
-      // 最初の1回の鐘だけ、フェードインする
-      rampTo(target, BGM_FADE_IN_SEC);
+      const now = Date.now();
+      const tailLeft = ringingOut && now - lastStrikeAt < BELL_DECAY_SEC * 1000;
+      ringingOut = false;
+      if (tailLeft) {
+        // サイドバーを閉じたとき、前の鐘の余韻がまだ鳴っていれば、そのまま続けて10秒おきのリズムを保つ
+        const delay = Math.max(FIRST_BELL_DELAY_SEC * 1000, lastStrikeAt + BELL_INTERVAL_SEC * 1000 - now);
+        playing = startSource(delay);
+        rampTo(target, BGM_CHANGE_SEC);
+      } else {
+        rampTo(0, 0);
+        playing = startSource();
+        // 最初の1回の鐘だけ、フェードインする
+        rampTo(target, BGM_FADE_IN_SEC);
+      }
     } else {
       rampTo(target, BGM_CHANGE_SEC);
     }
@@ -222,11 +249,24 @@ function apply(fadeOutSec = BGM_FADE_OUT_SEC) {
     setFocus(false);
   }
   if (!playing) {
+    // 余韻を鳴らし切っている途中で、ほかの理由（BGMオフ・別の画面など）で止めるときはフェードアウトする
+    if (ringingOut && !canLetRingOut()) {
+      ringingOut = false;
+      rampTo(0, fadeOutSec);
+    }
     return;
   }
-  // 次の鐘はもう鳴らさない。鳴っている余韻はフェードアウトさせる
+  // 次の鐘はもう鳴らさない
+  const canRing = playing.canRingOut;
   playing.stop();
   playing = null;
+  if (canRing && canLetRingOut()) {
+    // サイドバーを開いたときは、鳴っている余韻をそのまま鳴らし切る（音量を下げない）
+    ringingOut = true;
+    return;
+  }
+  // それ以外（入力画面へ移る・BGMオフ・アプリが裏に回るなど）は、余韻をフェードアウトさせる
+  ringingOut = false;
   rampTo(0, fadeOutSec);
 }
 
