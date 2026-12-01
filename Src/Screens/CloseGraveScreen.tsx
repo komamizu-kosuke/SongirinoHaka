@@ -1,8 +1,10 @@
 /**
  * 画面6-1 墓じまい選択
  * 前の画面の上に重ね、下からシートを出して墓を選ぶ
- * 「（墓名）をしまいます。誓いを破り、再びこの銘柄に触れますか？」→「墓をしまう」「やめておく」
- * →念押し「本当に墓じまいしますか？」→「墓じまいする」「やめておく」
+ * 確認文（Src/Texts/CloseGraveText.ts）を、間をとってから1行ずつ（0.6秒ごとに）表示 →「やめておく」「墓をしまう」
+ * →念押し「本当に墓じまいしますか？」→「やめておく」「墓じまいする」
+ * - 誤って押しにくいよう、「やめておく」を上に置いて目立たせる。演出の途中でも「やめておく」はすぐ押せる
+ * - 「墓をしまう」は、確認文が出きってから押せる
  * →10秒の供養（MemorialScreen）。墓とお参りログの削除は、供養が終わってから行う
  */
 
@@ -13,10 +15,12 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FramedButton } from '../Components/FramedButton';
 import { GraveListItem } from '../Components/GraveListItem';
+import { SlowLines } from '../Components/SlowLines';
 import { getGraveService } from '../Data/AppData';
 import type { Grave } from '../Domain/Grave';
 import { fullGraveName } from '../Domain/GraveKind';
 import type { MainStackParamList } from '../Navigation/Types';
+import { closeGraveConfirmText } from '../Texts/CloseGraveText';
 import { useCurrentGraveStore } from '../Store/CurrentGraveStore';
 import { COLORS, SERIF } from '../Theme/Colors';
 import { useViewport } from '../Theme/Viewport';
@@ -32,6 +36,8 @@ export function CloseGraveScreen() {
   const [graves, setGraves] = useState<Grave[] | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [step, setStep] = useState<'select' | 'confirm'>('select');
+  // 確認文を出しきった墓の id（出しきるまで「墓をしまう」は押せない）
+  const [shownId, setShownId] = useState<string | null>(null);
   const slide = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -97,32 +103,36 @@ export function CloseGraveScreen() {
               墓をしまう銘柄を選んでください
             </Text>
 
-            <ScrollView style={[styles.list, { maxHeight: 220 * s }]}>
+            <ScrollView style={[styles.list, { maxHeight: 190 * s }]}>
               {graves?.map(g => (
                 <GraveListItem key={g.id} grave={g} selected={g.id === selectedId} scale={s} onPress={() => setSelectedId(g.id)} />
               ))}
             </ScrollView>
 
-            <Text style={[styles.confirm, { fontSize: 13 * s, lineHeight: 22 * s, marginTop: 14 * s, minHeight: 44 * s }]}>
-              {selected
-                ? `「${fullGraveName(selected.graveName, selected.kind)}」をしまいます。\n誓いを破り、再びこの銘柄に触れますか？`
-                : '墓を選んでください'}
-            </Text>
+            <View style={[styles.confirmBox, { marginTop: 14 * s, minHeight: 140 * s }]}>
+              {selected ? (
+                <SlowLines
+                  key={selected.id}
+                  text={closeGraveConfirmText(fullGraveName(selected.graveName, selected.kind))}
+                  style={[styles.confirm, { fontSize: 13 * s, lineHeight: 21 * s }]}
+                  blankHeight={9 * s}
+                  onDone={() => setShownId(selected.id)}
+                />
+              ) : (
+                <Text style={[styles.confirm, { fontSize: 13 * s, lineHeight: 22 * s }]}>墓を選んでください</Text>
+              )}
+            </View>
 
+            {/* 誤って押しにくいよう、「やめておく」を上に置いて目立たせる */}
+            <FramedButton label="やめておく" scale={s} onPress={() => navigation.goBack()} style={{ marginTop: 14 * s }} />
             <FramedButton
               label="墓をしまう"
               scale={s}
+              fontSize={14}
               tone="danger"
-              disabled={!selected}
+              disabled={!selected || shownId !== selected.id}
               onPress={() => setStep('confirm')}
-              style={{ marginTop: 12 * s }}
-            />
-            <FramedButton
-              label="やめておく"
-              scale={s}
-              tone="muted"
-              onPress={() => navigation.goBack()}
-              style={{ marginTop: 10 * s }}
+              style={[styles.minor, { marginTop: 12 * s }]}
             />
           </>
         ) : (
@@ -134,19 +144,14 @@ export function CloseGraveScreen() {
             <Text style={[styles.confirm, { fontSize: 12.5 * s, lineHeight: 21 * s, marginTop: 12 * s }]}>
               {`「${selected ? fullGraveName(selected.graveName, selected.kind) : ''}」とお参りの記録は、\n10秒の供養のあとに消え、元に戻せません。`}
             </Text>
+            <FramedButton label="やめておく" scale={s} onPress={() => setStep('select')} style={{ marginTop: 22 * s }} />
             <FramedButton
               label="墓じまいする"
               scale={s}
+              fontSize={14}
               tone="danger"
               onPress={onConfirm}
-              style={{ marginTop: 22 * s }}
-            />
-            <FramedButton
-              label="やめておく"
-              scale={s}
-              tone="muted"
-              onPress={() => setStep('select')}
-              style={{ marginTop: 10 * s }}
+              style={[styles.minor, { marginTop: 12 * s }]}
             />
           </>
         )}
@@ -196,6 +201,14 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     fontFamily: SERIF,
     textAlign: 'center',
+  },
+  confirmBox: {
+    justifyContent: 'center',
+  },
+  // 進む側のボタン（墓をしまう・墓じまいする）は、少し小さく幅も狭くして、「やめておく」より目立たなくする
+  minor: {
+    alignSelf: 'center',
+    width: '78%',
   },
   ask: {
     color: '#e0b8a8',
