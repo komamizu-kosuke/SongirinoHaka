@@ -279,6 +279,8 @@ export function GraveCreateScreen() {
         <View style={styles.row}>
           {GRAVE_KINDS.map((k, i) => (
             <TapPressable
+              // タブ（種類の選択）では音を鳴らさない
+              silent
               key={k}
               accessibilityRole="button"
               accessibilityState={{ selected: graveKind === k }}
@@ -394,6 +396,8 @@ export function GraveCreateScreen() {
         <View style={styles.row}>
           {HOLDING_KINDS.map(k => (
             <TapPressable
+              // タブ（保有期間の選択）では音を鳴らさない
+              silent
               key={k}
               accessibilityRole="button"
               accessibilityState={{ selected: kind === k }}

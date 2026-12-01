@@ -9,8 +9,8 @@
 import { useMemo } from 'react';
 import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { playTap } from '../Audio/TapSound';
 import { DocumentHeader } from '../Components/DocumentHeader';
+import { TapPressable } from '../Components/TapPressable';
 import { aboutInserts } from '../Texts/AboutInserts';
 import { ABOUT } from '../Texts/Documents';
 import { parseBody, parseLine, type Segment } from '../Texts/RichText';
@@ -22,11 +22,11 @@ const NIGHT_BACKGROUND = '#07080d';
 
 // メールアプリ・ブラウザで開く（開けなくても何もしない）
 function openLink(url: string) {
-  playTap();
   Linking.openURL(url).catch(() => undefined);
 }
 
-function renderSegment(seg: Segment, key: number) {
+// 文字の中に置く部分（太字・押せない差し込み・ふつうの文字）
+function renderInline(seg: Segment, key: number) {
   switch (seg.kind) {
     case 'bold':
       return (
@@ -35,21 +35,63 @@ function renderSegment(seg: Segment, key: number) {
         </Text>
       );
     case 'insert':
-      if (!seg.url) {
-        return (
-          <Text key={key} style={styles.pending}>
-            {seg.label}
-          </Text>
-        );
-      }
       return (
-        <Text key={key} accessibilityRole="link" style={styles.link} onPress={() => openLink(seg.url as string)}>
+        <Text key={key} style={seg.url ? styles.link : styles.pending}>
           {seg.label}
         </Text>
       );
     default:
       return seg.text;
   }
+}
+
+const hasLink = (line: Segment[]) => line.some(seg => seg.kind === 'insert' && seg.url);
+
+/**
+ * 本文の行を並べる
+ * 押せるリンクがある行は、リンクを共通のボタン部品（TapPressable）にする
+ * （文字に onPress を付けると、Android のタッチ音が効果音の設定と関係なく鳴るため）
+ */
+function renderLines(lines: Segment[][], textStyle: object) {
+  const blocks: { link: boolean; lines: Segment[][] }[] = [];
+  for (const line of lines) {
+    const link = hasLink(line);
+    const last = blocks[blocks.length - 1];
+    if (!link && last && !last.link) {
+      last.lines.push(line);
+    } else {
+      blocks.push({ link, lines: [line] });
+    }
+  }
+  return blocks.map((block, b) => {
+    if (!block.link) {
+      return (
+        <Text key={b} style={textStyle}>
+          {block.lines.map((line, i) => (
+            <Text key={i}>
+              {i > 0 ? '\n' : ''}
+              {line.map(renderInline)}
+            </Text>
+          ))}
+        </Text>
+      );
+    }
+    return (
+      <View key={b} style={styles.linkRow}>
+        {block.lines[0].map((seg, i) =>
+          seg.kind === 'insert' && seg.url ? (
+            <TapPressable key={i} accessibilityRole="link" onPress={() => openLink(seg.url as string)} hitSlop={6}>
+              <Text style={[textStyle, styles.link]}>{seg.label}</Text>
+            </TapPressable>
+          ) : (
+            <Text key={i} style={textStyle}>
+              {renderInline(seg, i)}
+            </Text>
+          ),
+        )}
+      </View>
+    );
+  });
 }
 
 export function AboutScreen() {
@@ -70,19 +112,12 @@ export function AboutScreen() {
         {sections.map(sec => (
           <View key={sec.heading} style={[styles.section, { paddingVertical: 14 * s }]}>
             <Text style={[styles.heading, { fontSize: 14.5 * s, marginBottom: 8 * s }]}>{sec.heading}</Text>
-            <Text style={[styles.body, { fontSize: 13 * s, lineHeight: 22 * s }]}>
-              {sec.lines.map((line, i) => (
-                <Text key={i}>
-                  {i > 0 ? '\n' : ''}
-                  {line.map(renderSegment)}
-                </Text>
-              ))}
-            </Text>
+            {renderLines(sec.lines, [styles.body, { fontSize: 13 * s, lineHeight: 22 * s }])}
           </View>
         ))}
-        <Text style={[styles.note, { fontSize: 10.5 * s, marginTop: 18 * s, lineHeight: 17 * s }]}>
-          {footnote.map(renderSegment)}
-        </Text>
+        <View style={{ marginTop: 18 * s }}>
+          {renderLines([footnote], [styles.note, { fontSize: 10.5 * s, lineHeight: 17 * s }])}
+        </View>
       </ScrollView>
     </View>
   );
@@ -104,6 +139,11 @@ const styles = StyleSheet.create({
   body: {
     color: COLORS.text,
     fontFamily: SERIF,
+  },
+  linkRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
   },
   bold: {
     color: COLORS.goldBright,

@@ -8,14 +8,15 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, BackHandler, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
-import { TapPressable } from '../Components/TapPressable';
+import { BackHandler, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { DrawerContentComponentProps } from '@react-navigation/drawer';
 import { useDrawerStatus } from '@react-navigation/drawer';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { setBgmEnabled, setBgmSidebarOpen } from '../Audio/Bgm';
-import { playTap } from '../Audio/TapSound';
+import { ConfirmDialog } from '../Components/ConfirmDialog';
 import { FramedButton } from '../Components/FramedButton';
+import { TapPressable } from '../Components/TapPressable';
+import { ToggleSwitch } from '../Components/ToggleSwitch';
 import { GraveListItem } from '../Components/GraveListItem';
 import { getGraveService, getSettings } from '../Data/AppData';
 import type { Grave } from '../Domain/Grave';
@@ -37,7 +38,7 @@ export function Sidebar({ navigation }: DrawerContentComponentProps) {
   const [bgm, setBgm] = useState(() => getSettings().getBgmEnabled());
   const [se, setSe] = useState(() => getSettings().getSeEnabled());
 
-  // 開いている間は、BGMをさらに小さくする
+  // 開いている間は、BGMを止める
   useEffect(() => {
     setBgmSidebarOpen(status === 'open');
   }, [status]);
@@ -67,26 +68,20 @@ export function Sidebar({ navigation }: DrawerContentComponentProps) {
     [navigation],
   );
 
+  // 切り替えの音は、ボタン部品（TapPressable）が playSe で鳴らす（設定はその時点の値を読む）
   const onToggleBgm = (value: boolean) => {
     setBgm(value);
     setBgmEnabled(value);
-    playTap();
   };
 
   const onToggleSe = (value: boolean) => {
     setSe(value);
     getSettings().setSeEnabled(value);
-    // 効果音をオンにしたときだけ鳴る（オフにしたときは鳴らない）
-    playTap();
   };
 
   // アプリを終了する前に確認する
-  const confirmExit = () => {
-    Alert.alert('アプリを終了しますか？', undefined, [
-      { text: 'やめておく', style: 'cancel' },
-      { text: '終了する', style: 'destructive', onPress: () => BackHandler.exitApp() },
-    ]);
-  };
+  const [exitOpen, setExitOpen] = useState(false);
+  const confirmExit = () => setExitOpen(true);
 
   const count = graves?.length ?? 0;
   const canBuild = graves !== null && count < MAX_GRAVES;
@@ -95,7 +90,7 @@ export function Sidebar({ navigation }: DrawerContentComponentProps) {
     <View style={[styles.root, { paddingTop: insets.top + 20 * s, paddingBottom: insets.bottom + 16 * s }]}>
       <View style={styles.headerRow}>
         <Text style={[styles.title, { fontSize: 18 * s, letterSpacing: 6 * s }]}>墓地案内</Text>
-        <TapPressable accessibilityRole="button" accessibilityLabel="サイドバーを閉じる" hitSlop={12} onPress={() => navigation.closeDrawer()}>
+        <TapPressable silent accessibilityRole="button" accessibilityLabel="サイドバーを閉じる" hitSlop={12} onPress={() => navigation.closeDrawer()}>
           <Text style={[styles.close, { fontSize: 22 * s }]}>×</Text>
         </TapPressable>
       </View>
@@ -159,13 +154,7 @@ export function Sidebar({ navigation }: DrawerContentComponentProps) {
           <Text style={[styles.link, { fontSize: 13 * s }]}>
             {row.label}　{row.value ? 'あり' : 'なし'}
           </Text>
-          <Switch
-            accessibilityLabel={row.label}
-            value={row.value}
-            onValueChange={row.onChange}
-            trackColor={{ false: '#3a3a3a', true: '#6e5d3c' }}
-            thumbColor={row.value ? COLORS.gold : '#8a8a8a'}
-          />
+          <ToggleSwitch accessibilityLabel={row.label} value={row.value} onChange={row.onChange} scale={s} />
         </View>
       ))}
       <TapPressable accessibilityRole="link" onPress={() => goMain('Terms', { mode: 'read' })} hitSlop={6}>
@@ -184,6 +173,18 @@ export function Sidebar({ navigation }: DrawerContentComponentProps) {
         onPress={confirmExit}
         tone="muted"
         style={{ marginTop: 10 * s }}
+      />
+      <ConfirmDialog
+        visible={exitOpen}
+        title="アプリを終了しますか？"
+        cancelLabel="やめておく"
+        confirmLabel="終了する"
+        onCancel={() => setExitOpen(false)}
+        onConfirm={() => {
+          setExitOpen(false);
+          BackHandler.exitApp();
+        }}
+        scale={s}
       />
     </View>
   );

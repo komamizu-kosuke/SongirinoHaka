@@ -1,40 +1,21 @@
 /**
- * ボタンを押したときの、短く暗い音（「コトッ」「ゴッ」という、低くこもった木の音）
+ * ボタンを押したときの、短く暗い音（「コトッ」「ゴッ」という、低くこもった木の音）の作り方
  * - 音源（se_tap.mp3）があればそれを、無い間は低い短い打音を合成して鳴らす
  * - heavy：「墓をしまう」用の、少し重い音
- * - 効果音がオフのときは鳴らさない。連打しても、同じ音は0.1秒の間に1回だけ
+ * 鳴らすときは、必ず Se.ts の playSe を通す（効果音のオン／オフはそこで確かめる）
  */
 
 import { SOUND_FILES } from '../Assets/Sounds/SoundFiles';
-import { getSettings } from '../Data/AppData';
-import { getAudio, loadSound, type AudioParts } from './AudioEngine';
-import { createThrottle } from './Throttle';
+import { loadSound, type AudioParts } from './AudioEngine';
+import { getNoiseBuffer } from './Noise';
 
 export type TapKind = 'normal' | 'heavy';
-
-const throttle = createThrottle(100);
 
 // 合成の打音（低い音の高さが下がりながら消える音に、こもったノイズを少し混ぜる）
 const SYNTH = {
   normal: { fromHz: 170, toHz: 80, length: 0.15, gain: 0.55, noise: 0.18, cutoffHz: 700 },
   heavy: { fromHz: 105, toHz: 46, length: 0.3, gain: 0.75, noise: 0.22, cutoffHz: 420 },
 } as const;
-
-let noiseBuffer: ReturnType<AudioParts['ctx']['createBuffer']> | null = null;
-
-function getNoise(audio: AudioParts) {
-  if (!noiseBuffer) {
-    const { ctx } = audio;
-    const length = Math.floor(ctx.sampleRate * 0.3);
-    const data = new Float32Array(length);
-    for (let i = 0; i < length; i++) {
-      data[i] = Math.random() * 2 - 1;
-    }
-    noiseBuffer = ctx.createBuffer(1, length, ctx.sampleRate);
-    noiseBuffer.copyToChannel(data, 0);
-  }
-  return noiseBuffer;
-}
 
 function playSynth(audio: AudioParts, kind: TapKind) {
   const p = SYNTH[kind];
@@ -57,7 +38,7 @@ function playSynth(audio: AudioParts, kind: TapKind) {
 
   // こもったノイズ（木に当たったような手ざわり）
   const noise = ctx.createBufferSource();
-  noise.buffer = getNoise(audio);
+  noise.buffer = getNoiseBuffer(audio);
   const filter = ctx.createBiquadFilter();
   filter.type = 'lowpass';
   filter.frequency.setValueAtTime(p.cutoffHz, now);
@@ -89,26 +70,11 @@ async function playFile(audio: AudioParts, source: number, kind: TapKind) {
   node.start();
 }
 
-export function playTap(kind: TapKind = 'normal'): void {
-  if (!throttle(kind)) {
-    return;
-  }
-  try {
-    if (!getSettings().getSeEnabled()) {
-      return;
-    }
-    const audio = getAudio();
-    if (!audio) {
-      return;
-    }
-    if (SOUND_FILES.seTap !== null) {
-      playFile(audio, SOUND_FILES.seTap, kind).catch(() => undefined);
-    } else {
-      playSynth(audio, kind);
-    }
-  } catch (e) {
-    if (__DEV__) {
-      console.warn('ボタンの音を鳴らせませんでした', e);
-    }
+// 打音を1回鳴らす（Se.ts からだけ呼ぶ）
+export function renderTap(audio: AudioParts, kind: TapKind): void {
+  if (SOUND_FILES.seTap !== null) {
+    playFile(audio, SOUND_FILES.seTap, kind).catch(() => undefined);
+  } else {
+    playSynth(audio, kind);
   }
 }

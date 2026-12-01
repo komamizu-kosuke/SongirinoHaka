@@ -47,6 +47,8 @@ export function AppHeader({ viewport, menuDisabled = false }: Props) {
       ]}
     >
       <TapPressable
+        // サイドバーの開閉では音を鳴らさない
+        silent
         accessibilityRole="button"
         accessibilityLabel="サイドバーを開く"
         accessibilityState={{ disabled: menuDisabled }}

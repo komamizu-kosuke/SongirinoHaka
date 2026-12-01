@@ -3,7 +3,8 @@
  * 「自動」を選ぶと、端末の時刻で決まる本来の動きに戻る
  */
 
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { TapPressable } from '../Components/TapPressable';
 import {
   TIME_OF_DAY_LABEL,
   TIME_OF_DAY_LIST,
@@ -30,7 +31,7 @@ export function TimeOfDaySwitch({ scale }: Props) {
       {OPTIONS.map(o => {
         const selected = o.key === value;
         return (
-          <Pressable
+          <TapPressable
             key={o.label}
             onPress={() => onChange(o.key)}
             style={[
@@ -42,7 +43,7 @@ export function TimeOfDaySwitch({ scale }: Props) {
             <Text style={[styles.label, selected && styles.labelSelected, { fontSize: 12 * scale }]}>
               {o.label}
             </Text>
-          </Pressable>
+          </TapPressable>
         );
       })}
     </View>

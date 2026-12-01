@@ -12,7 +12,8 @@
  */
 
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { TapPressable } from '../Components/TapPressable';
 import { getGraveService } from '../Data/AppData';
 import { formatLoss } from '../Domain/Format';
 import type { Grave } from '../Domain/Grave';
@@ -138,9 +139,9 @@ export function DevPanel() {
 
   if (!open) {
     return (
-      <Pressable accessibilityLabel="開発用のパネルを開く" onPress={() => setOpen(true)} style={styles.pill}>
+      <TapPressable accessibilityLabel="開発用のパネルを開く" onPress={() => setOpen(true)} style={styles.pill}>
         <Text style={styles.pillText}>{'D\nE\nV'}</Text>
-      </Pressable>
+      </TapPressable>
     );
   }
 
@@ -174,11 +175,11 @@ export function DevPanel() {
         <ScrollView style={styles.list}>
           {graves.length === 0 && <Text style={styles.message}>墓がありません</Text>}
           {graves.map(g => (
-            <Pressable key={g.id} onPress={() => openVisit(g.id)} style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
+            <TapPressable key={g.id} onPress={() => openVisit(g.id)} style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
               <Text style={styles.itemText} numberOfLines={1}>
                 {GRAVE_GRADE_LABEL[getGraveGrade(g.lossManYen)]}　{fullGraveName(g.graveName, g.kind)}　{formatLoss(g.lossManYen)}
               </Text>
-            </Pressable>
+            </TapPressable>
           ))}
         </ScrollView>
       )}
@@ -199,17 +200,17 @@ const CLOCK_PRESETS: [number, number][] = [
 
 function DevChip({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.chip, pressed && styles.pressed]}>
+    <TapPressable onPress={onPress} style={({ pressed }) => [styles.chip, pressed && styles.pressed]}>
       <Text style={styles.buttonText}>{label}</Text>
-    </Pressable>
+    </TapPressable>
   );
 }
 
 function DevButton({ label, onPress, danger }: { label: string; onPress: () => void; danger?: boolean }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.button, danger && styles.danger, pressed && styles.pressed]}>
+    <TapPressable onPress={onPress} style={({ pressed }) => [styles.button, danger && styles.danger, pressed && styles.pressed]}>
       <Text style={[styles.buttonText, danger && styles.dangerText]}>{label}</Text>
-    </Pressable>
+    </TapPressable>
   );
 }
 

@@ -69,7 +69,7 @@ export function GraveRecordPanel({ visible, onClose, grave, visit, scale }: Pane
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.overlay}>
         {/* カードの外を押すと閉じる */}
-        <TapPressable accessibilityLabel="墓誌を閉じる" style={StyleSheet.absoluteFill} onPress={onClose} />
+        <TapPressable silent accessibilityLabel="墓誌を閉じる" style={StyleSheet.absoluteFill} onPress={onClose} />
         <View style={styles.card}>
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20 * s }}>
             <Text style={[styles.title, { fontSize: 18 * s, letterSpacing: 8 * s, marginBottom: 14 * s }]}>墓誌</Text>
@@ -83,6 +83,8 @@ export function GraveRecordPanel({ visible, onClose, grave, visit, scale }: Pane
             ))}
           </ScrollView>
           <TapPressable
+            // 墓誌を閉じるときは音を鳴らさない
+            silent
             accessibilityRole="button"
             accessibilityLabel="閉じる"
             onPress={onClose}

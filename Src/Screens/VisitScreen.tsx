@@ -11,7 +11,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, AppState, Easing, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { playBell } from '../Audio/BellSound';
+import { playSe } from '../Audio/Se';
 import { vibrateBell } from '../Audio/Haptics';
 import { AppHeader } from '../Components/AppHeader';
 import { FramedButton } from '../Components/FramedButton';
@@ -62,8 +62,8 @@ export function VisitScreen() {
     flowRef.current = new VisitFlow({
       onPhase: p => setPhase(p),
       onBell: () => {
-        // 効果音がオフなら鳴らさない（playBell の中で確かめる）。鳴っている間はBGMを下げる
-        playBell();
+        // 効果音がオフなら鳴らさない（playSe の中で確かめる）。振動はそのまま。鳴っている間はBGMを下げる
+        playSe('bell');
         vibrateBell();
         bellStartedAt.current = Date.now();
         progress.setValue(0);
@@ -236,7 +236,7 @@ export function VisitScreen() {
           <Text style={[styles.doneText, { fontSize: 11.5 * s, height: 18 * s, marginBottom: 4 * s }]}>
             {phase === 'done' && saveError ? 'お参りを記録できませんでした' : ''}
           </Text>
-          <FramedButton label={running ? 'お参り中…' : 'お参りする'} scale={s} tapSound="none" disabled={running} onPress={onIgnite} />
+          <FramedButton label={running ? 'お参り中…' : 'お参りする'} scale={s} silent disabled={running} onPress={onIgnite} />
 
           <View style={[styles.barRow, { marginTop: 12 * s }]}>
             <Text style={[styles.barLabel, { fontSize: 11 * s }]}>お鈴の余韻</Text>

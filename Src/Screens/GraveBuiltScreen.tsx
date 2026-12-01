@@ -75,7 +75,7 @@ export function GraveBuiltScreen() {
           label="お参りをする"
           scale={s}
           // 押すとすぐにお鈴が鳴るので、ボタンの音は鳴らさない
-          tapSound="none"
+          silent
           onPress={() => navigation.replace('Visit', { graveId, autoStart: true })}
           style={[
             styles.bottomButton,

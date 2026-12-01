@@ -18,8 +18,10 @@ type Props = {
   fontSize?: number;
   // 色合い（gold：通常 / danger：墓じまいなど / muted：控えめ）
   tone?: 'gold' | 'danger' | 'muted';
-  // 押したときの音（normal：通常 / heavy：少し重い音 / none：鳴らさない）
+  // 押したときの音（normal：通常 / heavy：少し重い音）
   tapSound?: TapSound;
+  // 音を鳴らさない（このあとお鈴が鳴るボタンなど）
+  silent?: boolean;
 };
 
 export function FramedButton({
@@ -31,10 +33,12 @@ export function FramedButton({
   fontSize = 16,
   tone = 'gold',
   tapSound = 'normal',
+  silent = false,
 }: Props) {
   return (
     <TapPressable
       tapSound={tapSound}
+      silent={silent}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}

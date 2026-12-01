@@ -10,7 +10,9 @@ import { DarkTheme, NavigationContainer, type Theme } from '@react-navigation/na
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createDrawerNavigator } from '@react-navigation/drawer';
 import type { ReactNode } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { setBgmRoute } from '../Audio/Bgm';
+import { SidebarBackdrop } from '../Components/SidebarBackdrop';
 import { COLORS } from '../Theme/Colors';
 import { useViewport } from '../Theme/Viewport';
 import { AboutScreen } from '../Screens/AboutScreen';
@@ -84,7 +86,8 @@ export function RootNavigator({ children }: { children?: ReactNode }) {
         screenOptions={{
           headerShown: false,
           drawerType: 'front',
-          overlayColor: 'rgba(0,0,0,0.6)',
+          // Drawer が用意している後ろの幕は、触ると Android のタッチ音が鳴るので消す（代わりは SidebarBackdrop）
+          overlayStyle: styles.hiddenOverlay,
           drawerStyle: {
             backgroundColor: COLORS.background,
             width: Math.min(340, 310 * viewport.scale),
@@ -93,9 +96,28 @@ export function RootNavigator({ children }: { children?: ReactNode }) {
           },
         }}
       >
-        <Drawer.Screen name="Main" component={MainStack} />
+        <Drawer.Screen name="Main" component={MainScreen} />
       </Drawer.Navigator>
       {children}
     </NavigationContainer>
   );
 }
+
+// 画面のスタックと、サイドバーを開いているときの後ろの幕
+function MainScreen() {
+  return (
+    <View style={styles.flex}>
+      <MainStack />
+      <SidebarBackdrop />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: {
+    flex: 1,
+  },
+  hiddenOverlay: {
+    display: 'none',
+  },
+});

@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, AppState, Easing, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { playBell } from '../Audio/BellSound';
+import { playSe } from '../Audio/Se';
 import { vibrateBell } from '../Audio/Haptics';
 import { AppHeader } from '../Components/AppHeader';
 import { FramedButton } from '../Components/FramedButton';
@@ -58,8 +58,8 @@ export function MemorialScreen() {
     flowRef.current = new MemorialFlow({
       onPhase: p => setPhase(p),
       onStart: () => {
-        // 効果音がオフなら鳴らさない（playBell の中で確かめる）。鳴っている間はBGMを下げる
-        playBell();
+        // 効果音がオフなら鳴らさない（playSe の中で確かめる）。振動はそのまま。鳴っている間はBGMを下げる
+        playSe('bell');
         vibrateBell();
         startedAt.current = Date.now();
         progress.setValue(0);
@@ -191,7 +191,7 @@ export function MemorialScreen() {
           {error && <Text style={[styles.error, { fontSize: 12 * s, marginBottom: 6 * s }]}>{error}</Text>}
           {interrupted ? (
             <View style={styles.row}>
-              <FramedButton label="もう一度供養する" scale={s} tapSound="none" tone="danger" fontSize={14} onPress={begin} style={styles.half} />
+              <FramedButton label="もう一度供養する" scale={s} silent tone="danger" fontSize={14} onPress={begin} style={styles.half} />
               <View style={{ width: 10 * s }} />
               <FramedButton label="やめておく" scale={s} tone="muted" fontSize={14} onPress={() => navigation.goBack()} style={styles.half} />
             </View>
