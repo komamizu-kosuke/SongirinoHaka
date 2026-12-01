@@ -19,9 +19,16 @@ export type AppDocument = {
   sections: DocumentSection[];
 };
 
+// このアプリについて：本文に太字（**文字**）と差し込み（{名前}）を使う。footnote は画面の一番下に小さく出す
+export type AboutDocument = {
+  title: string;
+  sections: DocumentSection[];
+  footnote: string;
+};
+
 export const TERMS: AppDocument = TermsJson;
 export const PRIVACY_POLICY: AppDocument = PrivacyPolicyJson;
-export const ABOUT: AppDocument = AboutJson;
+export const ABOUT: AboutDocument = AboutJson;
 
 // 同意した利用規約の版（アプリ設定の agreedTermsVersion と比べる）
 export const TERMS_VERSION = TERMS.version as string;

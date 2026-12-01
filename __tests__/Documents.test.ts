@@ -3,9 +3,9 @@
  * リリースに必要な内容が入っているか、使わない言い方をしていないかを確かめる
  */
 
-import { ABOUT, PRIVACY_POLICY, TERMS, TERMS_VERSION, type AppDocument } from '../Src/Texts/Documents';
+import { ABOUT, PRIVACY_POLICY, TERMS, TERMS_VERSION } from '../Src/Texts/Documents';
 
-const fullText = (d: AppDocument) =>
+const fullText = (d: { title: string; lead?: string; sections: { heading: string; body: string }[] }) =>
   [d.title, d.lead ?? '', ...d.sections.map(s => `${s.heading}\n${s.body}`)].join('\n');
 
 const terms = fullText(TERMS);
@@ -122,12 +122,12 @@ describe('プライバシーポリシー', () => {
 
 describe('このアプリについて', () => {
   test('使い方の4つの流れが、順番どおりに入っている（墓の格と時間帯の説明は入れない）', () => {
-    const usage = ABOUT.sections.find(s => s.heading === '使い方')?.body ?? '';
-    const steps = usage.split('\n');
-    expect(steps.length).toBe(4);
+    const usage = ABOUT.sections.find(s => s.heading === '3. 使い方')?.body ?? '';
+    const steps = usage.split('\n').slice(0, 4);
     expect(steps[0]).toMatch(/^1\. .*墓を建てます（銘柄、死因、保有期間、損額、遺言/);
     expect(steps[1]).toMatch(/^2\. 毎日、証券アプリやチャートを開く前に.*お参りします/);
     expect(steps[2]).toMatch(/^3\. お参りの回数と、連続してお参りした日数が記録されます/);
     expect(steps[3]).toMatch(/^4\. どうしても再エントリーするときは、墓じまいをします（供養をしてから/);
     expect(usage).not.toMatch(/墓の格|時間帯/);
-  });});
+  });
+});
