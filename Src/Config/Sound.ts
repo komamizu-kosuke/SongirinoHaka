@@ -29,7 +29,7 @@ export const BELL_DECAY_SEC = 7;
 // 墓地の画面を開いてから、最初の鐘を鳴らすまでの秒数（3秒以内）
 export const FIRST_BELL_DELAY_SEC = 1;
 // 鐘の基音（Hz、90〜110Hz程度）
-export const BELL_BASE_HZ = 100;
+export const BELL_BASE_HZ = 92;
 
 // 流し始めのフェードイン（秒）。最初の1回の鐘だけにかかる
 export const BGM_FADE_IN_SEC = 2;

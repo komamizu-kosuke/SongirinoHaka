@@ -117,7 +117,7 @@ function strikeSynthBell() {
   hit.buffer = getNoiseBuffer(audio);
   const band = ctx.createBiquadFilter();
   band.type = 'bandpass';
-  band.frequency.setValueAtTime(900, now);
+  band.frequency.setValueAtTime(600, now);
   const hitGain = ctx.createGain();
   hitGain.gain.setValueAtTime(0.0001, now);
   hitGain.gain.linearRampToValueAtTime(0.35, now + 0.003);

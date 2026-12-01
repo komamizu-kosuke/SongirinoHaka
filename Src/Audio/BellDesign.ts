@@ -21,14 +21,14 @@ export type BellPartial = {
 
 // 基音に対する比（整数倍にしない）、強さ、余韻の長さの割合（BELL_DECAY_SEC に対して）、うなり
 const SHAPE = [
-  { ratio: 1.0, gain: 0.16, decay: 1.0, beat: 0.7 },
-  { ratio: 1.52, gain: 0.12, decay: 0.95, beat: 1.1 },
-  { ratio: 2.18, gain: 0.2, decay: 1.0, beat: 0.8 },
-  { ratio: 2.76, gain: 0.24, decay: 0.95, beat: 1.3 },
-  { ratio: 3.44, gain: 0.18, decay: 0.8, beat: 0 },
-  { ratio: 4.27, gain: 0.13, decay: 0.6, beat: 1.6 },
-  { ratio: 5.41, gain: 0.08, decay: 0.45, beat: 0 },
-  { ratio: 6.83, gain: 0.05, decay: 0.3, beat: 0 },
+  { ratio: 1.0, gain: 0.2, decay: 1.0, beat: 0.7 },
+  { ratio: 1.52, gain: 0.16, decay: 0.95, beat: 1.1 },
+  { ratio: 2.18, gain: 0.22, decay: 1.0, beat: 0.8 },
+  { ratio: 2.76, gain: 0.22, decay: 0.95, beat: 1.3 },
+  { ratio: 3.44, gain: 0.14, decay: 0.8, beat: 0 },
+  { ratio: 4.27, gain: 0.08, decay: 0.6, beat: 1.6 },
+  { ratio: 5.41, gain: 0.04, decay: 0.45, beat: 0 },
+  { ratio: 6.83, gain: 0.02, decay: 0.3, beat: 0 },
 ];
 
 // 余韻の終わり（decay 秒の時点）の大きさ（打った直後の何倍か）。1/100（-40dB）まで指数関数的に下げ、そのあと短く消す
