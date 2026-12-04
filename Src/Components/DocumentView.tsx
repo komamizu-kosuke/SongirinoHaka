@@ -48,7 +48,7 @@ export function DocumentView({ document, scale, footer, notice }: Props) {
 
 const styles = StyleSheet.create({
   notice: {
-    color: COLORS.goldBright,
+    color: COLORS.documentAccent,
     fontFamily: SERIF,
   },
   meta: {
@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#2e2b25',
   },
   heading: {
-    color: COLORS.gold,
+    color: COLORS.documentAccent,
     fontFamily: SERIF,
   },
   body: {

@@ -13,6 +13,9 @@ export const COLORS = {
   gold: '#c9b78a',
   goldBright: '#e0c98f',
   goldDim: '#7d6f50',
+  // 利用規約・プライバシーポリシー・このアプリについて の、見出し・太字・リンクの色（濃い山吹色）
+  // 暗い背景の上で、白っぽい本文（text）とはっきり見分けられる色にする。3つの画面で同じ色を使う
+  documentAccent: '#D9A21B',
   buttonFill: '#141210',
   text: '#d2cbb9',
   textDim: '#8f8877',

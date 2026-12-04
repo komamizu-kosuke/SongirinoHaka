@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#25242a',
   },
   heading: {
-    color: COLORS.gold,
+    color: COLORS.documentAccent,
     fontFamily: SERIF,
   },
   body: {
@@ -149,11 +149,11 @@ const styles = StyleSheet.create({
     alignItems: 'baseline',
   },
   bold: {
-    color: COLORS.goldBright,
+    color: COLORS.documentAccent,
     fontWeight: '700',
   },
   link: {
-    color: COLORS.goldBright,
+    color: COLORS.documentAccent,
     textDecorationLine: 'underline',
   },
   pending: {
