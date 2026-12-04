@@ -231,23 +231,25 @@ export function VisitScreen() {
       )}
 
       {scene && (
-        <View style={[styles.bottom, { left: toScreenX(viewport, 24), width: 342 * s, top: toScreenY(viewport, 744) }]}>
-          {/* 完了の文字の場所は先に取っておき、ボタンが動かないようにする */}
-          <Text style={[styles.doneText, { fontSize: 11.5 * s, height: 18 * s, marginBottom: 4 * s }]}>
-            {phase === 'done' && saveError ? 'お参りを記録できませんでした' : ''}
-          </Text>
+        // 余韻のバーの下に、画面の下の端（ナビゲーションバーの上）との余裕を残すよう、少し上に置く
+        <View style={[styles.bottom, { left: toScreenX(viewport, 24), width: 342 * s, top: toScreenY(viewport, 752) }]}>
           <FramedButton label={running ? 'お参り中…' : 'お参りする'} scale={s} silent disabled={running} onPress={onIgnite} />
 
-          <View style={[styles.barRow, { marginTop: 12 * s }]}>
-            <Text style={[styles.barLabel, { fontSize: 11 * s }]}>お鈴の余韻</Text>
-            <View style={[styles.barTrack, { height: 3 * s, marginHorizontal: 10 * s }]}>
-              <Animated.View
-                style={[styles.barFill, { transform: [{ scaleX: progress }] }]}
-              />
-            </View>
-            <Text style={[styles.barLabel, { fontSize: 11 * s }]}>
-              {seconds} / {AFTERGLOW_SECONDS}秒
-            </Text>
+          {/* 余韻のバー。お参りを記録できなかったときは、同じ場所にそのことを出す（ボタンの位置は動かさない） */}
+          <View style={[styles.barRow, { marginTop: 10 * s, height: 16 * s }]}>
+            {phase === 'done' && saveError ? (
+              <Text style={[styles.doneText, styles.flex, { fontSize: 11.5 * s }]}>お参りを記録できませんでした</Text>
+            ) : (
+              <>
+                <Text style={[styles.barLabel, { fontSize: 11 * s }]}>お鈴の余韻</Text>
+                <View style={[styles.barTrack, { height: 3 * s, marginHorizontal: 10 * s }]}>
+                  <Animated.View style={[styles.barFill, { transform: [{ scaleX: progress }] }]} />
+                </View>
+                <Text style={[styles.barLabel, { fontSize: 11 * s }]}>
+                  {seconds} / {AFTERGLOW_SECONDS}秒
+                </Text>
+              </>
+            )}
           </View>
         </View>
       )}
@@ -309,6 +311,9 @@ const styles = StyleSheet.create({
   },
   bottom: {
     position: 'absolute',
+  },
+  flex: {
+    flex: 1,
   },
   doneText: {
     color: COLORS.gold,
