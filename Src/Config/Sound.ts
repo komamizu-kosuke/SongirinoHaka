@@ -28,8 +28,15 @@ export const BELL_INTERVAL_SEC = 10;
 export const BELL_DECAY_SEC = 7;
 // 墓地の画面を開いてから、最初の鐘を鳴らすまでの秒数（3秒以内）
 export const FIRST_BELL_DELAY_SEC = 1;
-// 鐘の基音（Hz、90〜110Hz程度）
+// 鐘の基準の高さ（Hz、90〜110Hz程度）。倍音の高さはこれをもとに決める
+// スマホのスピーカーで出せない低い音（150Hz未満）は鳴らさない（BellDesign.ts の LOW_CUT_HZ）
 export const BELL_BASE_HZ = 92;
+// 鐘を予約する先の長さ（秒）と、予約を見直す間隔（ミリ秒）
+// 鳴らす時刻は音声エンジンの時計で、この長さだけ先まで予約しておく（JavaScript の処理が詰まっても鳴る時刻がずれない）
+export const BELL_LOOKAHEAD_SEC = 2;
+export const BELL_SCHEDULE_MS = 500;
+// BGMの音量の最大値の上限（出力の最大を1とする）。鐘の波形の最大値 × BGMの音量 がこれを超えないようにする
+export const BGM_MAX_PEAK = 0.5;
 
 // 流し始めのフェードイン（秒）。最初の1回の鐘だけにかかる
 export const BGM_FADE_IN_SEC = 2;
