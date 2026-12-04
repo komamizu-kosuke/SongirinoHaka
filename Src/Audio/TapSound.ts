@@ -1,56 +1,50 @@
 /**
- * ボタンを押したときの、短く暗い音（「コトッ」「ゴッ」という、低くこもった木の音）の作り方
- * - 音源（se_tap.mp3）があればそれを、無い間は低い短い打音を合成して鳴らす
+ * ボタンを押したときの、暗く、短く、静かな音（「コトッ」という押し心地の音）
+ * - 音源（se_tap.mp3）があればそれを、無い間は合成した音（TapDesign.ts）を鳴らす
+ *   合成の音は、種類ごとに最初の1回だけ作っておき、押すたびにそれを鳴らす（毎回の計算をしない）
  * - heavy：「墓をしまう」用の、少し重い音
  * 鳴らすときは、必ず Se.ts の playSe を通す（効果音のオン／オフはそこで確かめる）
  */
 
+import type { AudioBuffer, AudioBufferSourceNode } from 'react-native-audio-api';
 import { SOUND_FILES } from '../Assets/Sounds/SoundFiles';
 import { loadSound, type AudioParts } from './AudioEngine';
-import { getNoiseBuffer } from './Noise';
+import { renderTapSamples, type TapKind } from './TapDesign';
 
-export type TapKind = 'normal' | 'heavy';
+export type { TapKind } from './TapDesign';
 
-// 合成の打音（低い音の高さが下がりながら消える音に、こもったノイズを少し混ぜる）
-const SYNTH = {
-  normal: { fromHz: 170, toHz: 80, length: 0.15, gain: 0.55, noise: 0.18, cutoffHz: 700 },
-  heavy: { fromHz: 105, toHz: 46, length: 0.3, gain: 0.75, noise: 0.22, cutoffHz: 420 },
-} as const;
+const buffers: Partial<Record<TapKind, AudioBuffer>> = {};
+
+function getTapBuffer(audio: AudioParts, kind: TapKind): AudioBuffer {
+  let buffer = buffers[kind];
+  if (!buffer) {
+    const rate = audio.ctx.sampleRate;
+    const samples = renderTapSamples(rate, kind);
+    buffer = audio.ctx.createBuffer(1, samples.length, rate);
+    buffer.copyToChannel(samples, 0);
+    buffers[kind] = buffer;
+  }
+  return buffer;
+}
+
+// 鳴り終わったら、つなぎを外して片付ける
+function releaseWhenDone(node: AudioBufferSourceNode, seconds: number) {
+  setTimeout(() => {
+    try {
+      node.disconnect();
+    } catch {
+      // つながっていなければ何もしない
+    }
+  }, seconds * 1000 + 200);
+}
 
 function playSynth(audio: AudioParts, kind: TapKind) {
-  const p = SYNTH[kind];
-  const { ctx, seBus } = audio;
-  const now = ctx.currentTime;
-
-  // 低い打音
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(p.fromHz, now);
-  osc.frequency.exponentialRampToValueAtTime(p.toHz, now + p.length);
-  gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.exponentialRampToValueAtTime(p.gain, now + 0.004);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + p.length);
-  osc.connect(gain);
-  gain.connect(seBus);
-  osc.start(now);
-  osc.stop(now + p.length + 0.02);
-
-  // こもったノイズ（木に当たったような手ざわり）
-  const noise = ctx.createBufferSource();
-  noise.buffer = getNoiseBuffer(audio);
-  const filter = ctx.createBiquadFilter();
-  filter.type = 'lowpass';
-  filter.frequency.setValueAtTime(p.cutoffHz, now);
-  const nGain = ctx.createGain();
-  nGain.gain.setValueAtTime(0.0001, now);
-  nGain.gain.exponentialRampToValueAtTime(p.noise, now + 0.002);
-  nGain.gain.exponentialRampToValueAtTime(0.0001, now + p.length * 0.5);
-  noise.connect(filter);
-  filter.connect(nGain);
-  nGain.connect(seBus);
-  noise.start(now);
-  noise.stop(now + p.length);
+  const buffer = getTapBuffer(audio, kind);
+  const node = audio.ctx.createBufferSource();
+  node.buffer = buffer;
+  node.connect(audio.seBus);
+  node.start();
+  releaseWhenDone(node, buffer.duration);
 }
 
 async function playFile(audio: AudioParts, source: number, kind: TapKind) {
