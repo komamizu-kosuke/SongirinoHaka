@@ -9,6 +9,7 @@
 import { useMemo } from 'react';
 import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DocumentHeader } from '../Components/DocumentHeader';
 import { TapPressable } from '../Components/TapPressable';
 import { aboutInserts } from '../Texts/AboutInserts';
@@ -98,6 +99,7 @@ export function AboutScreen() {
   const navigation = useNavigation();
   const { scale } = useViewport();
   const s = Math.min(scale, 1.1);
+  const insets = useSafeAreaInsets();
   const inserts = useMemo(() => aboutInserts(), []);
   const sections = useMemo(
     () => ABOUT.sections.map(sec => ({ heading: sec.heading, lines: parseBody(sec.body, inserts) })),
@@ -108,7 +110,8 @@ export function AboutScreen() {
   return (
     <View style={styles.root}>
       <DocumentHeader title={ABOUT.title} scale={s} onBack={() => navigation.goBack()} />
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 22 * s, paddingBottom: 40 * s }}>
+      {/* 一番下まで読んだとき、画面下のナビゲーションバーに重ならないようにする */}
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 22 * s, paddingBottom: 40 * s + insets.bottom }}>
         {sections.map(sec => (
           <View key={sec.heading} style={[styles.section, { paddingVertical: 14 * s }]}>
             <Text style={[styles.heading, { fontSize: 14.5 * s, marginBottom: 8 * s }]}>{sec.heading}</Text>

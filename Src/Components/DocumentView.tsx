@@ -5,6 +5,7 @@
 
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { AppDocument } from '../Texts/Documents';
 import { COLORS, SERIF } from '../Theme/Colors';
 
@@ -19,8 +20,10 @@ type Props = {
 
 export function DocumentView({ document, scale, footer, notice }: Props) {
   const s = scale;
+  // 一番下まで読んだとき、画面下のナビゲーションバーに重ならないようにする
+  const insets = useSafeAreaInsets();
   return (
-    <ScrollView contentContainerStyle={{ paddingHorizontal: 22 * s, paddingBottom: 40 * s }}>
+    <ScrollView contentContainerStyle={{ paddingHorizontal: 22 * s, paddingBottom: 40 * s + insets.bottom }}>
       {notice && (
         <Text style={[styles.notice, { fontSize: 13 * s, lineHeight: 22 * s, marginBottom: 8 * s }]}>{notice}</Text>
       )}

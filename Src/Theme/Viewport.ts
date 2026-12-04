@@ -4,6 +4,7 @@
  */
 
 import { useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // 墓地の画面を組むときの仮想の大きさ
 export const VIRTUAL_WIDTH = 390;
@@ -51,8 +52,15 @@ export function toScreenY(v: Viewport, y: number): number {
   return v.offsetY + y * v.scale;
 }
 
-// 今の画面の大きさに合わせた拡大率を返す
+/**
+ * 今の画面の大きさに合わせた拡大率を返す
+ * 画面の端まで表示する設定（edge-to-edge）では、画面の大きさに画面下のナビゲーションバー
+ * （3つのボタン、またはジェスチャーの横線）の部分も含まれるため、その高さを下に空けて、
+ * 仮想の画面（ボタンや余韻のバー）がナビゲーションバーと重ならないようにする
+ * （墓地の絵は、空けた部分にもはみ出して描く）
+ */
 export function useViewport(reserveBottom = 0): Viewport {
   const { width, height } = useWindowDimensions();
-  return computeViewport(width, height, reserveBottom);
+  const insets = useSafeAreaInsets();
+  return computeViewport(width, height, reserveBottom + insets.bottom);
 }
