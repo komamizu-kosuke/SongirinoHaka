@@ -1,5 +1,6 @@
 /**
- * 画面上部：左に「☰」（サイドバーを開く）、中央にアプリ名、右に時刻（例：22:14）
+ * 画面上部：左に「☰」（サイドバーを開く）、中央にアプリ名
+ * 時刻は出さない（スマホの画面の上に出ているため）。アプリ名が中央に来るよう、右には「☰」と同じ幅の空きを置く
  * 大きさは墓地の画面と同じ拡大率に合わせる
  */
 
@@ -8,7 +9,6 @@ import { StyleSheet, Text, View } from 'react-native';
 import { TapPressable } from './TapPressable';
 import { DrawerActions, useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { formatClock, useTimeOfDay } from '../Graveyard/TimeOfDay';
 import { COLORS, SERIF } from '../Theme/Colors';
 import { toScreenY, type Viewport } from '../Theme/Viewport';
 
@@ -35,7 +35,6 @@ export function AppHeader({ viewport, menuDisabled = false }: Props) {
     return () => drawer.setOptions({ swipeEnabled: true });
   }, [menuDisabled, navigation]);
   const insets = useSafeAreaInsets();
-  const { now } = useTimeOfDay();
   const s = viewport.scale;
   const top = Math.max(insets.top + 4, toScreenY(viewport, HEADER_TOP));
 
@@ -71,9 +70,7 @@ export function AppHeader({ viewport, menuDisabled = false }: Props) {
         損切りの墓
       </Text>
 
-      <Text style={[styles.clock, { fontSize: 11.5 * s }]}>
-        {formatClock(now)}
-      </Text>
+      <View style={{ width: 40 * s }} />
     </View>
   );
 }
@@ -105,15 +102,6 @@ const styles = StyleSheet.create({
   title: {
     color: COLORS.text,
     fontFamily: SERIF,
-    textShadowColor: 'rgba(0,0,0,0.7)',
-    textShadowRadius: 4,
-  },
-  clock: {
-    minWidth: 40,
-    textAlign: 'right',
-    color: COLORS.text,
-    fontFamily: SERIF,
-    letterSpacing: 1,
     textShadowColor: 'rgba(0,0,0,0.7)',
     textShadowRadius: 4,
   },
