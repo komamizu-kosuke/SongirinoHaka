@@ -12,7 +12,7 @@ import { BackHandler, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { DrawerContentComponentProps } from '@react-navigation/drawer';
 import { useDrawerStatus } from '@react-navigation/drawer';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { setBgmEnabled, setBgmSidebarOpen } from '../Audio/Bgm';
+import { setBgmEnabled } from '../Audio/Bgm';
 import { ConfirmDialog } from '../Components/ConfirmDialog';
 import { FramedButton } from '../Components/FramedButton';
 import { TapPressable } from '../Components/TapPressable';
@@ -37,11 +37,6 @@ export function Sidebar({ navigation }: DrawerContentComponentProps) {
   const [graves, setGraves] = useState<Grave[] | null>(null);
   const [bgm, setBgm] = useState(() => getSettings().getBgmEnabled());
   const [se, setSe] = useState(() => getSettings().getSeEnabled());
-
-  // 開いている間は、BGMを止める
-  useEffect(() => {
-    setBgmSidebarOpen(status === 'open');
-  }, [status]);
 
   // サイドバーを開いたときと、データが変わったときに読み直す
   useEffect(() => {

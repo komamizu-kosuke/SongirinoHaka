@@ -7,26 +7,24 @@ import { BGM_VOLUME } from '../Src/Config/Sound';
 
 describe('画面ごとの音量の段階', () => {
   test.each(['Start', 'Home', 'GraveBuilt', 'Visit'])('墓地の画面（%s）では流す', name => {
-    expect(bgmLevelForRoute(name, false)).toBe('graveyard');
+    expect(bgmLevelForRoute(name)).toBe('graveyard');
   });
 
-  test.each(['GraveCreate', 'About', 'Terms', 'PrivacyPolicy', 'Boot'])('%s では止める', name => {
-    expect(bgmLevelForRoute(name, false)).toBe('off');
+  test('墓を建てる画面（墓誌の記入）でも流す', () => {
+    expect(bgmLevelForRoute('GraveCreate')).toBe('graveyard');
+  });
+
+  test.each(['About', 'Terms', 'PrivacyPolicy', 'Boot'])('%s では止める', name => {
+    expect(bgmLevelForRoute(name)).toBe('off');
   });
 
   test('墓じまいの確認では少し下げる', () => {
-    expect(bgmLevelForRoute('CloseGrave', false)).toBe('confirm');
-  });
-
-  test('サイドバーを開いているときは止める', () => {
-    expect(bgmLevelForRoute('Home', true)).toBe('off');
-    expect(bgmLevelForRoute('Visit', true)).toBe('off');
-    expect(bgmLevelForRoute('About', true)).toBe('off');
+    expect(bgmLevelForRoute('CloseGrave')).toBe('confirm');
   });
 
   test('知らない画面・画面が決まる前は止める', () => {
-    expect(bgmLevelForRoute(undefined, false)).toBe('off');
-    expect(bgmLevelForRoute('Unknown', false)).toBe('off');
+    expect(bgmLevelForRoute(undefined)).toBe('off');
+    expect(bgmLevelForRoute('Unknown')).toBe('off');
   });
 });
 

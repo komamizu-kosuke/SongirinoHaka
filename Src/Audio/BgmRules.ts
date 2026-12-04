@@ -6,9 +6,10 @@
 import { BELL_DUCK_RATIO, BGM_LEVELS, BGM_VOLUME, type BgmLevel } from '../Config/Sound';
 
 // 画面ごとの音量の段階
-// - 墓地の画面（画面1・3・4・7）と、供養・墓じまい完了：流す
+// - 墓地の画面（画面1・3・4・7）と、墓を作成（画面2）、供養・墓じまい完了：流す
 // - 墓じまいの確認（6-1）：少し下げる
-// - 墓を作成（画面2）・このアプリについて・利用規約・プライバシーポリシー・起動：止める
+// - このアプリについて・利用規約・プライバシーポリシー・起動：止める
+// サイドバーを開いても、後ろの画面の音量のまま流す
 const ROUTE_LEVELS: Record<string, BgmLevel> = {
   Start: 'graveyard',
   Home: 'graveyard',
@@ -17,18 +18,14 @@ const ROUTE_LEVELS: Record<string, BgmLevel> = {
   Memorial: 'graveyard',
   CloseGraveDone: 'graveyard',
   CloseGrave: 'confirm',
-  GraveCreate: 'off',
+  GraveCreate: 'graveyard',
   About: 'off',
   Terms: 'off',
   PrivacyPolicy: 'off',
   Boot: 'off',
 };
 
-export function bgmLevelForRoute(routeName: string | undefined, sidebarOpen: boolean): BgmLevel {
-  // サイドバーを開いているときは止める
-  if (sidebarOpen) {
-    return 'off';
-  }
+export function bgmLevelForRoute(routeName: string | undefined): BgmLevel {
   return (routeName && ROUTE_LEVELS[routeName]) || 'off';
 }
 
