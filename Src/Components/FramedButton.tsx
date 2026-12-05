@@ -56,7 +56,13 @@ export function FramedButton({
       <Text
         style={[
           styles.label,
-          { fontSize: fontSize * scale, letterSpacing: fontSize * 0.45 * scale },
+          {
+            fontSize: fontSize * scale,
+            letterSpacing: fontSize * 0.45 * scale,
+            // 文字の間隔は最後の文字の後ろにも付き、文字が左に寄って見えるため、左にも同じだけ空けて中央にそろえる
+            paddingLeft: fontSize * 0.45 * scale,
+            textAlign: 'center',
+          },
           tone === 'danger' && styles.dangerLabel,
           tone === 'muted' && styles.mutedLabel,
           disabled && styles.labelDisabled,

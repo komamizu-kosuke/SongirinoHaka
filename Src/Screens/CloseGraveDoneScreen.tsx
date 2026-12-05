@@ -66,7 +66,8 @@ export function CloseGraveDoneScreen() {
           scale={s}
           tone="muted"
           onPress={() => resetToEntry()}
-          style={{ marginTop: 22 * s }}
+          // 文字に対して枠が窮屈にならないよう、幅を決めて広げる
+          style={{ marginTop: 22 * s, width: 220 * s }}
         />
       </View>
 
@@ -102,7 +103,6 @@ const styles = StyleSheet.create({
   },
   product: {
     color: COLORS.goldBright,
-    textDecorationLine: 'underline',
   },
   remaining: {
     color: COLORS.textFaint,
