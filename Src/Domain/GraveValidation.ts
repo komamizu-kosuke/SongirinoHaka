@@ -2,6 +2,7 @@
  * 墓の入力のチェック（入力画面と保存処理の両方で使う）
  */
 
+import { checkCutDate } from './CutDate';
 import type { GraveInput } from './Grave';
 import { isGraveKind } from './GraveKind';
 import { countChars, MAX_GRAVE_BASE_LENGTH, normalizeEngravedName } from './GraveName';
@@ -50,6 +51,7 @@ export function normalizeGraveInput(input: GraveInput): GraveInput {
     holdingMonths: input.holdingMonths,
     lossManYen: input.lossManYen,
     will: will === '' ? null : will,
+    cutDate: input.cutDate.trim(),
   };
 }
 
@@ -65,8 +67,11 @@ function checkRequiredText(value: string, max: number, label: string): string | 
   return undefined;
 }
 
-// 入力をチェックする。問題がなければ空のオブジェクトを返す（そろえた後の値を渡すこと）
-export function validateGraveInput(input: GraveInput): GraveErrors {
+/**
+ * 入力をチェックする。問題がなければ空のオブジェクトを返す（そろえた後の値を渡すこと）
+ * now を渡したときは、損切り日が今日（日本時間）より後でないかも確かめる
+ */
+export function validateGraveInput(input: GraveInput, now?: Date): GraveErrors {
   const errors: GraveErrors = {};
 
   if (!isGraveKind(input.kind)) {
@@ -108,6 +113,11 @@ export function validateGraveInput(input: GraveInput): GraveErrors {
 
   if (input.will !== null && countChars(input.will) > GRAVE_LIMITS.will) {
     errors.will = `遺言は${GRAVE_LIMITS.will}文字以内で入力してください`;
+  }
+
+  const cutDate = checkCutDate(input.cutDate, now);
+  if (cutDate) {
+    errors.cutDate = cutDate;
   }
 
   return errors;

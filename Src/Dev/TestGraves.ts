@@ -6,9 +6,13 @@
 import type { GraveInput } from '../Domain/Grave';
 import { makeGraveName } from '../Domain/GraveName';
 
-const make = (over: Omit<GraveInput, 'graveName'> & { graveName?: string }): GraveInput => ({
+const make = (
+  over: Omit<GraveInput, 'graveName' | 'cutDate'> & { graveName?: string; cutDate?: string },
+): GraveInput => ({
   ...over,
   graveName: over.graveName ?? makeGraveName(over.productName),
+  // 損切り日（確認用の決まった日付）
+  cutDate: over.cutDate ?? '2026-01-15',
 });
 
 export const TEST_GRAVES: GraveInput[] = [

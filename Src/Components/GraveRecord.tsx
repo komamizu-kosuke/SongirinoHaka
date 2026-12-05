@@ -10,7 +10,8 @@
 import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { TapPressable } from './TapPressable';
 import type { Grave } from '../Domain/Grave';
-import { formatDate, formatDateTime, formatLoss } from '../Domain/Format';
+import { formatCutDate } from '../Domain/CutDate';
+import { formatDateTime, formatLoss } from '../Domain/Format';
 import { fullGraveName, GRAVE_KIND_LABEL } from '../Domain/GraveKind';
 import { formatHoldingPeriod } from '../Domain/HoldingPeriod';
 import type { VisitSummary } from '../Data/GraveRepository';
@@ -60,7 +61,7 @@ export function GraveRecordPanel({ visible, onClose, grave, visit, scale }: Pane
     ['保有期間', formatHoldingPeriod(grave.holdingMonths)],
     ['損額', formatLoss(grave.lossManYen), true],
     ['遺言', grave.will ? `「${grave.will}」` : '—'],
-    ['建立日', formatDate(grave.createdAt)],
+    ['損切り日', formatCutDate(grave.cutDate)],
     ['お参り回数', `${visit.count}回`],
     ['前回のお参り', visit.lastVisitAt ? formatDateTime(visit.lastVisitAt) : 'まだありません'],
   ];

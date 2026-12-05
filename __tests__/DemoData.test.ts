@@ -14,6 +14,7 @@ import { getStockList } from '../Src/Data/StockListRepository';
 import { InMemoryGraveRepository } from '../TestSupport/InMemoryGraveRepository';
 import { InMemoryStorage } from '../TestSupport/InMemoryStorage';
 import { fromJst } from '../Src/Domain/JapanTime';
+import { cutDateOf } from '../Src/Domain/CutDate';
 
 const stocks = new Map(getStockList().stocks.map(s => [s.code, s.name]));
 
@@ -131,5 +132,9 @@ describe('デモデータを作る', () => {
     expect(service.getStreakDays(now)).toBe(5);
     expect(settings.getAgreedTermsVersion()).toBe('1.0');
     expect(await service.canBuildMore()).toBe(false);
+    // 損切り日は、建てた日（日本時間）と同じ
+    for (const g of repo.graves) {
+      expect(g.cutDate).toBe(cutDateOf(g.createdAt));
+    }
   });
 });

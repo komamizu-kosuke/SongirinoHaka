@@ -20,6 +20,7 @@ const input = (over: Partial<GraveInput> = {}): GraveInput => ({
   holdingMonths: 3,
   lossManYen: 80,
   will: null,
+  cutDate: '2026-01-15',
   ...over,
 });
 
@@ -35,6 +36,17 @@ describe('墓を建てる', () => {
     const r = await service.buildGrave(input(), local(2026, 11, 29));
     expect(r.ok).toBe(true);
     expect((await service.listGraves()).length).toBe(1);
+  });
+
+  test('損切り日は今日（日本時間）まで。明日の日付では建てない', async () => {
+    const { service } = setup();
+    // 日本時間 2026/11/29 の朝（世界共通の時刻では前の日）
+    const now = fromJst(2026, 11, 29, 8, 0);
+    const ok = await service.buildGrave(input({ cutDate: '2026-11-29' }), now);
+    expect(ok.ok && ok.grave.cutDate).toBe('2026-11-29');
+    const ng = await service.buildGrave(input({ cutDate: '2026-11-30' }), now);
+    expect(ng.ok).toBe(false);
+    expect(!ng.ok && ng.reason === 'invalid' && ng.errors.cutDate).toBeTruthy();
   });
 
   test('30基まで建てられ、31基目は建てられない', async () => {

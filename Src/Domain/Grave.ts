@@ -21,6 +21,9 @@ export type Grave = {
   lossManYen: number;
   // 遺言。空欄なら null
   will: string | null;
+  // 損切り日（利用者が入力する。「2026-11-29」の形、日本時間）。Src/Domain/CutDate.ts
+  cutDate: string;
+  // 墓を建てた日時（保存時に決める）。並び順に使う
   createdAt: number;
 };
 

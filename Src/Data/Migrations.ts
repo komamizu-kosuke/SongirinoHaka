@@ -73,6 +73,15 @@ export const MIGRATIONS: Migration[] = [
       }
     },
   },
+  {
+    // バージョン3：墓に「損切り日」を足す
+    // すでにある墓は、建てた日（日本時間）を損切り日にする（created_at はミリ秒。+9時間 = 32400秒）
+    version: 3,
+    statements: [
+      "ALTER TABLE graves ADD COLUMN cut_date TEXT NOT NULL DEFAULT ''",
+      "UPDATE graves SET cut_date = date(created_at / 1000 + 32400, 'unixepoch')",
+    ],
+  },
 ];
 
 // 最新のバージョン番号

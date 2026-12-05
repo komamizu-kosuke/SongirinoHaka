@@ -15,6 +15,7 @@ import type { GraveInput } from '../Domain/Grave';
 import type { GraveKind } from '../Domain/GraveKind';
 import { makeGraveName } from '../Domain/GraveName';
 import type { GraveService } from '../Data/GraveService';
+import { cutDateOf } from '../Domain/CutDate';
 import { atJstTime } from '../Domain/JapanTime';
 
 export type DemoKind = 'real' | 'fictional' | 'product';
@@ -28,7 +29,7 @@ export type DemoGrave = {
   visitDaysAgo?: number[];
 };
 
-type Def = Omit<GraveInput, 'graveName' | 'kind'> & {
+type Def = Omit<GraveInput, 'graveName' | 'kind' | 'cutDate'> & {
   category: DemoKind;
   // 種類を省いたときは、実在・架空は株式、商品はその他
   kind?: GraveKind;
@@ -48,6 +49,8 @@ const def = (d: Def): DemoGrave => ({
     holdingMonths: d.holdingMonths,
     lossManYen: d.lossManYen,
     will: d.will,
+    // 仮の日付。seedDemoData で、建てた日（builtDaysAgo）に置き換える
+    cutDate: '2000-01-01',
   },
   builtDaysAgo: d.builtDaysAgo,
   visitDaysAgo: d.visitDaysAgo,
@@ -112,7 +115,9 @@ export async function seedDemoData(service: GraveService, now: Date): Promise<nu
   const visits: { graveId: string; at: Date }[] = [];
   let built = 0;
   for (const [i, g] of ordered.entries()) {
-    const result = await service.buildGrave(g.input, daysAgo(now, g.builtDaysAgo, 20, (i * 7) % 60));
+    const builtAt = daysAgo(now, g.builtDaysAgo, 20, (i * 7) % 60);
+    // 損切り日は、建てた日と同じ日にする
+    const result = await service.buildGrave({ ...g.input, cutDate: cutDateOf(builtAt) }, builtAt);
     if (!result.ok) {
       throw new Error(`デモの墓を建てられませんでした：${g.input.productName}（${result.reason}）`);
     }

@@ -22,6 +22,7 @@ const evilInput: GraveInput = {
   holdingMonths: 1,
   lossManYen: 1,
   will: EVIL,
+  cutDate: EVIL,
 };
 
 // SELECT COUNT と UUID の作成に、それらしい答えを返す
@@ -189,7 +190,7 @@ describe('マイグレーション', () => {
     });
 
     await runMigrations(db);
-    expect(version).toBe(2);
+    expect(version).toBe(LATEST_DB_VERSION);
     const alter = db.calls.find(c => c.sql.includes('ADD COLUMN kind'));
     const updates = db.calls.filter(c => c.sql.startsWith('UPDATE graves SET kind = ?, grave_name = ? WHERE id = ?'));
     expect(updates.map(c => c.params)).toEqual([
@@ -210,6 +211,15 @@ describe('マイグレーション', () => {
     });
     expect(migrateGraveRowToV2({ security_code: null, grave_name: '金之墓' })).toEqual({ kind: 'other', graveName: '金' });
     expect(migrateGraveRowToV2({ security_code: '  ', grave_name: '金' })).toEqual({ kind: 'other', graveName: '金' });
+  });
+
+  test('バージョン3：損切り日の項目を足し、すでにある墓は建てた日（日本時間）を入れる', async () => {
+    const { db, getVersion } = makeVersionedDb(2);
+    await runMigrations(db);
+    expect(getVersion()).toBe(3);
+    const sqls = db.calls.filter(c => c.transaction !== null).map(c => c.sql);
+    expect(sqls).toContain("ALTER TABLE graves ADD COLUMN cut_date TEXT NOT NULL DEFAULT ''");
+    expect(sqls).toContain("UPDATE graves SET cut_date = date(created_at / 1000 + 32400, 'unixepoch')");
   });
 
   test('番号が飛んでいたら止める', async () => {

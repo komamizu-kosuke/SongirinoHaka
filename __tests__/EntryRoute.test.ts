@@ -21,6 +21,7 @@ const input: GraveInput = {
   holdingMonths: 3,
   lossManYen: 80,
   will: null,
+  cutDate: '2026-11-01',
 };
 
 function setup() {

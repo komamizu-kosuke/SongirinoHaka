@@ -61,7 +61,7 @@ export class GraveService {
   // 墓を建てる。入力はここでもう一度チェックする（画面のチェックを通っていても）
   async buildGrave(input: GraveInput, now: Date): Promise<BuildGraveResult> {
     const normalized = normalizeGraveInput(input);
-    const errors = validateGraveInput(normalized);
+    const errors = validateGraveInput(normalized, now);
     if (Object.keys(errors).length > 0) {
       return { ok: false, reason: 'invalid', errors };
     }

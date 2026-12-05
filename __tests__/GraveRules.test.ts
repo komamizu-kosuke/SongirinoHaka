@@ -21,6 +21,7 @@ const grave = (id: string, lossManYen: number, createdAt: number): Grave => ({
   holdingMonths: 0,
   lossManYen,
   will: null,
+  cutDate: '2026-01-15',
   createdAt,
 });
 

@@ -62,6 +62,7 @@ describe('入力チェック', () => {
     holdingMonths: 14,
     lossManYen: 80,
     will: '握力が足りなかった',
+    cutDate: '2026-11-29',
   };
 
   test('正しい入力はエラーなし', () => {

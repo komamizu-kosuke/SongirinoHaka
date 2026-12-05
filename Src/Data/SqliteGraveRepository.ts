@@ -16,7 +16,7 @@ export const UUID_SQL =
   'lower(hex(randomblob(6)))';
 
 const GRAVE_COLUMNS =
-  'id, kind, security_code, product_name, grave_name, cause_of_death, holding_months, loss_man_yen, will, created_at';
+  'id, kind, security_code, product_name, grave_name, cause_of_death, holding_months, loss_man_yen, will, cut_date, created_at';
 
 // 表の1行を墓の形にする
 function toGrave(row: Record<string, unknown>): Grave {
@@ -30,6 +30,7 @@ function toGrave(row: Record<string, unknown>): Grave {
     holdingMonths: Number(row.holding_months),
     lossManYen: Number(row.loss_man_yen),
     will: row.will == null ? null : String(row.will),
+    cutDate: String(row.cut_date ?? ''),
     createdAt: Number(row.created_at),
   };
 }
@@ -78,7 +79,7 @@ export class SqliteGraveRepository implements GraveRepository {
       }
       const id = await newUuid(tx);
       await tx.execute(
-        `INSERT INTO graves (${GRAVE_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO graves (${GRAVE_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           id,
           input.kind,
@@ -89,6 +90,7 @@ export class SqliteGraveRepository implements GraveRepository {
           input.holdingMonths,
           input.lossManYen,
           input.will,
+          input.cutDate,
           createdAt,
         ],
       );

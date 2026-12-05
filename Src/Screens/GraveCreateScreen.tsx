@@ -1,6 +1,7 @@
 /**
  * 画面2 墓を作成
- * 証券コード・銘柄名・墓名・死因・保有期間・損額・遺言を入力して、墓を建てる
+ * 証券コード・銘柄名・墓名・死因・保有期間・損切り日・損額・遺言を入力して、墓を建てる
+ * - 損切り日は年・月・日の3つの欄で入れる。初めは今日（日本時間）の日付が入っている。未来の日付は選べない
  * - 証券コードを4桁入れると、内蔵の銘柄一覧から銘柄名を入れる。名前の一部で探すこともできる
  * - 種類（株式／投資信託／その他）を選ぶ。銘柄一覧から選んだときは株式にする
  * - 墓に刻む名前（最大7文字・必須）は、銘柄名を入れたあとに出す。案を入れておき、利用者が書き換えられる
@@ -33,6 +34,7 @@ import { AppHeader, HEADER_HEIGHT, HEADER_TOP } from '../Components/AppHeader';
 import { FramedButton } from '../Components/FramedButton';
 import { getGraveService } from '../Data/AppData';
 import { lookupStockName, searchStockList } from '../Data/StockListRepository';
+import { toCutDate } from '../Domain/CutDate';
 import type { GraveInput } from '../Domain/Grave';
 import { getGraveGrade, GRAVE_GRADE_LABEL } from '../Domain/GraveGrade';
 import { fullGraveName, GRAVE_KIND_LABEL, GRAVE_KINDS, GRAVE_SUFFIX, type GraveKind } from '../Domain/GraveKind';
@@ -46,6 +48,7 @@ import {
   type GraveErrors,
 } from '../Domain/GraveValidation';
 import { HOLDING_KIND_LABEL, MAX_HOLDING_YEARS, toHoldingMonths, type HoldingKind } from '../Domain/HoldingPeriod';
+import { toJstParts } from '../Domain/JapanTime';
 import type { StockItem } from '../Domain/StockSearch';
 import { GraveyardCanvas } from '../Graveyard/GraveyardCanvas';
 import { useTimeOfDay } from '../Graveyard/TimeOfDay';
@@ -106,6 +109,11 @@ export function GraveCreateScreen() {
   const [kind, setKind] = useState<HoldingKind>('underMonth');
   const [years, setYears] = useState('');
   const [months, setMonths] = useState('');
+  // 損切り日（年・月・日）。初めは今日の日付
+  const [today] = useState(() => toJstParts(new Date()));
+  const [cutYear, setCutYear] = useState(String(today.year));
+  const [cutMonth, setCutMonth] = useState(String(today.month));
+  const [cutDay, setCutDay] = useState(String(today.day));
   const [loss, setLoss] = useState('');
   const [will, setWill] = useState('');
   const [errors, setErrors] = useState<GraveErrors>({});
@@ -231,8 +239,13 @@ export function GraveCreateScreen() {
       holdingMonths: holdingMonths ?? -1,
       lossManYen: lossNumber,
       will: will === '' ? null : will,
+      // 欄が空なら、形が合わずにエラーになる
+      cutDate:
+        cutYear.length === 4 && cutMonth !== '' && cutDay !== ''
+          ? toCutDate(Number(cutYear), Number(cutMonth), Number(cutDay))
+          : '',
     });
-    const found = validateGraveInput(input);
+    const found = validateGraveInput(input, new Date());
     if (holdingMonths === null) {
       found.holdingMonths =
         kind === 'underYear'
@@ -489,6 +502,42 @@ export function GraveCreateScreen() {
               left={kind === 'underMonth' ? '日計りで切った場合もこちら' : kind === 'underYear' ? '1〜11ヶ月' : `1〜${MAX_HOLDING_YEARS}年、0〜11ヶ月`}
               error={errors.holdingMonths}
             />
+
+            {/* 損切り日 */}
+            <Label text="損切り日" scale={s} />
+            <View style={styles.row}>
+              <Input
+                scale={s}
+                value={cutYear}
+                onChangeText={t => setCutYear(digitsOnly(t, 4))}
+                keyboardType="number-pad"
+                accessibilityLabel="損切り日の年"
+                maxLength={4}
+                style={[styles.numberBox, { width: 80 * s }]}
+              />
+              <Text style={[styles.unit, { fontSize: 14 * s, marginHorizontal: 8 * s }]}>年</Text>
+              <Input
+                scale={s}
+                value={cutMonth}
+                onChangeText={t => setCutMonth(digitsOnly(t, 2))}
+                keyboardType="number-pad"
+                accessibilityLabel="損切り日の月"
+                maxLength={2}
+                style={[styles.numberBox, { width: 56 * s }]}
+              />
+              <Text style={[styles.unit, { fontSize: 14 * s, marginHorizontal: 8 * s }]}>月</Text>
+              <Input
+                scale={s}
+                value={cutDay}
+                onChangeText={t => setCutDay(digitsOnly(t, 2))}
+                keyboardType="number-pad"
+                accessibilityLabel="損切り日の日"
+                maxLength={2}
+                style={[styles.numberBox, { width: 56 * s }]}
+              />
+              <Text style={[styles.unit, { fontSize: 14 * s, marginHorizontal: 8 * s }]}>日</Text>
+            </View>
+            <Hint scale={s} left="損切りした日（初めは今日の日付です）" error={errors.cutDate} />
 
             {/* 損額 */}
             <Label text="損額" scale={s} />

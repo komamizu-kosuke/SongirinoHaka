@@ -41,6 +41,7 @@ describe('墓の表示情報', () => {
     holdingMonths: 16,
     lossManYen: 480,
     will: '含み損は、含まれていない。',
+    cutDate: '2026-11-29',
     createdAt: 0,
   };
 
