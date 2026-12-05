@@ -5,7 +5,7 @@
 import type { Grave } from './Grave';
 
 // 墓の登録の上限
-export const MAX_GRAVES = 30;
+export const MAX_GRAVES = 100;
 
 // まだ墓を建てられるか
 export function canBuildGrave(graveCount: number): boolean {
@@ -49,4 +49,9 @@ export function getLossRank(
 ): number | null {
   const index = sortGraves(graves).findIndex(g => g.id === graveId);
   return index < 0 ? null : index + 1;
+}
+
+// すべての墓の損額の合計（万円）。サイドバーの一番上に出す
+export function totalLossManYen(graves: Pick<Grave, 'lossManYen'>[]): number {
+  return graves.reduce((sum, g) => sum + g.lossManYen, 0);
 }

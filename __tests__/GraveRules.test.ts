@@ -1,5 +1,5 @@
 /**
- * 30基の上限と、最大の墓の選び方・並び順のテスト
+ * 100基の上限と、最大の墓の選び方・並び順・損額の合計のテスト
  */
 
 import type { Grave } from '../Src/Domain/Grave';
@@ -7,6 +7,7 @@ import {
   canBuildGrave,
   getLossRank,
   MAX_GRAVES,
+  totalLossManYen,
   pickFeaturedGrave,
   sortGraves,
 } from '../Src/Domain/GraveRules';
@@ -25,15 +26,15 @@ const grave = (id: string, lossManYen: number, createdAt: number): Grave => ({
   createdAt,
 });
 
-describe('30基の上限', () => {
-  test('上限は30', () => {
-    expect(MAX_GRAVES).toBe(30);
+describe('100基の上限', () => {
+  test('上限は100', () => {
+    expect(MAX_GRAVES).toBe(100);
   });
   test.each([
     [0, true],
-    [29, true],
-    [30, false],
-    [31, false],
+    [99, true],
+    [100, false],
+    [101, false],
   ])('%i基のとき建てられるか：%s', (count, expected) => {
     expect(canBuildGrave(count)).toBe(expected);
   });
@@ -80,5 +81,18 @@ describe('並び順と順位', () => {
     expect(getLossRank(list, 'c')).toBe(1);
     expect(getLossRank(list, 'd')).toBe(4);
     expect(getLossRank(list, 'none')).toBeNull();
+  });
+});
+
+describe('損額の合計', () => {
+  test('墓がなければ0', () => {
+    expect(totalLossManYen([])).toBe(0);
+  });
+  test('すべての墓の損額を足す', () => {
+    expect(totalLossManYen([grave('a', 80, 1), grave('b', 15000, 2), grave('c', 1, 3)])).toBe(15081);
+  });
+  test('100基すべてが最大の損額でも、正しく足せる', () => {
+    const all = Array.from({ length: 100 }, (_, i) => grave(String(i), 999999, i));
+    expect(totalLossManYen(all)).toBe(99999900);
   });
 });

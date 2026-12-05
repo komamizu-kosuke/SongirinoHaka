@@ -1,7 +1,8 @@
 /**
  * 画面5 サイドバー（墓地案内）
- * - 墓の一覧（○/30基、損額の大きい順。墓名と損額）。選ぶとその墓のお参りへ
- * - 新規の墓を建設（30基あるときは押せない）、墓じまいをする
+ * - 一番上に、すべての墓の損額の合計（合計損切り額）
+ * - 墓の一覧（○/100基、損額の大きい順。墓名と損額）。選ぶとその墓のお参りへ
+ * - 新規の墓を建設（100基あるときは押せない）、墓じまいをする
  * - BGM・効果音（ボタンの音とお鈴）のオン／オフ（利用規約の上）
  * - 開いている間は、BGMをさらに小さくする
  * - 利用規約、このアプリについて、プライバシーポリシー、アプリを終了（確認してから閉じる）
@@ -20,7 +21,8 @@ import { ToggleSwitch } from '../Components/ToggleSwitch';
 import { GraveListItem } from '../Components/GraveListItem';
 import { getGraveService, getSettings } from '../Data/AppData';
 import type { Grave } from '../Domain/Grave';
-import { MAX_GRAVES } from '../Domain/GraveRules';
+import { formatLoss } from '../Domain/Format';
+import { MAX_GRAVES, totalLossManYen } from '../Domain/GraveRules';
 import { openGraveFromSidebar } from '../Navigation/NavigationRef';
 import { useCurrentGraveStore } from '../Store/CurrentGraveStore';
 import { useDataVersionStore } from '../Store/DataVersionStore';
@@ -90,14 +92,27 @@ export function Sidebar({ navigation }: DrawerContentComponentProps) {
         </TapPressable>
       </View>
 
-      <View style={[styles.subRow, { marginTop: 22 * s, marginBottom: 8 * s }]}>
+      {/* 合計損切り額（すべての墓の損額の合計） */}
+      <View style={[styles.totalBox, { marginTop: 16 * s, paddingVertical: 10 * s, paddingHorizontal: 12 * s }]}>
+        <Text style={[styles.sub, { fontSize: 12 * s, letterSpacing: 1.5 * s }]}>合計損切り額</Text>
+        <Text
+          style={[styles.total, { fontSize: 20 * s, marginTop: 4 * s }]}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          accessibilityLabel={`合計損切り額 ${graves === null ? '読み込み中' : formatLoss(totalLossManYen(graves))}`}
+        >
+          {graves === null ? '—' : count === 0 ? '0円' : formatLoss(totalLossManYen(graves))}
+        </Text>
+      </View>
+
+      <View style={[styles.subRow, { marginTop: 16 * s, marginBottom: 8 * s }]}>
         <Text style={[styles.sub, { fontSize: 12 * s, letterSpacing: 1.5 * s }]}>お参りする墓を選択</Text>
         <Text style={[styles.sub, { fontSize: 12 * s }]}>
           {count} / {MAX_GRAVES}
         </Text>
       </View>
 
-      <ScrollView style={[styles.list, { maxHeight: 400 * s }]} contentContainerStyle={styles.listContent}>
+      <ScrollView style={[styles.list, { maxHeight: 340 * s }]} contentContainerStyle={styles.listContent}>
         {graves !== null && graves.length === 0 && (
           <Text style={[styles.empty, { fontSize: 12 * s, padding: 14 * s }]}>まだ墓が建てられていません</Text>
         )}
@@ -210,6 +225,15 @@ const styles = StyleSheet.create({
   sub: {
     color: COLORS.textDim,
     fontFamily: SERIF,
+  },
+  totalBox: {
+    borderWidth: 1,
+    borderColor: '#2a2823',
+  },
+  total: {
+    color: COLORS.danger,
+    fontFamily: SERIF,
+    textAlign: 'right',
   },
   list: {
     flexGrow: 0,

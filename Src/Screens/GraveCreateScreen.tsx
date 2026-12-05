@@ -124,7 +124,7 @@ export function GraveCreateScreen() {
   const [nameFocused, setNameFocused] = useState(false);
   const [suggestionsClosed, setSuggestionsClosed] = useState(false);
 
-  // 30基あるときは建てられない
+  // 上限（MAX_GRAVES）まであるときは建てられない
   useFocusEffect(
     useCallback(() => {
       let alive = true;

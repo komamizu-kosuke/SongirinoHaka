@@ -49,21 +49,21 @@ describe('墓を建てる', () => {
     expect(!ng.ok && ng.reason === 'invalid' && ng.errors.cutDate).toBeTruthy();
   });
 
-  test('30基まで建てられ、31基目は建てられない', async () => {
+  test('100基まで建てられ、101基目は建てられない', async () => {
     const { service } = setup();
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 100; i++) {
       const r = await service.buildGrave(input({ lossManYen: i + 1 }), local(2026, 11, 29));
       expect(r.ok).toBe(true);
     }
     expect(await service.canBuildMore()).toBe(false);
-    const r31 = await service.buildGrave(input(), local(2026, 11, 29));
-    expect(r31).toEqual({ ok: false, reason: 'limit' });
-    expect((await service.listGraves()).length).toBe(30);
+    const r101 = await service.buildGrave(input(), local(2026, 11, 29));
+    expect(r101).toEqual({ ok: false, reason: 'limit' });
+    expect((await service.listGraves()).length).toBe(100);
   });
 
-  test('墓じまいで29基になれば、また建てられる', async () => {
+  test('墓じまいで99基になれば、また建てられる', async () => {
     const { service } = setup();
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 100; i++) {
       await service.buildGrave(input(), local(2026, 11, 29));
     }
     const first = (await service.listGraves())[0];

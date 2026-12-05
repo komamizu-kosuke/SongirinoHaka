@@ -19,8 +19,9 @@ import { cutDateOf } from '../Src/Domain/CutDate';
 const stocks = new Map(getStockList().stocks.map(s => [s.code, s.name]));
 
 describe('デモデータの中身', () => {
-  test('30基（上限ちょうど）', () => {
-    expect(DEMO_GRAVES.length).toBe(MAX_GRAVES);
+  test('30基（上限より少ない）', () => {
+    expect(DEMO_GRAVES.length).toBe(30);
+    expect(DEMO_GRAVES.length).toBeLessThanOrEqual(MAX_GRAVES);
   });
 
   test('内訳：実在17基・架空3基・商品10基', () => {
@@ -131,7 +132,7 @@ describe('デモデータを作る', () => {
     expect(repo.logs.length).toBe(DEMO_GRAVES.reduce((n, g) => n + (g.visitDaysAgo?.length ?? 0), 0));
     expect(service.getStreakDays(now)).toBe(5);
     expect(settings.getAgreedTermsVersion()).toBe('1.0');
-    expect(await service.canBuildMore()).toBe(false);
+    expect(await service.canBuildMore()).toBe(true);
     // 損切り日は、建てた日（日本時間）と同じ
     for (const g of repo.graves) {
       expect(g.cutDate).toBe(cutDateOf(g.createdAt));
