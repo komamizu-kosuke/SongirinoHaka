@@ -436,7 +436,7 @@ export function GraveCreateScreen() {
               scale={s}
               value={cause}
               onChangeText={setCause}
-              placeholder="例：追証が払えずに強制決済"
+              placeholder="例：眠れない夜が続いたため"
             />
             <Hint
               scale={s}
@@ -537,7 +537,7 @@ export function GraveCreateScreen() {
               />
               <Text style={[styles.unit, { fontSize: 14 * s, marginHorizontal: 8 * s }]}>日</Text>
             </View>
-            <Hint scale={s} left="損切りした日（初めは今日の日付です）" error={errors.cutDate} />
+            <Hint scale={s} left="損切りした日" error={errors.cutDate} />
 
             {/* 損額 */}
             <Label text="損額" scale={s} />
@@ -568,7 +568,7 @@ export function GraveCreateScreen() {
               scale={s}
               value={will}
               onChangeText={setWill}
-              placeholder="例：致命傷になる前に損切りしろ。"
+              placeholder="例：損切りラインを決めて買え"
               multiline
               style={{ minHeight: 64 * s, textAlignVertical: 'top' }}
             />

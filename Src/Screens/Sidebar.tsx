@@ -94,9 +94,9 @@ export function Sidebar({ navigation }: DrawerContentComponentProps) {
 
       {/* 合計損切り額（すべての墓の損額の合計） */}
       <View style={[styles.totalBox, { marginTop: 16 * s, paddingVertical: 10 * s, paddingHorizontal: 12 * s }]}>
-        <Text style={[styles.sub, { fontSize: 12 * s, letterSpacing: 1.5 * s }]}>合計損切り額</Text>
+        <Text style={[styles.sub, { fontSize: 12 * s, letterSpacing: 1.5 * s, marginRight: 10 * s }]}>合計損切り額</Text>
         <Text
-          style={[styles.total, { fontSize: 20 * s, marginTop: 4 * s }]}
+          style={[styles.total, { fontSize: 18 * s }]}
           numberOfLines={1}
           adjustsFontSizeToFit
           accessibilityLabel={`合計損切り額 ${graves === null ? '読み込み中' : formatLoss(totalLossManYen(graves))}`}
@@ -227,10 +227,14 @@ const styles = StyleSheet.create({
     fontFamily: SERIF,
   },
   totalBox: {
+    // 「合計損切り額」と金額を同じ行に並べる
+    flexDirection: 'row',
+    alignItems: 'center',
     borderWidth: 1,
     borderColor: '#2a2823',
   },
   total: {
+    flex: 1,
     color: COLORS.danger,
     fontFamily: SERIF,
     textAlign: 'right',
