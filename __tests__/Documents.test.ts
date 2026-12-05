@@ -77,7 +77,8 @@ describe('利用規約', () => {
     expect(terms).toMatch(/機種変更/);
   });
 
-  test('免責・規約の変更・準拠法（日本法）', () => {
+  test('免責・規約の変更・準拠法（日本法）。運営者の所在地には触れない', () => {
+    expect(terms).not.toMatch(/所在地|管轄/);
     expect(terms).toMatch(/免責/);
     expect(terms).toMatch(/本規約の変更/);
     expect(terms).toMatch(/日本法/);
