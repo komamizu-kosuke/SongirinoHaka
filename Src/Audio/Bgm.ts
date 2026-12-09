@@ -3,15 +3,16 @@
  * - 一定のリズムで「ゴーン……（余韻）……　　ゴーン……」と、BELL_INTERVAL_SEC（10秒）おきに鐘を鳴らす
  *   1回の鐘は BELL_DECAY_SEC（7秒）かけて消え、次の鐘までに静かな間ができる
  * - 音源ファイル（bgm_kane.mp3 / bgm_okyo.mp3）がある間はそれをループ再生、無い間は鐘の音を合成する
- * - 音量は最大の30%。最初の1回の鐘だけ、2秒かけてフェードインする。墓地の画面を開いて1秒後に最初の鐘を鳴らす
+ * - 音量は BGM_VOLUME。最初の1回の鐘だけ、2秒かけてフェードインする。墓地の画面を開いて1秒後に最初の鐘を鳴らす
  * - 画面ごとの音量は BgmRules.ts で決める（このアプリについて・利用規約などでは止める。墓を建てる画面とサイドバーでは流す）
  * - お鈴が鳴る間（5秒）は、音量を下げる（BELL_DUCK_RATIO 倍）
+ * - スマホの音量が小さいときは、鐘を鳴らすたびに音量を読み、高い響きの層を混ぜる（BellMix.ts）
  * - アプリが裏に回ったら止め、戻ったら再開する
  * - 電話の着信など、ほかのアプリが音を使うときは止める（Android のオーディオフォーカスに従う）
  */
 
 import { AppState } from 'react-native';
-import { AudioManager, type AudioBuffer, type AudioBufferSourceNode } from 'react-native-audio-api';
+import { AudioManager, type AudioBuffer, type AudioBufferSourceNode, type GainNode } from 'react-native-audio-api';
 import { SOUND_FILES } from '../Assets/Sounds/SoundFiles';
 import {
   BELL_BASE_HZ,
@@ -30,7 +31,8 @@ import {
 } from '../Config/Sound';
 import { getSettings } from '../Data/AppData';
 import { getAudio, loadSound, resumeAudio, suspendAudio } from './AudioEngine';
-import { peakOf, renderBellSamples } from './BellDesign';
+import { peakOf, renderBellHighSamples, renderBellSamples } from './BellDesign';
+import { bellLayerGains, readSystemVolume } from './BellMix';
 import { bgmLevelForRoute, bgmTargetVolume, type BgmState } from './BgmRules';
 
 const state: BgmState = {
@@ -87,6 +89,7 @@ function setFocus(want: boolean) {
 // （JavaScript の処理が詰まっても、音が途切れたりずれたりしないように）
 
 let bellBuffer: AudioBuffer | null = null;
+let bellHighBuffer: AudioBuffer | null = null;
 let bellPeak = 0;
 
 // 鐘1回分の音を用意する（一度作ったら使い回す）
@@ -107,8 +110,25 @@ function getBellBuffer(): AudioBuffer | null {
   return buffer;
 }
 
+// 高い響きの層の音を用意する（一度作ったら使い回す）
+function getBellHighBuffer(): AudioBuffer | null {
+  if (bellHighBuffer) {
+    return bellHighBuffer;
+  }
+  const audio = getAudio();
+  if (!audio) {
+    return null;
+  }
+  const rate = audio.ctx.sampleRate;
+  const samples = renderBellHighSamples(rate, BELL_BASE_HZ, BELL_DECAY_SEC);
+  const buffer = audio.ctx.createBuffer(1, samples.length, rate);
+  buffer.copyToChannel(samples, 0);
+  bellHighBuffer = buffer;
+  return buffer;
+}
+
 // 開発中だけ、鳴らした時刻と、そのときの音量の最大値を Metro のコンソールに出す
-function logStrike(at: number, delaySec: number) {
+function logStrike(at: number, delaySec: number, systemVolume: number, high: number) {
   if (!__DEV__) {
     return;
   }
@@ -121,6 +141,7 @@ function logStrike(at: number, delaySec: number) {
   const peak = bellPeak * bgmTargetVolume(state);
   console.log(
     `[BGM] 鐘 ${hh}:${mm}:${ss}.${ms}（音声の時計 ${at.toFixed(2)}秒）最大音量 ${peak.toFixed(3)} / 上限 ${BGM_MAX_PEAK}` +
+      `（スマホの音量 ${Math.round(systemVolume * 100)}%・高い響き ${high.toFixed(2)}）` +
       (peak > BGM_MAX_PEAK ? ' ※上限を超えています' : ''),
   );
 }
@@ -133,28 +154,47 @@ type Playing = { stop: (fadeSec: number) => void };
 function startSynthBell(firstDelaySec: number = FIRST_BELL_DELAY_SEC): Playing {
   const audio = getAudio();
   const buffer = getBellBuffer();
+  const highBuffer = getBellHighBuffer();
   if (!audio || !buffer) {
     return { stop: () => undefined };
   }
   const { ctx, bgmBus } = audio;
   const length = buffer.duration;
   // 予約した鐘（鳴らす時刻つき）。鳴り終わったものは片付ける
-  let sources: { node: AudioBufferSourceNode; at: number }[] = [];
+  // 1回の鐘は、今の鐘と高い響きの層の2つの音と、それぞれの音量のつまみでできている
+  type Node = AudioBufferSourceNode | GainNode;
+  let sources: { nodes: Node[]; at: number }[] = [];
   let nextAt = ctx.currentTime + firstDelaySec;
   let timer: ReturnType<typeof setTimeout> | null = null;
   let active = true;
 
-  const release = (node: AudioBufferSourceNode) => {
-    try {
-      node.stop();
-    } catch {
-      // 止まっていれば何もしない
+  const release = (nodes: Node[]) => {
+    for (const node of nodes) {
+      if ('stop' in node) {
+        try {
+          node.stop();
+        } catch {
+          // 止まっていれば何もしない
+        }
+      }
+      try {
+        node.disconnect();
+      } catch {
+        // つながっていなければ何もしない
+      }
     }
-    try {
-      node.disconnect();
-    } catch {
-      // つながっていなければ何もしない
-    }
+  };
+
+  // 1つの層を鳴らす（音 → 音量のつまみ → BGMの出口）
+  const playLayer = (layer: AudioBuffer, gain: number, at: number): Node[] => {
+    const node = ctx.createBufferSource();
+    node.buffer = layer;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(gain, ctx.currentTime);
+    node.connect(g);
+    g.connect(bgmBus);
+    node.start(at);
+    return [node, g];
   };
 
   const schedule = () => {
@@ -165,7 +205,7 @@ function startSynthBell(firstDelaySec: number = FIRST_BELL_DELAY_SEC): Playing {
     // 鳴り終わった鐘を片付ける
     sources = sources.filter(s => {
       if (s.at + length + 0.1 < now) {
-        release(s.node);
+        release(s.nodes);
         return false;
       }
       return true;
@@ -176,12 +216,15 @@ function startSynthBell(firstDelaySec: number = FIRST_BELL_DELAY_SEC): Playing {
     }
     // 少し先（BELL_LOOKAHEAD_SEC）までの鐘を予約する
     while (nextAt < now + BELL_LOOKAHEAD_SEC) {
-      const node = ctx.createBufferSource();
-      node.buffer = buffer;
-      node.connect(bgmBus);
-      node.start(nextAt);
-      sources.push({ node, at: nextAt });
-      logStrike(nextAt, nextAt - now);
+      // 鳴らすたびにスマホの音量を読み、小さいときは高い響きの層を混ぜる
+      const systemVolume = readSystemVolume();
+      const mix = bellLayerGains(highBuffer ? systemVolume : 1);
+      const nodes = playLayer(buffer, mix.low, nextAt);
+      if (highBuffer && mix.high > 0) {
+        nodes.push(...playLayer(highBuffer, mix.high, nextAt));
+      }
+      sources.push({ nodes, at: nextAt });
+      logStrike(nextAt, nextAt - now, systemVolume, mix.high);
       nextAt += BELL_INTERVAL_SEC;
     }
     timer = setTimeout(schedule, BELL_SCHEDULE_MS);
@@ -199,14 +242,14 @@ function startSynthBell(firstDelaySec: number = FIRST_BELL_DELAY_SEC): Playing {
       // まだ鳴っていない（予約しただけの）鐘は取り消す
       const ringing = sources.filter(s => {
         if (s.at > now) {
-          release(s.node);
+          release(s.nodes);
           return false;
         }
         return true;
       });
       sources = [];
       // 音量が 0 になってから止めて片付ける
-      setTimeout(() => ringing.forEach(s => release(s.node)), fadeSec * 1000 + 100);
+      setTimeout(() => ringing.forEach(s => release(s.nodes)), fadeSec * 1000 + 100);
     },
   };
 }
@@ -345,6 +388,7 @@ export function startBgmService(): () => void {
   setTimeout(() => {
     try {
       getBellBuffer();
+      getBellHighBuffer();
     } catch {
       // 作れなくても、鳴らすときにもう一度試す
     }

@@ -10,6 +10,8 @@
  * - 鳴り始めは BELL_ATTACK_SEC かけて立ち上げ、打った瞬間だけ少し強くして、そこから指数関数的に消していく
  *   いちばん長い余韻は BELL_DECAY_SEC。最後は 0 まで下げて終わる（途中で切れて「プツッ」と鳴らない）
  * - 波形の最大値は 1 にそろえる。鳴らす音量は BGM の音量（BGM_VOLUME）で決まるので、最大でも BGM_VOLUME になる
+ * - スマホの音量が小さいとき用に、高い響きの層（1200〜2600Hz の「カーン」）も作る（renderBellHighSamples）
+ *   低い音は音量を下げると先に聞こえなくなるため、音量が小さいときだけ、この層を混ぜる（混ぜる量は BellMix.ts）
  */
 
 export type BellPartial = {
@@ -51,13 +53,31 @@ export const BELL_ATTACK_SEC = 0.008;
 export const STRIKE_BOOST = 1.15;
 export const STRIKE_SEC = 0.08;
 
-export function bellPartials(baseHz: number, decaySec: number): BellPartial[] {
-  return SHAPE.map(p => ({
+// 高い響きの層（小さい音量でも聞こえる高さ）。基準 92Hz のとき、約 1205・1555・1996・2604Hz
+// 鐘らしさを保つため、整数倍にしない比にし、低い層より少し早く消す
+const HIGH_SHAPE = [
+  { ratio: 13.1, gain: 0.32, decay: 0.7, beat: 1.2 },
+  { ratio: 16.9, gain: 0.28, decay: 0.6, beat: 0 },
+  { ratio: 21.7, gain: 0.22, decay: 0.5, beat: 1.5 },
+  { ratio: 28.3, gain: 0.12, decay: 0.4, beat: 0 },
+];
+
+function toPartials(shape: typeof SHAPE, baseHz: number, decaySec: number): BellPartial[] {
+  return shape.map(p => ({
     freq: baseHz * p.ratio,
     gain: p.gain,
     decay: decaySec * p.decay,
     beat: p.beat,
   })).filter(p => p.freq >= LOW_CUT_HZ);
+}
+
+export function bellPartials(baseHz: number, decaySec: number): BellPartial[] {
+  return toPartials(SHAPE, baseHz, decaySec);
+}
+
+// 高い響きの層の倍音
+export function bellHighPartials(baseHz: number, decaySec: number): BellPartial[] {
+  return toPartials(HIGH_SHAPE, baseHz, decaySec);
 }
 
 // 鐘1回分の長さ（秒）
@@ -70,7 +90,15 @@ export function bellLengthSec(decaySec: number): number {
  * 正弦波は、1つ前と2つ前の値から次の値を求める方法で作る（Math.sin を毎回呼ばず、起動時に重くならない）
  */
 export function renderBellSamples(sampleRate: number, baseHz: number, decaySec: number): Float32Array<ArrayBuffer> {
-  const partials = bellPartials(baseHz, decaySec);
+  return renderPartials(sampleRate, bellPartials(baseHz, decaySec), decaySec);
+}
+
+// 高い響きの層の、鐘1回分の波形（最大値は 1。長さは低い層と同じ）
+export function renderBellHighSamples(sampleRate: number, baseHz: number, decaySec: number): Float32Array<ArrayBuffer> {
+  return renderPartials(sampleRate, bellHighPartials(baseHz, decaySec), decaySec);
+}
+
+function renderPartials(sampleRate: number, partials: BellPartial[], decaySec: number): Float32Array<ArrayBuffer> {
   const length = Math.ceil(bellLengthSec(decaySec) * sampleRate);
   const out = new Float32Array(new ArrayBuffer(length * 4));
   const attackN = Math.max(1, Math.round(BELL_ATTACK_SEC * sampleRate));

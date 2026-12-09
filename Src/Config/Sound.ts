@@ -52,3 +52,11 @@ export const BELL_DUCK_RATIO = 0.3;
 // ---- お鈴（お参りの「チーン」） ----
 // お鈴の音量の倍率（BellSound.ts の倍音の強さにかける）。0.8 で、最大は約 0.56 × 0.8 ＝ 約0.45
 export const RIN_VOLUME = 0.8;
+
+// ---- スマホの音量が小さいときの鐘（高い響きの層を混ぜる。BellMix.ts） ----
+// スマホの音量（メディアの音量、0〜1）がこれ以上なら、今の鐘だけを鳴らす
+export const HIGH_LAYER_START_VOLUME = 0.5;
+// スマホの音量がこれ以下なら、高い響きをいっぱいに混ぜる。間は、音量に合わせて少しずつ混ぜる
+export const HIGH_LAYER_FULL_VOLUME = 0.1;
+// いっぱいに混ぜたときの、高い響きの層の大きさ（今の鐘はその分だけ下げ、合計が割れないようにする）
+export const HIGH_LAYER_MAX_GAIN = 0.5;
