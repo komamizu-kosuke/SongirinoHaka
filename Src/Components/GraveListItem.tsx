@@ -4,7 +4,8 @@
  * 「壱・弐・参」の番号は墓格と紛らわしいため付けない（手順1で決めたとおり）
  */
 
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from './AppText';
 import { TapPressable } from './TapPressable';
 import type { Grave } from '../Domain/Grave';
 import { fullGraveName } from '../Domain/GraveKind';

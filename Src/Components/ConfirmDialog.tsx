@@ -4,7 +4,8 @@
  * 共通のボタン部品で作る
  */
 
-import { Modal, StyleSheet, Text, View } from 'react-native';
+import { Modal, StyleSheet, View } from 'react-native';
+import { Text } from './AppText';
 import { COLORS, SERIF } from '../Theme/Colors';
 import { FramedButton } from './FramedButton';
 import { TapPressable } from './TapPressable';

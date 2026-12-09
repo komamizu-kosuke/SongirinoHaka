@@ -12,7 +12,8 @@
  */
 
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../Components/AppText';
 import { TapPressable } from '../Components/TapPressable';
 import { getGraveService } from '../Data/AppData';
 import { formatLoss } from '../Domain/Format';

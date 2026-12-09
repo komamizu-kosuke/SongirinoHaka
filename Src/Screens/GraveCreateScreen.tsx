@@ -20,12 +20,11 @@ import {
   Keyboard,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   View,
   type ScrollViewInstance,
   type TextInputProps,
 } from 'react-native';
+import { Text, TextInput } from '../Components/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TapPressable } from '../Components/TapPressable';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';

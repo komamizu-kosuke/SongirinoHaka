@@ -7,7 +7,8 @@
  * 死因（25文字）・遺言（60文字）が最大でも切れないよう、値は折り返し、カードの中はスクロールできる
  */
 
-import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from './AppText';
 import { TapPressable } from './TapPressable';
 import type { Grave } from '../Domain/Grave';
 import { formatCutDate } from '../Domain/CutDate';

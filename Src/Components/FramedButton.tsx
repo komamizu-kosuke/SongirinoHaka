@@ -4,7 +4,8 @@
  * 押すと、短く暗い音を鳴らす（TapPressable）
  */
 
-import { StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { Text } from './AppText';
 import { TapPressable, type TapSound } from './TapPressable';
 import { COLORS, SERIF } from '../Theme/Colors';
 

@@ -5,7 +5,8 @@
  * 「墓地へ戻る」で起動時と同じ振り分け（0基なら画面1、1基以上なら画面7）
  */
 
-import { BackHandler, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, StyleSheet, View } from 'react-native';
+import { Text } from '../Components/AppText';
 import { useFocusEffect, useRoute, type RouteProp } from '@react-navigation/native';
 import { useCallback } from 'react';
 import { AppHeader } from '../Components/AppHeader';

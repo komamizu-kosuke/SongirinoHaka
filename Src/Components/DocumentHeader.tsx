@@ -2,7 +2,8 @@
  * 文書の画面（利用規約・このアプリについて）の上部：戻る「‹」と題名
  */
 
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from './AppText';
 import { TapPressable } from './TapPressable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, SERIF } from '../Theme/Colors';

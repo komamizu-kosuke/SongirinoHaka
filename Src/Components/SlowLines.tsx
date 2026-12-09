@@ -7,6 +7,7 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { Animated, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
+import { AnimatedText } from './AppText';
 
 type Props = {
   text: string;
@@ -54,9 +55,9 @@ export function SlowLines({ text, style, blankHeight, pauseMs = 700, lineMs = 60
         line.trim() === '' ? (
           <View key={i} style={{ height: blankHeight }} />
         ) : (
-          <Animated.Text key={i} style={[style, styles.line, { opacity: opacities[i] }]}>
+          <AnimatedText key={i} style={[style, styles.line, { opacity: opacities[i] }]}>
             {line}
-          </Animated.Text>
+          </AnimatedText>
         ),
       )}
     </View>

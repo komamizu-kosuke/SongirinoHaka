@@ -3,7 +3,8 @@
  * 「自動」を選ぶと、端末の時刻で決まる本来の動きに戻る
  */
 
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '../Components/AppText';
 import { TapPressable } from '../Components/TapPressable';
 import {
   TIME_OF_DAY_LABEL,

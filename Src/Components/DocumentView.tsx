@@ -4,7 +4,8 @@
  */
 
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from './AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { AppDocument } from '../Texts/Documents';
 import { COLORS, SERIF } from '../Theme/Colors';
