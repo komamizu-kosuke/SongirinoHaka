@@ -54,14 +54,16 @@ export const TEST_GRAVES: GraveInput[] = [
     will: '市場は、いつもそこにある。',
   }),
   make({
-    // すべての項目が最大の文字数（墓名は 7文字＋之墓 で9文字）
-    kind: 'fund',
-    securityCode: null,
-    productName: 'あ'.repeat(20) + 'ＡＢＣＤＥＦＧＨＩＪ' + 'ー'.repeat(10),
-    graveName: '最大文字数テス',
-    causeOfDeath: '死'.repeat(25),
+    // すべての項目が最大の文字数・最大の値（ふつうの文章で、画面の折り返しや切れを確かめる）
+    // 銘柄名40文字・墓名7文字（＋株之墓 で10文字）・死因25文字・遺言60文字・保有期間50年11ヶ月・損額999,999万円
+    // 証券コード 999Z は、銘柄一覧に無い架空のもの
+    kind: 'stock',
+    securityCode: '999Z',
+    productName: 'ネオ・グローバル・フューチャー・テクノロジー・アンド・ドリーム・ホールディングス',
+    graveName: 'ネオグローバル',
+    causeOfDeath: '含み損を抱えたまま決算を跨ぎ、ストップ安で強制退場',
     holdingMonths: 611,
     lossManYen: 999999,
-    will: '遺'.repeat(60),
+    will: '戻るはずだと言い聞かせた日々は、もう戻らない。損切りラインを決めずに買うな。祈りは戦略ではない。次こそ、自分の手で切れ。',
   }),
 ];

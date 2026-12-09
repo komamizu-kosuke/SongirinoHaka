@@ -436,7 +436,7 @@ export function GraveCreateScreen() {
               scale={s}
               value={cause}
               onChangeText={setCause}
-              placeholder="例：眠れない夜が続いたため"
+              placeholder="例：含み損により寝れなくなった"
             />
             <Hint
               scale={s}
