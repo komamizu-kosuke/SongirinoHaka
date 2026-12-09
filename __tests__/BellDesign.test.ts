@@ -68,7 +68,7 @@ describe('鐘1回分の波形', () => {
     expect(samples.length).toBe(Math.ceil(bellLengthSec(BELL_DECAY_SEC) * rate));
   });
 
-  test('最大値は1。BGMの音量をかけても、上限（0.72）を超えない', () => {
+  test('最大値は1。BGMの音量をかけても、上限（0.9）を超えない', () => {
     expect(peakOf(samples)).toBeCloseTo(1, 5);
     expect(peakOf(samples) * BGM_VOLUME * BGM_LEVELS.graveyard).toBeLessThanOrEqual(BGM_MAX_PEAK);
   });
@@ -81,13 +81,22 @@ describe('鐘1回分の波形', () => {
     expect(peakOf(samples.subarray(0, rate / 1000))).toBeLessThan(0.1);
   });
 
+  test('余韻が早く消えすぎない（3〜4秒の余韻が、最大から -28dB 以上。音量を下げても聞こえるように）', () => {
+    let sum = 0;
+    for (let i = 3 * rate; i < 4 * rate; i++) {
+      sum += samples[i] * samples[i];
+    }
+    const db = 20 * Math.log10(Math.sqrt(sum / rate));
+    expect(db).toBeGreaterThan(-28);
+  });
+
   test('最後は0まで下がって終わる（途中で切れて「プツッ」と鳴らない）', () => {
     expect(peakOf(samples.subarray(samples.length - rate / 100))).toBeLessThan(0.001);
   });
 });
 
-test('音量は最大の72%。最初の鐘は3秒以内に鳴り、2秒のフェードインがかかる', () => {
-  expect(BGM_VOLUME).toBeCloseTo(0.72);
+test('音量は最大の90%。最初の鐘は3秒以内に鳴り、2秒のフェードインがかかる', () => {
+  expect(BGM_VOLUME).toBeCloseTo(0.9);
   expect(FIRST_BELL_DELAY_SEC).toBeLessThanOrEqual(3);
   expect(BGM_FADE_IN_SEC).toBe(2);
 });

@@ -31,17 +31,17 @@ describe('画面ごとの音量の段階', () => {
 describe('音量', () => {
   const base: BgmState = { enabled: true, appActive: true, interrupted: false, level: 'graveyard', ducked: false };
 
-  test('墓地の画面では、最大の72%程度', () => {
-    expect(BGM_VOLUME).toBeCloseTo(0.72);
-    expect(bgmTargetVolume(base)).toBeCloseTo(0.72);
+  test('墓地の画面では、最大の90%程度', () => {
+    expect(BGM_VOLUME).toBeCloseTo(0.9);
+    expect(bgmTargetVolume(base)).toBeCloseTo(0.9);
   });
 
-  test('お鈴が鳴っている間は 約0.29 まで下げる（お鈴・ボタンの音と重なっても割れない）', () => {
-    expect(bgmTargetVolume({ ...base, ducked: true })).toBeCloseTo(0.288);
+  test('お鈴が鳴っている間は 0.27 まで下げる（お鈴・ボタンの音と重なっても割れない）', () => {
+    expect(bgmTargetVolume({ ...base, ducked: true })).toBeCloseTo(0.27);
   });
 
   test('墓じまいの確認では少し下げる', () => {
-    expect(bgmTargetVolume({ ...base, level: 'confirm' })).toBeLessThan(0.72);
+    expect(bgmTargetVolume({ ...base, level: 'confirm' })).toBeLessThan(0.9);
     expect(bgmTargetVolume({ ...base, level: 'confirm' })).toBeGreaterThan(0);
   });
 

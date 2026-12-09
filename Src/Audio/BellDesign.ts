@@ -39,14 +39,16 @@ const SHAPE = [
   { ratio: 10.7, gain: 0.015, decay: 0.22, beat: 0 },
 ];
 
-// 余韻の終わり（decay 秒の時点）の大きさ（打った直後の何倍か）。1/100（-40dB）まで指数関数的に下げ、そのあと短く消す
-export const TAIL_LEVEL = 0.01;
+// 余韻の終わり（decay 秒の時点）の大きさ（打った直後の何倍か）。1/20（-26dB）まで指数関数的に下げ、そのあと短く消す
+// スマホの音量を下げても余韻が聞こえるよう、ゆっくり消していく（1/100 だと、すぐに聞こえなくなった）
+export const TAIL_LEVEL = 0.05;
 export const TAIL_RELEASE_SEC = 0.3;
 
 // 鳴り始めのフェード（秒）。0からいきなり鳴らすと「プツッ」「ジジッ」と鳴るため
 export const BELL_ATTACK_SEC = 0.008;
 // 打った瞬間の強さ（落ち着いたあとの何倍か）と、その強さが引いていく速さ（秒）
-export const STRIKE_BOOST = 1.35;
+// 打った瞬間だけを強くしすぎると、最大値を1にそろえたときに余韻が小さくなるため、控えめにする
+export const STRIKE_BOOST = 1.15;
 export const STRIKE_SEC = 0.08;
 
 export function bellPartials(baseHz: number, decaySec: number): BellPartial[] {
