@@ -3,6 +3,8 @@
  */
 
 import { renderTapSamples, TAP_ATTACK_SEC, TAP_LOWPASS_HZ, TAP_SHAPES, type TapKind } from '../Src/Audio/TapDesign';
+import { RIN_PARTIALS } from '../Src/Audio/BellSound';
+import { BELL_DUCK_RATIO, BGM_VOLUME, RIN_VOLUME } from '../Src/Config/Sound';
 
 const RATE = 48000;
 const KINDS: TapKind[] = ['normal', 'heavy'];
@@ -37,6 +39,7 @@ test.each(KINDS)('%s：最大値は決めた値（0.25以下）。お鈴・BGM�
   const samples = renderTapSamples(RATE, kind);
   expect(peak(samples)).toBeCloseTo(TAP_SHAPES[kind].peak, 5);
   expect(peak(samples)).toBeLessThanOrEqual(0.25);
-  // お鈴の倍音の強さの合計（BellSound.ts、約0.56）＋お鈴の間のBGM（0.3×0.5）＋ボタンの音
-  expect(0.56 + 0.3 * 0.5 + peak(samples)).toBeLessThan(1);
+  // お鈴の倍音の強さの合計 × お鈴の音量（BellSound.ts）＋お鈴の間のBGM＋ボタンの音
+  const rin = RIN_PARTIALS.reduce((sum, p) => sum + p.gain, 0) * RIN_VOLUME;
+  expect(rin + BGM_VOLUME * BELL_DUCK_RATIO + peak(samples)).toBeLessThan(1);
 });

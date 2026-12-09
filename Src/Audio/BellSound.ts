@@ -4,10 +4,11 @@
  * 鳴らすときは、必ず Se.ts の playSe('bell') を通す（効果音のオン／オフはそこで確かめる）
  */
 
+import { RIN_VOLUME } from '../Config/Sound';
 import type { AudioParts } from './AudioEngine';
 
-// お鈴の倍音（周波数と、強さ、消えるまでの秒数）
-const PARTIALS = [
+// お鈴の倍音（周波数と、強さ、消えるまでの秒数）。強さの合計は 0.56。鳴らすときは RIN_VOLUME をかける
+export const RIN_PARTIALS = [
   { freq: 880, gain: 0.32, decay: 5.0 },
   { freq: 2392, gain: 0.14, decay: 3.2 },
   { freq: 4405, gain: 0.07, decay: 1.8 },
@@ -18,7 +19,7 @@ const PARTIALS = [
 export function renderBell(audio: AudioParts): void {
   const { ctx, seBus } = audio;
   const now = ctx.currentTime;
-  for (const p of PARTIALS) {
+  for (const p of RIN_PARTIALS) {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sine';
@@ -26,7 +27,7 @@ export function renderBell(audio: AudioParts): void {
     // ほんの少しずらした音を混ぜると、うなり（揺らぎ）が出る
     osc.detune.setValueAtTime(p.freq > 1000 ? 6 : 0, now);
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(p.gain, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(p.gain * RIN_VOLUME, now + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + p.decay);
     osc.connect(gain);
     gain.connect(seBus);

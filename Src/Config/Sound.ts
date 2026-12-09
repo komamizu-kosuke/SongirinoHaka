@@ -6,8 +6,8 @@
 // 読経の音源ファイルが無いときは、鐘（ファイルが無ければ合成した鐘の音）を使う
 export const BGM_KIND: 'okyo' | 'kane' = 'kane';
 
-// BGMの音量（最大を1とする）。墓地の画面での音量（上限 BGM_MAX_PEAK＝0.5 以下にする）
-export const BGM_VOLUME = 0.5;
+// BGMの音量（最大を1とする）。墓地の画面での音量（上限 BGM_MAX_PEAK 以下にする）
+export const BGM_VOLUME = 0.6;
 
 // 場面ごとの音量の倍率（BGM_VOLUME にかける）
 export const BGM_LEVELS = {
@@ -36,7 +36,7 @@ export const BELL_BASE_HZ = 92;
 export const BELL_LOOKAHEAD_SEC = 2;
 export const BELL_SCHEDULE_MS = 500;
 // BGMの音量の最大値の上限（出力の最大を1とする）。鐘の波形の最大値 × BGMの音量 がこれを超えないようにする
-export const BGM_MAX_PEAK = 0.5;
+export const BGM_MAX_PEAK = 0.6;
 
 // 流し始めのフェードイン（秒）。最初の1回の鐘だけにかかる
 export const BGM_FADE_IN_SEC = 2;
@@ -45,6 +45,10 @@ export const BGM_FADE_OUT_SEC = 1;
 // 音量を変えるとき（場面の切り替え・ダッキング）の時間（秒）
 export const BGM_CHANGE_SEC = 0.4;
 // お鈴が鳴っている間、BGMを下げる時間（ミリ秒）と倍率
-// 下げたあとの音量は 0.5 × 0.4 ＝ 0.2。お鈴（最大 約0.56）とボタンの音（最大 0.22）と重なっても、合計が 1 を超えない
+// 下げたあとの音量は 0.6 × 0.4 ＝ 0.24。お鈴（最大 約0.45）とボタンの音（最大 0.22）と重なっても、合計が 1 を超えない
 export const BELL_DUCK_MS = 5000;
 export const BELL_DUCK_RATIO = 0.4;
+
+// ---- お鈴（お参りの「チーン」） ----
+// お鈴の音量の倍率（BellSound.ts の倍音の強さにかける）。0.8 で、最大は約 0.56 × 0.8 ＝ 約0.45
+export const RIN_VOLUME = 0.8;
