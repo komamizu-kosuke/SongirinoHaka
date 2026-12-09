@@ -68,7 +68,7 @@ describe('鐘1回分の波形', () => {
     expect(samples.length).toBe(Math.ceil(bellLengthSec(BELL_DECAY_SEC) * rate));
   });
 
-  test('最大値は1。BGMの音量をかけても、上限（0.6）を超えない', () => {
+  test('最大値は1。BGMの音量をかけても、上限（0.72）を超えない', () => {
     expect(peakOf(samples)).toBeCloseTo(1, 5);
     expect(peakOf(samples) * BGM_VOLUME * BGM_LEVELS.graveyard).toBeLessThanOrEqual(BGM_MAX_PEAK);
   });
@@ -86,8 +86,8 @@ describe('鐘1回分の波形', () => {
   });
 });
 
-test('音量は最大の60%。最初の鐘は3秒以内に鳴り、2秒のフェードインがかかる', () => {
-  expect(BGM_VOLUME).toBeCloseTo(0.6);
+test('音量は最大の72%。最初の鐘は3秒以内に鳴り、2秒のフェードインがかかる', () => {
+  expect(BGM_VOLUME).toBeCloseTo(0.72);
   expect(FIRST_BELL_DELAY_SEC).toBeLessThanOrEqual(3);
   expect(BGM_FADE_IN_SEC).toBe(2);
 });
