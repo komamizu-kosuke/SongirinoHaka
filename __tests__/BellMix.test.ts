@@ -68,13 +68,22 @@ describe('高い響きの層', () => {
   const low = renderBellSamples(rate, BELL_BASE_HZ, BELL_DECAY_SEC);
   const high = renderBellHighSamples(rate, BELL_BASE_HZ, BELL_DECAY_SEC);
 
-  test('小さい音量でも聞こえる1000〜3000Hzの音で、基準の整数倍ではない', () => {
+  test('小さい音量でも聞こえる1000〜4000Hzの音で、基準の整数倍ではない', () => {
     for (const p of bellHighPartials(BELL_BASE_HZ, BELL_DECAY_SEC)) {
       expect(p.freq).toBeGreaterThanOrEqual(1000);
-      expect(p.freq).toBeLessThanOrEqual(3000);
+      expect(p.freq).toBeLessThanOrEqual(4000);
       const ratio = p.freq / BELL_BASE_HZ;
       expect(Math.abs(ratio - Math.round(ratio))).toBeGreaterThan(0.05);
     }
+  });
+
+  test('お鈴のように、澄んだ主の音1本と、約2.7倍の倍音1本だけ（音を重ねすぎて濁らせない）', () => {
+    const [main, over] = bellHighPartials(BELL_BASE_HZ, BELL_DECAY_SEC);
+    expect(bellHighPartials(BELL_BASE_HZ, BELL_DECAY_SEC)).toHaveLength(2);
+    expect(over.freq / main.freq).toBeGreaterThan(2.6);
+    expect(over.freq / main.freq).toBeLessThan(2.8);
+    expect(main.gain).toBeGreaterThan(over.gain * 3);
+    expect(main.decay).toBeGreaterThan(over.decay);
   });
 
   test('最大値は1、長さは今の鐘と同じ、0から始まり0で終わる', () => {

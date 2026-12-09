@@ -1,7 +1,7 @@
 /**
  * スマホの音量に合わせて、寺の鐘の2つの層（今の鐘・高い響き）を混ぜる量を決める
  *
- * 低い音は、スマホの音量を下げると先に聞こえなくなる。そこで、音量が小さいときだけ高い響き（「カーン」）を混ぜる
+ * 低い音は、スマホの音量を下げると先に聞こえなくなる。そこで、音量が小さいときだけ、高いお鈴のような響き（「チーン」）を混ぜる
  * - スマホの音量が HIGH_LAYER_START_VOLUME 以上：今の鐘だけ
  * - HIGH_LAYER_FULL_VOLUME 以下：高い響きをいっぱい（HIGH_LAYER_MAX_GAIN）に混ぜる
  * - その間：音量に合わせて少しずつ混ぜる（音量ボタンを押しても、音が急に切り替わらない）
@@ -15,7 +15,7 @@ import { HIGH_LAYER_FULL_VOLUME, HIGH_LAYER_MAX_GAIN, HIGH_LAYER_START_VOLUME } 
 export type BellLayerGains = {
   // 今の鐘（200〜1000Hz）の音量の倍率
   low: number;
-  // 高い響き（1200〜2600Hz）の音量の倍率
+  // 高い響き（約1300Hz のお鈴のような音）の音量の倍率
   high: number;
 };
 
