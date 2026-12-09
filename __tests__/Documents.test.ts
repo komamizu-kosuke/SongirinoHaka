@@ -116,8 +116,9 @@ describe('プライバシーポリシー', () => {
     expect(privacy).not.toMatch(/収集しません/);
   });
 
-  test('お問い合わせ先は、あとで記入', () => {
-    expect(privacy).toContain('（お問い合わせ先：あとで記入）');
+  test('お問い合わせ先のメールアドレスが入っている', () => {
+    expect(privacy).toContain('メール：songiri.studio@gmail.com');
+    expect(privacy).not.toMatch(/あとで記入/);
   });
 });
 

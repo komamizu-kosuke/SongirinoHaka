@@ -61,8 +61,9 @@ const EXPECTED = `このアプリについて
 
 10. ほかのアプリ
 ニュースジャーニー
-・アプリ版：{NEWS_JOURNEY_APP_URL}
-・Webサイト版：{NEWS_JOURNEY_WEB_URL}
+地図から、地域のニュースを探して読めるサービスです。住んでいる街や、気になる場所のニュースをすぐに見つけられます。
+・{NEWS_JOURNEY_APP_URL}
+・{NEWS_JOURNEY_WEB_URL}
 
 <sub>銘柄一覧：東証の上場銘柄をもとにアプリに内蔵（{STOCK_LIST_DATE} 時点）。更新はアプリのバージョンアップのときに行います。</sub>`;
 
@@ -89,21 +90,26 @@ test('About.json の本文が、決めた文章と一字一句同じ', () => {
   expect(rebuildSource()).toBe(EXPECTED);
 });
 
-test('値が空の間は、メールアドレスとURLに「作成中」と出る（日付は銘柄一覧の日付）', () => {
+test('メールアドレスはそのまま、ニュースジャーニーは短い名前で出し、押すと開く（日付は銘柄一覧の日付）', () => {
   const inserts = aboutInserts();
   expect(getStockListUpdatedAt()).toBe('2026-11-17');
   expect(rebuildScreen(inserts)).toBe(
     expectedScreen({
-      CONTACT_EMAIL: PENDING_LABEL,
-      NEWS_JOURNEY_APP_URL: PENDING_LABEL,
-      NEWS_JOURNEY_WEB_URL: PENDING_LABEL,
+      CONTACT_EMAIL: 'songiri.studio@gmail.com',
+      NEWS_JOURNEY_APP_URL: 'アプリ（iOS版）',
+      NEWS_JOURNEY_WEB_URL: 'Webサイト',
       STOCK_LIST_DATE: '2026-11-17',
     }),
   );
-  // 空の間は押しても何も開かない
-  for (const key of ['CONTACT_EMAIL', 'NEWS_JOURNEY_APP_URL', 'NEWS_JOURNEY_WEB_URL']) {
-    expect(inserts[key].url).toBeUndefined();
-  }
+  expect(inserts.CONTACT_EMAIL.url).toBe('mailto:songiri.studio@gmail.com');
+  expect(inserts.NEWS_JOURNEY_APP_URL.url).toMatch(/^https:\/\/apps\.apple\.com\/jp\/app\/.+\/id6815728211$/);
+  expect(inserts.NEWS_JOURNEY_WEB_URL.url).toBe('https://newsjourney.net/');
+});
+
+test('値が空の間は「作成中」と出て、押しても何も開かない', () => {
+  expect(emailInsert('')).toEqual({ label: PENDING_LABEL });
+  expect(urlInsert('', '名前')).toEqual({ label: PENDING_LABEL });
+  expect(urlInsert('https://example.com/', '名前')).toEqual({ label: '名前', url: 'https://example.com/' });
 });
 
 test('値が入ると、メールはメールアプリ、URLはブラウザで開く先になる', () => {

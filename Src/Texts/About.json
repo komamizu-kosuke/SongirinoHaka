@@ -39,7 +39,7 @@
     },
     {
       "heading": "10. ほかのアプリ",
-      "body": "ニュースジャーニー\n・アプリ版：{NEWS_JOURNEY_APP_URL}\n・Webサイト版：{NEWS_JOURNEY_WEB_URL}"
+      "body": "ニュースジャーニー\n地図から、地域のニュースを探して読めるサービスです。住んでいる街や、気になる場所のニュースをすぐに見つけられます。\n・{NEWS_JOURNEY_APP_URL}\n・{NEWS_JOURNEY_WEB_URL}"
     }
   ],
   "footnote": "銘柄一覧：東証の上場銘柄をもとにアプリに内蔵（{STOCK_LIST_DATE} 時点）。更新はアプリのバージョンアップのときに行います。"
