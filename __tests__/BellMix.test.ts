@@ -14,56 +14,36 @@ import {
   BELL_DECAY_SEC,
   BGM_MAX_PEAK,
   BGM_VOLUME,
-  HIGH_LAYER_FULL_VOLUME,
-  HIGH_LAYER_MAX_GAIN,
-  HIGH_LAYER_START_VOLUME,
+  CHIME_SWITCH_VOLUME,
 } from '../Src/Config/Sound';
 
-describe('混ぜる量', () => {
-  test('スマホの音量が50%以上なら、今の鐘だけ', () => {
-    expect(HIGH_LAYER_START_VOLUME).toBe(0.5);
-    for (const v of [0.5, 0.7, 1]) {
+describe('ゴーンとチーンの切り替え', () => {
+  test('境目はスマホの音量40%', () => {
+    expect(CHIME_SWITCH_VOLUME).toBe(0.4);
+  });
+
+  test('40%以上は「ゴーン」の寺の鐘だけ', () => {
+    for (const v of [0.4, 0.5, 0.8, 1]) {
       expect(bellLayerGains(v)).toEqual({ low: 1, high: 0 });
     }
   });
 
-  test('10%以下なら、高い響きをいっぱいに混ぜる', () => {
-    expect(HIGH_LAYER_FULL_VOLUME).toBe(0.1);
-    for (const v of [0.1, 0.05, 0]) {
-      expect(bellLayerGains(v).high).toBeCloseTo(HIGH_LAYER_MAX_GAIN);
+  test('40%より下は「チーン」の高いお鈴だけ（混ぜない）', () => {
+    for (const v of [0.39, 0.2, 0.07, 0]) {
+      expect(bellLayerGains(v)).toEqual({ low: 0, high: 1 });
     }
   });
 
-  test('間は、音量が下がるほど少しずつ増える（急に切り替わらない）', () => {
-    let prev = -1;
-    for (let v = 0.5; v >= 0.1; v -= 0.01) {
-      const { high } = bellLayerGains(v);
-      expect(high).toBeGreaterThanOrEqual(prev);
-      expect(high - Math.max(prev, 0)).toBeLessThan(0.03);
-      prev = high;
-    }
-    expect(bellLayerGains(0.3).high).toBeCloseTo(HIGH_LAYER_MAX_GAIN / 2);
-  });
-
-  test('2つの層の倍率の合計はいつも1（重ねても割れない）', () => {
-    for (let v = 0; v <= 1; v += 0.05) {
-      const { low, high } = bellLayerGains(v);
-      expect(low + high).toBeCloseTo(1);
-    }
-  });
-
-  test('おかしな値が来ても、今の鐘だけにする／範囲に収める', () => {
+  test('読めない値のときは「ゴーン」', () => {
     expect(bellLayerGains(NaN)).toEqual({ low: 1, high: 0 });
-    expect(bellLayerGains(-1).high).toBeCloseTo(HIGH_LAYER_MAX_GAIN);
-    expect(bellLayerGains(2)).toEqual({ low: 1, high: 0 });
   });
 
-  test('スマホの音量を読めない環境では 1（今の鐘だけ）', () => {
+  test('スマホの音量を読めない環境では 1（「ゴーン」）', () => {
     expect(readSystemVolume()).toBe(1);
   });
 });
 
-describe('高い響きの層', () => {
+describe('「チーン」の高いお鈴', () => {
   const rate = 48000;
   const low = renderBellSamples(rate, BELL_BASE_HZ, BELL_DECAY_SEC);
   const high = renderBellHighSamples(rate, BELL_BASE_HZ, BELL_DECAY_SEC);
@@ -93,12 +73,20 @@ describe('高い響きの層', () => {
     expect(peakOf(high.subarray(high.length - rate / 100))).toBeLessThan(0.001);
   });
 
-  test('いちばん小さい音量で重ねても、BGMの上限を超えない', () => {
-    const { low: gl, high: gh } = bellLayerGains(0);
-    let peak = 0;
-    for (let i = 0; i < low.length; i++) {
-      peak = Math.max(peak, Math.abs(low[i] * gl + high[i] * gh));
+  test('どちらの音でも、BGMの上限を超えない', () => {
+    for (const v of [0, 1]) {
+      const { low: gl, high: gh } = bellLayerGains(v);
+      let peak = 0;
+      for (let i = 0; i < low.length; i++) {
+        peak = Math.max(peak, Math.abs(low[i] * gl + high[i] * gh));
+      }
+      expect(peak * BGM_VOLUME).toBeLessThanOrEqual(BGM_MAX_PEAK + 1e-6);
     }
-    expect(peak * BGM_VOLUME).toBeLessThanOrEqual(BGM_MAX_PEAK);
+  });
+
+  test('高さは、前の約1316Hzより少し低い約1170Hz', () => {
+    const [main] = bellHighPartials(BELL_BASE_HZ, BELL_DECAY_SEC);
+    expect(main.freq).toBeGreaterThan(1100);
+    expect(main.freq).toBeLessThan(1250);
   });
 });

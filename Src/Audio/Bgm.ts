@@ -6,7 +6,7 @@
  * - 音量は BGM_VOLUME。最初の1回の鐘だけ、2秒かけてフェードインする。墓地の画面を開いて1秒後に最初の鐘を鳴らす
  * - 画面ごとの音量は BgmRules.ts で決める（このアプリについて・利用規約などでは止める。墓を建てる画面とサイドバーでは流す）
  * - お鈴が鳴る間（5秒）は、音量を下げる（BELL_DUCK_RATIO 倍）
- * - スマホの音量が小さいときは、鐘を鳴らすたびに音量を読み、高い響きの層を混ぜる（BellMix.ts）
+ * - 鐘を鳴らすたびにスマホの音量を読み、小さいときは「チーン」の高いお鈴に切り替える（BellMix.ts）
  * - アプリが裏に回ったら止め、戻ったら再開する
  * - 電話の着信など、ほかのアプリが音を使うときは止める（Android のオーディオフォーカスに従う）
  */
@@ -141,7 +141,7 @@ function logStrike(at: number, delaySec: number, systemVolume: number, high: num
   const peak = bellPeak * bgmTargetVolume(state);
   console.log(
     `[BGM] 鐘 ${hh}:${mm}:${ss}.${ms}（音声の時計 ${at.toFixed(2)}秒）最大音量 ${peak.toFixed(3)} / 上限 ${BGM_MAX_PEAK}` +
-      `（スマホの音量 ${Math.round(systemVolume * 100)}%・高い響き ${high.toFixed(2)}）` +
+      `（スマホの音量 ${Math.round(systemVolume * 100)}%・${high > 0 ? 'チーン' : 'ゴーン'}）` +
       (peak > BGM_MAX_PEAK ? ' ※上限を超えています' : ''),
   );
 }
@@ -216,10 +216,13 @@ function startSynthBell(firstDelaySec: number = FIRST_BELL_DELAY_SEC): Playing {
     }
     // 少し先（BELL_LOOKAHEAD_SEC）までの鐘を予約する
     while (nextAt < now + BELL_LOOKAHEAD_SEC) {
-      // 鳴らすたびにスマホの音量を読み、小さいときは高い響きの層を混ぜる
+      // 鳴らすたびにスマホの音量を読み、小さいときは「チーン」、それ以外は「ゴーン」を鳴らす
       const systemVolume = readSystemVolume();
       const mix = bellLayerGains(highBuffer ? systemVolume : 1);
-      const nodes = playLayer(buffer, mix.low, nextAt);
+      const nodes: Node[] = [];
+      if (mix.low > 0) {
+        nodes.push(...playLayer(buffer, mix.low, nextAt));
+      }
       if (highBuffer && mix.high > 0) {
         nodes.push(...playLayer(highBuffer, mix.high, nextAt));
       }

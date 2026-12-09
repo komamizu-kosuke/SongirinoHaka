@@ -1,31 +1,29 @@
 /**
- * スマホの音量に合わせて、寺の鐘の2つの層（今の鐘・高い響き）を混ぜる量を決める
+ * スマホの音量に合わせて、寺の鐘の音を「ゴーン」と「チーン」で切り替える
  *
- * 低い音は、スマホの音量を下げると先に聞こえなくなる。そこで、音量が小さいときだけ、高いお鈴のような響き（「チーン」）を混ぜる
- * - スマホの音量が HIGH_LAYER_START_VOLUME 以上：今の鐘だけ
- * - HIGH_LAYER_FULL_VOLUME 以下：高い響きをいっぱい（HIGH_LAYER_MAX_GAIN）に混ぜる
- * - その間：音量に合わせて少しずつ混ぜる（音量ボタンを押しても、音が急に切り替わらない）
- * 2つの層の波形の最大値はどちらも 1 なので、low + high を 1 以下にすれば、重ねても割れない
+ * 低い音は、スマホの音量を下げると先に聞こえなくなる。そこで、音量が小さいときは、高いお鈴のような「チーン」を鳴らす
+ * - スマホの音量が CHIME_SWITCH_VOLUME 以上：「ゴーン」の寺の鐘だけ
+ * - それより下：「チーン」の高いお鈴だけ
+ * 2つの音は混ぜない（混ぜると、鐘とお鈴が同時に聞こえて不自然になる）。どちらも波形の最大値は 1 なので、割れない
  * スマホの音量は読むだけで、変えない
  */
 
 import { AudioManager } from 'react-native-audio-api';
-import { HIGH_LAYER_FULL_VOLUME, HIGH_LAYER_MAX_GAIN, HIGH_LAYER_START_VOLUME } from '../Config/Sound';
+import { CHIME_SWITCH_VOLUME } from '../Config/Sound';
 
 export type BellLayerGains = {
-  // 今の鐘（200〜1000Hz）の音量の倍率
+  // 「ゴーン」の寺の鐘（200〜1000Hz）の音量の倍率
   low: number;
-  // 高い響き（約1300Hz のお鈴のような音）の音量の倍率
+  // 「チーン」の高いお鈴（約1170Hz）の音量の倍率
   high: number;
 };
 
-// スマホの音量（0〜1）から、2つの層の音量の倍率を決める
+// スマホの音量（0〜1）から、どちらの音を鳴らすかを決める。読めない値のときは「ゴーン」
 export function bellLayerGains(systemVolume: number): BellLayerGains {
-  const v = Number.isFinite(systemVolume) ? Math.min(1, Math.max(0, systemVolume)) : 1;
-  const span = HIGH_LAYER_START_VOLUME - HIGH_LAYER_FULL_VOLUME;
-  const amount = Math.min(1, Math.max(0, (HIGH_LAYER_START_VOLUME - v) / span));
-  const high = HIGH_LAYER_MAX_GAIN * amount;
-  return { low: 1 - high, high };
+  if (!Number.isFinite(systemVolume) || systemVolume >= CHIME_SWITCH_VOLUME) {
+    return { low: 1, high: 0 };
+  }
+  return { low: 0, high: 1 };
 }
 
 // スマホの音量（メディアの音量、0〜1）を読む。読めないときは 1（今の鐘だけ）とする
