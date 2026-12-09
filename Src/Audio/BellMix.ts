@@ -14,7 +14,7 @@ import { CHIME_SWITCH_VOLUME } from '../Config/Sound';
 export type BellLayerGains = {
   // 「ゴーン」の寺の鐘（200〜1000Hz）の音量の倍率
   low: number;
-  // 「チーン」の高いお鈴（約1170Hz）の音量の倍率
+  // 「チーン」の高いお鈴（約1040Hz）の音量の倍率
   high: number;
 };
 

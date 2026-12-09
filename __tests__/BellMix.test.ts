@@ -84,9 +84,9 @@ describe('「チーン」の高いお鈴', () => {
     }
   });
 
-  test('高さは、前の約1316Hzより少し低い約1170Hz', () => {
+  test('高さは約1040Hz（小さい音量でも聞こえるよう、1000Hz は下回らない）', () => {
     const [main] = bellHighPartials(BELL_BASE_HZ, BELL_DECAY_SEC);
-    expect(main.freq).toBeGreaterThan(1100);
-    expect(main.freq).toBeLessThan(1250);
+    expect(main.freq).toBeGreaterThan(1000);
+    expect(main.freq).toBeLessThan(1100);
   });
 });

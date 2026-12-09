@@ -10,7 +10,7 @@
  * - 鳴り始めは BELL_ATTACK_SEC かけて立ち上げ、打った瞬間だけ少し強くして、そこから指数関数的に消していく
  *   いちばん長い余韻は BELL_DECAY_SEC。最後は 0 まで下げて終わる（途中で切れて「プツッ」と鳴らない）
  * - 波形の最大値は 1 にそろえる。鳴らす音量は BGM の音量（BGM_VOLUME）で決まるので、最大でも BGM_VOLUME になる
- * - スマホの音量が小さいとき用に、高いお鈴のような澄んだ「チーン」（約1170Hz）も作る（renderBellHighSamples）
+ * - スマホの音量が小さいとき用に、高いお鈴のような澄んだ「チーン」（約1040Hz）も作る（renderBellHighSamples）
  *   低い音は音量を下げると先に聞こえなくなるため、音量が小さいときは、こちらに切り替える（BellMix.ts）
  */
 
@@ -54,12 +54,12 @@ export const STRIKE_BOOST = 1.15;
 export const STRIKE_SEC = 0.08;
 
 // 高い響きの層（小さい音量でも聞こえる高さ）。高いお鈴を打ったような、澄んだ「チーン」にする
-// 基準 92Hz のとき、約 1168Hz の澄んだ音に、お鈴らしい約2.7倍の倍音（約 3174Hz）を少しだけ重ねる
+// 基準 92Hz のとき、約 1040Hz の澄んだ音に、お鈴らしい約2.7倍の倍音（約 2824Hz）を少しだけ重ねる
 // 高さの近い音を何本も重ねると、ぶつかって濁り、ドラム缶を叩いたような音になるため、2本だけにする
 // 主の音は、ゆっくりしたうなり（0.7Hz）を入れて長く響かせ、倍音は早めに消す
 const HIGH_SHAPE = [
-  { ratio: 12.7, gain: 0.8, decay: 1.0, beat: 0.7 },
-  { ratio: 34.5, gain: 0.2, decay: 0.45, beat: 0 },
+  { ratio: 11.3, gain: 0.8, decay: 1.0, beat: 0.7 },
+  { ratio: 30.7, gain: 0.2, decay: 0.45, beat: 0 },
 ];
 
 function toPartials(shape: typeof SHAPE, baseHz: number, decaySec: number): BellPartial[] {
