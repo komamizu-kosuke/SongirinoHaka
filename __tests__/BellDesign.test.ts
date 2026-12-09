@@ -86,8 +86,8 @@ describe('鐘1回分の波形', () => {
   });
 });
 
-test('音量は最大の30%。最初の鐘は3秒以内に鳴り、2秒のフェードインがかかる', () => {
-  expect(BGM_VOLUME).toBeCloseTo(0.3);
+test('音量は最大の40%。最初の鐘は3秒以内に鳴り、2秒のフェードインがかかる', () => {
+  expect(BGM_VOLUME).toBeCloseTo(0.4);
   expect(FIRST_BELL_DELAY_SEC).toBeLessThanOrEqual(3);
   expect(BGM_FADE_IN_SEC).toBe(2);
 });

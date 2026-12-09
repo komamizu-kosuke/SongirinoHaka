@@ -6,8 +6,8 @@
 // 読経の音源ファイルが無いときは、鐘（ファイルが無ければ合成した鐘の音）を使う
 export const BGM_KIND: 'okyo' | 'kane' = 'kane';
 
-// BGMの音量（最大を1とする）。墓地の画面での音量
-export const BGM_VOLUME = 0.3;
+// BGMの音量（最大を1とする）。墓地の画面での音量（上限 BGM_MAX_PEAK＝0.5 以下にする）
+export const BGM_VOLUME = 0.4;
 
 // 場面ごとの音量の倍率（BGM_VOLUME にかける）
 export const BGM_LEVELS = {
