@@ -14,6 +14,7 @@
 import { AppState } from 'react-native';
 import { AudioManager, type AudioBuffer, type AudioBufferSourceNode, type GainNode } from 'react-native-audio-api';
 import { SOUND_FILES } from '../Assets/Sounds/SoundFiles';
+import { DEV_TOOLS_ENABLED } from '../Config/DevTools';
 import {
   BELL_BASE_HZ,
   BELL_DECAY_SEC,
@@ -127,9 +128,9 @@ function getBellHighBuffer(): AudioBuffer | null {
   return buffer;
 }
 
-// 開発中だけ、鳴らした時刻と、そのときの音量の最大値を Metro のコンソールに出す
+// 開発用ツールがオンの間だけ（Src/Config/DevTools.ts）、鳴らした時刻と、そのときの音量の最大値を Metro のコンソールに出す
 function logStrike(at: number, delaySec: number, systemVolume: number, high: number) {
-  if (!__DEV__) {
+  if (!(__DEV__ && DEV_TOOLS_ENABLED)) {
     return;
   }
   const time = new Date(Date.now() + delaySec * 1000);

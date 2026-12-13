@@ -6,6 +6,7 @@
  * 音を直接鳴らす関数（renderTap・renderBell）は、このファイル以外から呼ばない
  */
 
+import { DEV_TOOLS_ENABLED } from '../Config/DevTools';
 import { getSettings } from '../Data/AppData';
 import { getAudio } from './AudioEngine';
 import { renderBell } from './BellSound';
@@ -39,7 +40,7 @@ export function playSe(kind: SeKind): void {
       renderTap(audio, kind === 'tapHeavy' ? 'heavy' : 'normal');
     }
   } catch (e) {
-    if (__DEV__) {
+    if (__DEV__ && DEV_TOOLS_ENABLED) {
       console.warn('効果音を鳴らせませんでした', e);
     }
   }

@@ -7,6 +7,7 @@
 
 import { AudioContext, decodeAudioData, type AudioBuffer, type GainNode } from 'react-native-audio-api';
 import type { SoundSource } from '../Assets/Sounds/SoundFiles';
+import { DEV_TOOLS_ENABLED } from '../Config/DevTools';
 
 export type AudioParts = { ctx: AudioContext; bgmBus: GainNode; seBus: GainNode };
 
@@ -28,7 +29,7 @@ export function getAudio(): AudioParts | null {
     parts = { ctx, bgmBus, seBus };
   } catch (e) {
     failed = true;
-    if (__DEV__) {
+    if (__DEV__ && DEV_TOOLS_ENABLED) {
       console.warn('音を出す準備ができませんでした', e);
     }
   }
@@ -54,7 +55,7 @@ export function loadSound(source: SoundSource): Promise<AudioBuffer | null> {
   let p = decoded.get(source);
   if (!p) {
     p = decodeAudioData(source).catch(e => {
-      if (__DEV__) {
+      if (__DEV__ && DEV_TOOLS_ENABLED) {
         console.warn('音源ファイルを読み込めませんでした', e);
       }
       return null;

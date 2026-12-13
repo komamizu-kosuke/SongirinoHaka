@@ -5,13 +5,16 @@
 import { useEffect, type ComponentType } from 'react';
 import { StatusBar, StyleSheet } from 'react-native';
 import { startBgmService } from './Src/Audio/Bgm';
+import { DEV_TOOLS_ENABLED } from './Src/Config/DevTools';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useTimeOfDayTicker } from './Src/Graveyard/TimeOfDay';
 import { RootNavigator } from './Src/Navigation/RootNavigator';
 
-// 開発用のパネルは、開発時（__DEV__）だけ読み込む。本番では読み込まず、表示もしない
-const DevPanel: ComponentType | null = __DEV__ ? require('./Src/Dev/DevPanel').DevPanel : null;
+// 開発用のパネルは、開発時（__DEV__）で、かつ設定（Src/Config/DevTools.ts）がオンのときだけ読み込む
+// 本番では、設定に関係なく読み込まず、表示もしない
+const DevPanel: ComponentType | null =
+  __DEV__ && DEV_TOOLS_ENABLED ? require('./Src/Dev/DevPanel').DevPanel : null;
 
 function App() {
   // 時計（時間帯の自動切り替え）はアプリ全体でここだけで進める
