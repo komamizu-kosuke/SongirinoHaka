@@ -1,7 +1,7 @@
 /**
  * 画面7 再訪時の初期画面（墓が1基以上のとき）
  * 損切り額が最大の墓（同額なら建立日が古い方）を表示する
- * 「おかえりなさい。チャートを開く前に、まずは手を合わせましょう。」、連続日数、前回のお参り日時
+ * 「おかえりなさい。チャートを見る前に、まずは手を合わせましょう。」、連続日数、前回のお参り日時
  * 「お参りする」を押すと、お参りの画面を開いてすぐにお参り（線香・お鈴・合掌）を始める
  */
 
@@ -100,7 +100,7 @@ export function HomeScreen() {
             <View style={[styles.panel, { paddingVertical: 8 * s, paddingHorizontal: 10 * s }]}>
               <Text style={[styles.welcome, { fontSize: 14.5 * s, letterSpacing: 5 * s }]}>おかえりなさい。</Text>
               <Text style={[styles.sub, { fontSize: 11 * s, marginTop: 3 * s }]}>
-                チャートを開く前に、まずは手を合わせましょう。
+                チャートを見る前に、まずは手を合わせましょう。
               </Text>
             </View>
 

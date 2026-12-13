@@ -55,6 +55,11 @@ export function normalizeGraveInput(input: GraveInput): GraveInput {
   };
 }
 
+// 文字数の上限を超えたときの文言（入力中と「墓を建てる」を押したときで同じものを使う）
+export function overLimitMessage(max: number): string {
+  return `${max}文字以内`;
+}
+
 // 必須の文字の項目をチェックする
 function checkRequiredText(value: string, max: number, label: string): string | undefined {
   const n = countChars(value);
@@ -62,7 +67,7 @@ function checkRequiredText(value: string, max: number, label: string): string | 
     return `${label}を入力してください`;
   }
   if (n > max) {
-    return `${label}は${max}文字以内で入力してください`;
+    return overLimitMessage(max);
   }
   return undefined;
 }
@@ -112,7 +117,7 @@ export function validateGraveInput(input: GraveInput, now?: Date): GraveErrors {
   }
 
   if (input.will !== null && countChars(input.will) > GRAVE_LIMITS.will) {
-    errors.will = `遺言は${GRAVE_LIMITS.will}文字以内で入力してください`;
+    errors.will = overLimitMessage(GRAVE_LIMITS.will);
   }
 
   const cutDate = checkCutDate(input.cutDate, now);

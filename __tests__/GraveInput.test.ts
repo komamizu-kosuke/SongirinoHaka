@@ -98,6 +98,17 @@ describe('入力チェック', () => {
     expect(validateGraveInput({ ...valid, will: 'あ'.repeat(61) }).will).toBeDefined();
   });
 
+  test('上限を超えたときの文言は「○文字以内」だけ', () => {
+    const over = { productName: 41, graveName: 8, causeOfDeath: 26, will: 61 };
+    const long = Object.fromEntries(Object.entries(over).map(([k, n]) => [k, 'あ'.repeat(n)]));
+    expect(validateGraveInput({ ...valid, ...long })).toEqual({
+      productName: '40文字以内',
+      graveName: '7文字以内',
+      causeOfDeath: '25文字以内',
+      will: '60文字以内',
+    });
+  });
+
   test('絵文字は1文字として数える', () => {
     expect(validateGraveInput({ ...valid, graveName: '😭'.repeat(7) }).graveName).toBeUndefined();
   });

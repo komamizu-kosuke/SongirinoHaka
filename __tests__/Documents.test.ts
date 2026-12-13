@@ -127,7 +127,7 @@ describe('このアプリについて', () => {
     const usage = ABOUT.sections.find(s => s.heading === '3. 使い方')?.body ?? '';
     const steps = usage.split('\n').slice(0, 4);
     expect(steps[0]).toMatch(/^1\. .*墓を建てます（銘柄、死因、保有期間、損額、遺言/);
-    expect(steps[1]).toMatch(/^2\. 毎日、証券アプリやチャートを開く前に.*お参りします/);
+    expect(steps[1]).toMatch(/^2\. 毎日、証券アプリやチャートを見る前に.*お参りします/);
     expect(steps[2]).toMatch(/^3\. お参りの回数と、連続してお参りした日数が記録されます/);
     expect(steps[3]).toMatch(/^4\. どうしても再エントリーするときは、墓じまいをします（供養をしてから/);
     expect(usage).not.toMatch(/墓の格|時間帯/);

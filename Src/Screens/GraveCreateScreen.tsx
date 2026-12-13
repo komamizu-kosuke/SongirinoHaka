@@ -43,6 +43,7 @@ import {
   GRAVE_LIMITS,
   normalizeGraveInput,
   normalizeSecurityCode,
+  overLimitMessage,
   validateGraveInput,
   type GraveErrors,
 } from '../Domain/GraveValidation';
@@ -71,8 +72,8 @@ const HOLDING_SHORT_LABEL: Record<HoldingKind, string> = {
  * 日本語の変換中に文字を書き換えないよう、入力欄では文字を切らず（maxLength を使わない）、
  * 入力された結果を見て知らせる。上限を超えたままでは「墓を建てる」で保存しない
  */
-function overLimit(text: string, max: number, label: string): string | undefined {
-  return countChars(text) > max ? `は${max}文字以内にしてください（今${countChars(text)}文字）` : undefined;
+function overLimit(text: string, max: number): string | undefined {
+  return countChars(text) > max ? overLimitMessage(max) : undefined;
 }
 
 // 入力欄が選ばれたときに、その欄をキーボードの上に見える位置までスクロールする処理
@@ -99,6 +100,8 @@ export function GraveCreateScreen() {
   const [code, setCode] = useState('');
   const [codeStatus, setCodeStatus] = useState<'none' | 'found' | 'notFound'>('none');
   const [productName, setProductName] = useState('');
+  // 今の銘柄名が、銘柄一覧から自動で入ったものか（利用者が打った名前なら false）
+  const [nameFromList, setNameFromList] = useState(false);
   // 種類（株式／投資信託／その他）。墓名の後ろの「株之墓」「之墓」が決まる
   const [graveKind, setGraveKind] = useState<GraveKind>('stock');
   // 墓に刻む名前（最大7文字）。銘柄名を入れると案が入り、利用者が書き換えられる
@@ -171,11 +174,22 @@ export function GraveCreateScreen() {
 
   const onChangeCode = (text: string) => {
     const next = normalizeSecurityCode(text).replace(/[^0-9A-Z]/g, '').slice(0, 4);
+    if (next === code) {
+      return;
+    }
     setCode(next);
+    const found = next.length === 4 ? lookupStockName(next) : null;
+    if (!found && nameFromList) {
+      // 前のコードで入った銘柄名と墓に刻む名前は、今のコードと合わないので消す（利用者が打った銘柄名は消さない）
+      setProductName('');
+      setGraveName('');
+      setGraveNameEdited(false);
+      setNameFromList(false);
+    }
     if (next.length === 4) {
-      const found = lookupStockName(next);
       if (found) {
         applyProductName(found);
+        setNameFromList(true);
         // 銘柄一覧から選んだときは、種類を株式にする
         setGraveKind('stock');
         setCodeStatus('found');
@@ -189,6 +203,7 @@ export function GraveCreateScreen() {
 
   const onChangeProductName = (text: string) => {
     setSuggestionsClosed(false);
+    setNameFromList(false);
     applyProductName(text);
   };
 
@@ -205,6 +220,7 @@ export function GraveCreateScreen() {
     setCode(item.code);
     setCodeStatus('found');
     applyProductName(item.name);
+    setNameFromList(true);
     setGraveKind('stock');
     setSuggestionsClosed(true);
   };
@@ -385,7 +401,7 @@ export function GraveCreateScreen() {
                     : '証券コードで検索／商品名を直接入力'
               }
               right={`${countChars(productName)} / ${GRAVE_LIMITS.productName}`}
-              error={errors.securityCode ?? errors.productName ?? overLimit(productName, GRAVE_LIMITS.productName, '銘柄・投資商品名')}
+              error={errors.securityCode ?? errors.productName ?? overLimit(productName, GRAVE_LIMITS.productName)}
             />
             {suggestions.length > 0 && (
               <View style={[styles.suggestions, { marginBottom: 8 * s }]}>
@@ -417,7 +433,7 @@ export function GraveCreateScreen() {
                   scale={s}
                   left="銘柄名から作った案です。自由に書き換えられます"
                   right={`${countChars(graveName.trim())} / ${GRAVE_LIMITS.graveName}`}
-                  error={errors.graveName ?? overLimit(graveName.trim(), GRAVE_LIMITS.graveName, '墓に刻む名前')}
+                  error={errors.graveName ?? overLimit(graveName.trim(), GRAVE_LIMITS.graveName)}
                 />
                 {/* 完成した墓名（英数字は全角にして刻む） */}
                 <Text style={[styles.preview, { fontSize: 15 * s, marginTop: 6 * s, letterSpacing: 2 * s }]}>
@@ -441,7 +457,7 @@ export function GraveCreateScreen() {
               scale={s}
               left="損切りした理由を端的に"
               right={`${countChars(cause)} / ${GRAVE_LIMITS.causeOfDeath}`}
-              error={errors.causeOfDeath ?? overLimit(cause, GRAVE_LIMITS.causeOfDeath, '死因')}
+              error={errors.causeOfDeath ?? overLimit(cause, GRAVE_LIMITS.causeOfDeath)}
             />
 
             {/* 保有期間 */}
@@ -575,7 +591,7 @@ export function GraveCreateScreen() {
               scale={s}
               left="最後に株が自分に残してくれた言葉"
               right={`${countChars(will)} / ${GRAVE_LIMITS.will}`}
-              error={errors.will ?? overLimit(will, GRAVE_LIMITS.will, '遺言')}
+              error={errors.will ?? overLimit(will, GRAVE_LIMITS.will)}
             />
 
             {formError && <Text style={[styles.formError, { fontSize: 12 * s, marginTop: 6 * s }]}>{formError}</Text>}
