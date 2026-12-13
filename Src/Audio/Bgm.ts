@@ -388,6 +388,14 @@ export function startBgmService(): () => void {
   }
   started = true;
   state.enabled = getSettings().getBgmEnabled();
+  // 「アプリを終了」や端末の戻るで閉じたあとも、JavaScript の値は残ることがある
+  // 前回の「裏にある」「中断中」の記録を引き継がず、今の状態から始める
+  state.appActive = AppState.currentState !== 'background';
+  state.interrupted = false;
+  if (state.appActive) {
+    // 閉じたときに止めた音の処理を再開する（BGMがオフでも、お鈴とボタンの音のために必要）
+    resumeAudio();
+  }
   // 鐘1回分の音を、起動時に1回だけ作っておく（最初の鐘を鳴らすときに計算しないように）
   setTimeout(() => {
     try {
@@ -432,6 +440,9 @@ export function startBgmService(): () => void {
     focusSub?.remove();
     playing?.stop(0);
     playing = null;
+    // 前回の画面の記録も消す（開き直したとき、画面が決まる前に鐘を流し始めないように）
+    routeName = undefined;
+    state.level = 'off';
     started = false;
   };
 }

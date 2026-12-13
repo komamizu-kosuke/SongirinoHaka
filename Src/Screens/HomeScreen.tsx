@@ -60,7 +60,10 @@ export function HomeScreen() {
         }
         if (!result) {
           // 墓が無くなっていたら、起動時と同じ振り分けへ（画面1）
-          resetToEntry();
+          // 裏に残っているときは何もしない（最後の1基の墓じまいで、完了画面を飛ばしてしまわないように）
+          if (navigation.isFocused()) {
+            resetToEntry();
+          }
           return;
         }
         setInfo(result);
