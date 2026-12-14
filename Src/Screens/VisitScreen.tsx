@@ -14,7 +14,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AppHeader } from '../Components/AppHeader';
 import { FramedButton } from '../Components/FramedButton';
 import { GraveMissing } from '../Components/GraveMissing';
-import { GraveRecordButton, GraveRecordPanel } from '../Components/GraveRecord';
+import { GraveRecord } from '../Components/GraveRecord';
 import { RitualProgressBar } from '../Components/RitualProgressBar';
 import { getGraveService } from '../Data/AppData';
 import { VISIT_TIMING, VisitFlow, type VisitPhase } from '../Domain/VisitFlow';
@@ -43,7 +43,6 @@ export function VisitScreen() {
   const { state } = useGrave(graveId);
   const bump = useDataVersionStore(st => st.bump);
   const s = viewport.scale;
-  const [recordOpen, setRecordOpen] = useState(false);
 
   const [phase, setPhase] = useState<VisitPhase>('idle');
   const [lit, setLit] = useState(false);
@@ -210,24 +209,7 @@ export function VisitScreen() {
       )}
 
       {/* 墓誌を見る（墓の下、お参りするボタンの上） */}
-      {state.status === 'ready' && (
-        <>
-          <GraveRecordButton
-            onPress={() => setRecordOpen(true)}
-            scale={s}
-            left={toScreenX(viewport, 115)}
-            top={toScreenY(viewport, 708)}
-            width={160 * s}
-          />
-          <GraveRecordPanel
-            visible={recordOpen}
-            onClose={() => setRecordOpen(false)}
-            grave={state.grave}
-            visit={state.visit}
-            scale={s}
-          />
-        </>
-      )}
+      {state.status === 'ready' && <GraveRecord grave={state.grave} visit={state.visit} viewport={viewport} />}
 
       {(state.status === 'missing' || state.status === 'error') && (
         <GraveMissing
@@ -250,18 +232,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   gasshoText: {
-    color: '#e6d3a3',
+    color: COLORS.ritualText,
     fontFamily: SERIF,
-    textShadowColor: 'rgba(255, 214, 140, 0.55)',
+    textShadowColor: COLORS.gasshoGlow,
     textShadowRadius: 14,
   },
   chime: {
     position: 'absolute',
-    color: '#d8d0bc',
+    color: COLORS.chimeText,
     fontFamily: SERIF,
     fontStyle: 'italic',
     letterSpacing: 2,
-    textShadowColor: 'rgba(0,0,0,0.6)',
+    textShadowColor: COLORS.textShadowSoft,
     textShadowRadius: 4,
   },
   bottom: {

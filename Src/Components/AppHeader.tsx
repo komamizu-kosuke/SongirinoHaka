@@ -87,8 +87,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#4a4538',
-    backgroundColor: 'rgba(8,8,10,0.55)',
+    borderColor: COLORS.menuBorder,
+    backgroundColor: COLORS.menuFill,
   },
   pressed: {
     opacity: 0.6,
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
   title: {
     color: COLORS.text,
     fontFamily: SERIF,
-    textShadowColor: 'rgba(0,0,0,0.7)',
+    textShadowColor: COLORS.titleShadow,
     textShadowRadius: 4,
   },
 });

@@ -48,11 +48,11 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    backgroundColor: COLORS.overlay,
   },
   card: {
     width: '78%',
-    backgroundColor: '#0c0c0e',
+    backgroundColor: COLORS.sheetBackground,
     borderWidth: 1,
     borderColor: COLORS.panelBorder,
   },

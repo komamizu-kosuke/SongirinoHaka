@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#2a2823',
+    borderColor: COLORS.listBorder,
   },
   total: {
     flex: 1,
@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
   list: {
     flexGrow: 0,
     borderWidth: 1,
-    borderColor: '#2a2823',
+    borderColor: COLORS.listBorder,
   },
   listContent: {
     flexGrow: 0,

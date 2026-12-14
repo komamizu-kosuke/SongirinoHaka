@@ -1,5 +1,6 @@
 /**
- * 墓誌（墓の詳しい情報）
+ * 墓誌（墓の詳しい情報）。画面からは GraveRecord だけを使う
+ * - GraveRecord：ボタンとパネルの組。どの画面でも、ボタンは同じ位置に出る
  * - GraveRecordButton：墓の下（お参りするボタンの上）に置く「墓誌を見る」ボタン
  * - GraveRecordPanel：押すと墓の前に出るパネル
  *   形は、画面中央のカード・上に見出し・右上に×・カードの外を押しても閉じる
@@ -7,6 +8,7 @@
  * 死因（25文字）・遺言（60文字）が最大でも切れないよう、値は折り返し、カードの中はスクロールできる
  */
 
+import { useState } from 'react';
 import { Modal, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from './AppText';
 import { TapPressable } from './TapPressable';
@@ -17,6 +19,33 @@ import { fullGraveName, GRAVE_KIND_LABEL } from '../Domain/GraveKind';
 import { formatHoldingPeriod } from '../Domain/HoldingPeriod';
 import type { VisitSummary } from '../Data/GraveRepository';
 import { COLORS, SERIF } from '../Theme/Colors';
+import { toScreenX, toScreenY, type Viewport } from '../Theme/Viewport';
+
+// 「墓誌を見る」ボタンの位置と幅（仮想座標）。墓の下、お参りするボタンの上
+const BUTTON_POS = { left: 115, top: 708, width: 160 };
+
+type Props = {
+  grave: Grave;
+  visit: VisitSummary;
+  viewport: Viewport;
+};
+
+export function GraveRecord({ grave, visit, viewport }: Props) {
+  const [open, setOpen] = useState(false);
+  const s = viewport.scale;
+  return (
+    <>
+      <GraveRecordButton
+        onPress={() => setOpen(true)}
+        scale={s}
+        left={toScreenX(viewport, BUTTON_POS.left)}
+        top={toScreenY(viewport, BUTTON_POS.top)}
+        width={BUTTON_POS.width * s}
+      />
+      <GraveRecordPanel visible={open} onClose={() => setOpen(false)} grave={grave} visit={visit} scale={s} />
+    </>
+  );
+}
 
 type ButtonProps = {
   onPress: () => void;
@@ -26,7 +55,7 @@ type ButtonProps = {
   width: number;
 };
 
-export function GraveRecordButton({ onPress, scale, left, top, width }: ButtonProps) {
+function GraveRecordButton({ onPress, scale, left, top, width }: ButtonProps) {
   return (
     <TapPressable
       accessibilityRole="button"
@@ -51,7 +80,7 @@ type PanelProps = {
   scale: number;
 };
 
-export function GraveRecordPanel({ visible, onClose, grave, visit, scale }: PanelProps) {
+function GraveRecordPanel({ visible, onClose, grave, visit, scale }: PanelProps) {
   const s = Math.min(scale, 1.1);
   const product = grave.securityCode ? `${grave.securityCode}　${grave.productName}` : grave.productName;
   const rows: [string, string, boolean?][] = [
@@ -106,11 +135,11 @@ const styles = StyleSheet.create({
     position: 'absolute',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#5a5140',
-    backgroundColor: 'rgba(9, 9, 11, 0.85)',
+    borderColor: COLORS.sceneBorder,
+    backgroundColor: COLORS.recordButtonFill,
   },
   buttonPressed: {
-    backgroundColor: '#1c1913',
+    backgroundColor: COLORS.selectedFill,
   },
   buttonText: {
     color: COLORS.gold,
@@ -118,13 +147,13 @@ const styles = StyleSheet.create({
   },
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.55)',
+    backgroundColor: COLORS.recordOverlay,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 16,
   },
   card: {
-    backgroundColor: '#0d0d10',
+    backgroundColor: COLORS.recordBackground,
     borderRadius: 12,
     borderWidth: 1,
     borderColor: COLORS.panelBorder,
@@ -142,7 +171,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#2e2b25',
+    borderBottomColor: COLORS.divider,
   },
   label: {
     color: COLORS.gold,

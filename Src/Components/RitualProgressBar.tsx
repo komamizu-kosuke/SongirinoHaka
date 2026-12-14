@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
   },
   track: {
     flex: 1,
-    backgroundColor: '#2a2824',
+    backgroundColor: COLORS.ritualTrack,
     overflow: 'hidden',
   },
   fill: {
@@ -64,6 +64,6 @@ const styles = StyleSheet.create({
     height: '100%',
     // 左端を起点に伸ばす
     transformOrigin: 'left center',
-    backgroundColor: '#c9a35a',
+    backgroundColor: COLORS.ritualFill,
   },
 });

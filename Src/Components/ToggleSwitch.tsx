@@ -46,17 +46,17 @@ export function ToggleSwitch({ value, onChange, accessibilityLabel, scale }: Pro
 
 const styles = StyleSheet.create({
   track: {
-    backgroundColor: '#2c2c2c',
+    backgroundColor: COLORS.toggleTrack,
     borderWidth: 1,
-    borderColor: '#3a3a3a',
+    borderColor: COLORS.toggleBorder,
   },
   trackOn: {
-    backgroundColor: '#6e5d3c',
-    borderColor: '#8c7a52',
+    backgroundColor: COLORS.toggleTrackOn,
+    borderColor: COLORS.toggleBorderOn,
   },
   knob: {
     position: 'absolute',
-    backgroundColor: '#8a8a8a',
+    backgroundColor: COLORS.toggleKnob,
   },
   knobOn: {
     backgroundColor: COLORS.gold,

@@ -24,9 +24,6 @@ import { parseBody, parseLine, type Segment } from '../Texts/RichText';
 import { COLORS, SERIF } from '../Theme/Colors';
 import { useViewport } from '../Theme/Viewport';
 
-// 墓地の夜に合わせた、青みのある暗い背景
-const NIGHT_BACKGROUND = '#07080d';
-
 // メールアプリ・ブラウザで開く（開けなくても何もしない）
 function openLink(url: string) {
   Linking.openURL(url).catch(() => undefined);
@@ -142,11 +139,11 @@ export function AboutScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: NIGHT_BACKGROUND,
+    backgroundColor: COLORS.aboutBackground,
   },
   section: {
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#25242a',
+    borderBottomColor: COLORS.aboutDivider,
   },
   heading: {
     color: COLORS.documentAccent,

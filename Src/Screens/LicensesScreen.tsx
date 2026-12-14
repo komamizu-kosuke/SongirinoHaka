@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
   },
   line: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: '#2e2b25',
+    backgroundColor: COLORS.divider,
   },
   heading: {
     color: COLORS.documentAccent,

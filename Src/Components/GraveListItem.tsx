@@ -49,13 +49,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#2a2823',
+    borderBottomColor: COLORS.listBorder,
   },
   selected: {
-    backgroundColor: '#1b1813',
+    backgroundColor: COLORS.listSelectedFill,
   },
   pressed: {
-    backgroundColor: '#211d16',
+    backgroundColor: COLORS.listPressedFill,
   },
   marker: {
     position: 'absolute',

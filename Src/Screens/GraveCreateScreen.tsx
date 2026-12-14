@@ -351,7 +351,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   dim: {
-    backgroundColor: 'rgba(6, 6, 8, 0.84)',
+    backgroundColor: COLORS.formDim,
   },
   titleRow: {
     position: 'absolute',
@@ -397,7 +397,7 @@ const styles = StyleSheet.create({
     color: COLORS.danger,
   },
   warning: {
-    color: '#d0a85a',
+    color: COLORS.warning,
   },
   formError: {
     color: COLORS.danger,
@@ -415,14 +415,14 @@ const styles = StyleSheet.create({
     marginTop: 4,
     borderWidth: 1,
     borderColor: COLORS.inputBorder,
-    backgroundColor: '#101013',
+    backgroundColor: COLORS.suggestionBackground,
   },
   suggestion: {
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: COLORS.inputBorder,
   },
   pressed: {
-    backgroundColor: '#1c1913',
+    backgroundColor: COLORS.selectedFill,
   },
   preview: {
     color: COLORS.goldBright,

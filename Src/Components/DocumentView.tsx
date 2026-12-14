@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
   },
   section: {
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#2e2b25',
+    borderBottomColor: COLORS.divider,
   },
   heading: {
     color: COLORS.documentAccent,

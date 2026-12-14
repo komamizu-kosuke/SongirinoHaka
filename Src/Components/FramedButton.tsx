@@ -82,28 +82,28 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#8c7a52',
+    borderColor: COLORS.buttonBorder,
     backgroundColor: COLORS.buttonFill,
   },
   pressed: {
-    backgroundColor: '#221e16',
+    backgroundColor: COLORS.buttonPressedFill,
   },
   disabled: {
-    borderColor: '#2e2b25',
-    backgroundColor: 'rgba(14,14,16,0.9)',
+    borderColor: COLORS.buttonDisabledBorder,
+    backgroundColor: COLORS.buttonDisabledFill,
   },
   label: {
     color: COLORS.goldBright,
     fontFamily: SERIF,
   },
   dangerFrame: {
-    borderColor: '#7a4234',
+    borderColor: COLORS.buttonDangerBorder,
   },
   mutedFrame: {
-    borderColor: '#3a3730',
+    borderColor: COLORS.buttonMutedBorder,
   },
   dangerLabel: {
-    color: '#d88a72',
+    color: COLORS.dangerSoft,
   },
   mutedLabel: {
     color: COLORS.textDim,

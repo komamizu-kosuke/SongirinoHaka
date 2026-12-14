@@ -9,6 +9,7 @@ import { Animated, StyleSheet } from 'react-native';
 import { DrawerActions, useNavigation } from '@react-navigation/native';
 import { useDrawerStatus } from '@react-navigation/drawer';
 import { TapPressable } from './TapPressable';
+import { COLORS } from '../Theme/Colors';
 
 export function SidebarBackdrop() {
   const navigation = useNavigation();
@@ -34,6 +35,6 @@ export function SidebarBackdrop() {
 
 const styles = StyleSheet.create({
   dim: {
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    backgroundColor: COLORS.overlay,
   },
 });

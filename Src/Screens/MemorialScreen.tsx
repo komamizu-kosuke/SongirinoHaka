@@ -196,10 +196,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: COLORS.panel,
     borderWidth: 1,
-    borderColor: '#5a4a3a',
+    borderColor: COLORS.memorialBorder,
   },
   title: {
-    color: '#e6d3a3',
+    color: COLORS.ritualText,
     fontFamily: SERIF,
   },
   body: {

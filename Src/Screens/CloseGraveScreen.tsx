@@ -169,24 +169,24 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   dim: {
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    backgroundColor: COLORS.overlay,
   },
   sheet: {
-    backgroundColor: '#0c0c0e',
+    backgroundColor: COLORS.sheetBackground,
     borderTopLeftRadius: 18,
     borderTopRightRadius: 18,
     borderTopWidth: 1,
-    borderColor: '#3a3428',
+    borderColor: COLORS.sheetBorder,
   },
   handle: {
     alignSelf: 'center',
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#4a4538',
+    backgroundColor: COLORS.sheetHandle,
   },
   title: {
-    color: '#d88a72',
+    color: COLORS.dangerSoft,
     fontFamily: SERIF,
     textAlign: 'center',
   },
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
   list: {
     flexGrow: 0,
     borderWidth: 1,
-    borderColor: '#2a2823',
+    borderColor: COLORS.listBorder,
   },
   confirm: {
     color: COLORS.text,
@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
     width: '78%',
   },
   ask: {
-    color: '#e0b8a8',
+    color: COLORS.closeGraveAsk,
     fontFamily: SERIF,
     textAlign: 'center',
   },

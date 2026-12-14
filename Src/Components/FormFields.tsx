@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   },
   tabSelected: {
     borderColor: COLORS.gold,
-    backgroundColor: '#1c1913',
+    backgroundColor: COLORS.selectedFill,
   },
   tabText: {
     color: COLORS.textDim,

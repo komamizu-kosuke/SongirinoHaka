@@ -3,7 +3,7 @@
  * 「墓が建ちました」と墓格を表示。墓石に墓名、台に入力情報。花と水はお供え済み。右上にお参り回数（建立直後は0回）
  */
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../Components/AppText';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
@@ -11,7 +11,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AppHeader } from '../Components/AppHeader';
 import { FramedButton } from '../Components/FramedButton';
 import { GraveMissing } from '../Components/GraveMissing';
-import { GraveRecordButton, GraveRecordPanel } from '../Components/GraveRecord';
+import { GraveRecord } from '../Components/GraveRecord';
 
 import { GRAVE_GRADE_LABEL, getGraveGrade, type GraveGrade } from '../Domain/GraveGrade';
 import { GraveyardCanvas } from '../Graveyard/GraveyardCanvas';
@@ -41,7 +41,6 @@ export function GraveBuiltScreen() {
   const { timeOfDay } = useTimeOfDay();
   const { state } = useGrave(graveId);
   const s = viewport.scale;
-  const [recordOpen, setRecordOpen] = useState(false);
 
   const scene = useMemo(
     () => (state.status === 'ready' ? toGraveScene(state.grave, state.visit.count) : null),
@@ -85,24 +84,7 @@ export function GraveBuiltScreen() {
       )}
 
       {/* 墓誌を見る（墓の下、お参りするボタンの上） */}
-      {state.status === 'ready' && (
-        <>
-          <GraveRecordButton
-            onPress={() => setRecordOpen(true)}
-            scale={s}
-            left={toScreenX(viewport, 115)}
-            top={toScreenY(viewport, 708)}
-            width={160 * s}
-          />
-          <GraveRecordPanel
-            visible={recordOpen}
-            onClose={() => setRecordOpen(false)}
-            grave={state.grave}
-            visit={state.visit}
-            scale={s}
-          />
-        </>
-      )}
+      {state.status === 'ready' && <GraveRecord grave={state.grave} visit={state.visit} viewport={viewport} />}
 
       {(state.status === 'missing' || state.status === 'error') && (
         <GraveMissing
@@ -128,7 +110,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: COLORS.panel,
     borderWidth: 1,
-    borderColor: '#5a5140',
+    borderColor: COLORS.sceneBorder,
   },
   bannerText: {
     color: COLORS.text,
@@ -137,7 +119,7 @@ const styles = StyleSheet.create({
   gradeTag: {
     backgroundColor: COLORS.panel,
     borderWidth: 1,
-    borderColor: '#5a5140',
+    borderColor: COLORS.sceneBorder,
   },
   gradeText: {
     color: COLORS.gold,

@@ -12,7 +12,7 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AppHeader } from '../Components/AppHeader';
 import { FramedButton } from '../Components/FramedButton';
-import { GraveRecordButton, GraveRecordPanel } from '../Components/GraveRecord';
+import { GraveRecord } from '../Components/GraveRecord';
 
 import { getGraveService } from '../Data/AppData';
 import type { FeaturedGraveInfo } from '../Data/GraveService';
@@ -44,7 +44,6 @@ export function HomeScreen() {
   const [info, setInfo] = useState<FeaturedGraveInfo | null>(null);
   const [tick, setTick] = useState(0);
   const s = viewport.scale;
-  const [recordOpen, setRecordOpen] = useState(false);
 
   useFocusEffect(useCallback(() => setTick(t => t + 1), []));
 
@@ -128,24 +127,7 @@ export function HomeScreen() {
       )}
 
       {/* 墓誌を見る（墓の下、お参りするボタンの上） */}
-      {info && (
-        <>
-          <GraveRecordButton
-            onPress={() => setRecordOpen(true)}
-            scale={s}
-            left={toScreenX(viewport, 115)}
-            top={toScreenY(viewport, 708)}
-            width={160 * s}
-          />
-          <GraveRecordPanel
-            visible={recordOpen}
-            onClose={() => setRecordOpen(false)}
-            grave={info.grave}
-            visit={info.visit}
-            scale={s}
-          />
-        </>
-      )}
+      {info && <GraveRecord grave={info.grave} visit={info.visit} viewport={viewport} />}
     </View>
   );
 }
@@ -162,7 +144,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: COLORS.panel,
     borderWidth: 1,
-    borderColor: '#4a4436',
+    borderColor: COLORS.homeBorder,
   },
   welcome: {
     color: COLORS.text,
@@ -175,7 +157,7 @@ const styles = StyleSheet.create({
   last: {
     color: COLORS.gold,
     fontFamily: SERIF,
-    textShadowColor: 'rgba(0,0,0,0.8)',
+    textShadowColor: COLORS.textShadowStrong,
     textShadowRadius: 3,
   },
   chipRow: {
@@ -186,7 +168,7 @@ const styles = StyleSheet.create({
   chip: {
     backgroundColor: COLORS.panel,
     borderWidth: 1,
-    borderColor: '#4a4436',
+    borderColor: COLORS.homeBorder,
   },
   chipText: {
     color: COLORS.text,

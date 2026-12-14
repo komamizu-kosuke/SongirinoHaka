@@ -31,7 +31,7 @@ jest.mock('../Src/Graveyard/GraveScene', () => ({ toGraveScene: () => null }));
 jest.mock('../Src/Graveyard/TimeOfDay', () => ({ useTimeOfDay: () => ({ timeOfDay: 'day' }) }));
 jest.mock('../Src/Components/AppHeader', () => ({ AppHeader: () => null }));
 jest.mock('../Src/Components/FramedButton', () => ({ FramedButton: () => null }));
-jest.mock('../Src/Components/GraveRecord', () => ({ GraveRecordButton: () => null, GraveRecordPanel: () => null }));
+jest.mock('../Src/Components/GraveRecord', () => ({ GraveRecord: () => null }));
 jest.mock('../Src/Theme/Viewport', () => ({
   useViewport: () => ({ scale: 1 }),
   toScreenX: () => 0,
