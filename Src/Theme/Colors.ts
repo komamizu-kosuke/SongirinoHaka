@@ -26,5 +26,5 @@ export const COLORS = {
   inputBorderFocused: '#8c7a52',
 } as const;
 
-// 明朝体系の仮のフォント（本番では同梱の明朝体に差し替える）
+// 明朝体系のフォント（端末に入っているものを使う。アプリには同梱しない）
 export const SERIF = 'serif';

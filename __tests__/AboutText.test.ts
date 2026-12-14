@@ -6,7 +6,7 @@
 
 import { ABOUT } from '../Src/Texts/Documents';
 import { aboutInserts } from '../Src/Texts/AboutInserts';
-import { emailInsert, parseLine, plainText, urlInsert, PENDING_LABEL } from '../Src/Texts/RichText';
+import { emailInsert, parseLine, plainText, PENDING_LABEL } from '../Src/Texts/RichText';
 import { getStockListUpdatedAt } from '../Src/Data/StockListRepository';
 
 // 決めた文章（このとおりに表示する）
@@ -108,13 +108,10 @@ test('ほかのアプリの紹介とリンクが入っていない（開くの�
 
 test('値が空の間は「作成中」と出て、押しても何も開かない', () => {
   expect(emailInsert('')).toEqual({ label: PENDING_LABEL });
-  expect(urlInsert('', '名前')).toEqual({ label: PENDING_LABEL });
-  expect(urlInsert('https://example.com/', '名前')).toEqual({ label: '名前', url: 'https://example.com/' });
 });
 
-test('値が入ると、メールはメールアプリ、URLはブラウザで開く先になる', () => {
+test('値が入ると、メールはメールアプリで開く先になる', () => {
   expect(emailInsert('a@example.com')).toEqual({ label: 'a@example.com', url: 'mailto:a@example.com' });
-  expect(urlInsert('https://example.com/app')).toEqual({ label: 'https://example.com/app', url: 'https://example.com/app' });
   const seg = parseLine('メール：{CONTACT_EMAIL}', { CONTACT_EMAIL: emailInsert('a@example.com') });
   expect(seg).toEqual([
     { kind: 'text', text: 'メール：' },

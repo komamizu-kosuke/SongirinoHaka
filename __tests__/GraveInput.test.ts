@@ -5,7 +5,6 @@
 import type { GraveInput } from '../Src/Domain/Grave';
 
 import {
-  isValidGraveInput,
   normalizeGraveInput,
   normalizeSecurityCode,
   validateGraveInput,
@@ -67,7 +66,6 @@ describe('入力チェック', () => {
 
   test('正しい入力はエラーなし', () => {
     expect(validateGraveInput(valid)).toEqual({});
-    expect(isValidGraveInput(valid)).toBe(true);
   });
 
   test('証券コードは英数字4桁。空欄でもよい', () => {

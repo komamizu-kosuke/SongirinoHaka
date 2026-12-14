@@ -127,8 +127,3 @@ export function validateGraveInput(input: GraveInput, now?: Date): GraveErrors {
 
   return errors;
 }
-
-// エラーがないか
-export function isValidGraveInput(input: GraveInput): boolean {
-  return Object.keys(validateGraveInput(input)).length === 0;
-}

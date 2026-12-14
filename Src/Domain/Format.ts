@@ -27,13 +27,6 @@ export function formatLossShort(lossManYen: number): string {
   return formatLoss(lossManYen).replace(/円$/, '');
 }
 
-// 日付を「2026/11/29」の形にする（日本時間）
-export function formatDate(ms: number): string {
-  const d = toJstParts(ms);
-  const p = (v: number) => String(v).padStart(2, '0');
-  return `${d.year}/${p(d.month)}/${p(d.day)}`;
-}
-
 // 日時を「2026/11/29 22:14」の形にする（日本時間）
 export function formatDateTime(ms: number): string {
   const d = toJstParts(ms);

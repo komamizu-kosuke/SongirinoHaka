@@ -55,8 +55,3 @@ export function plainText(body: string, inserts: Record<string, Insert>): string
 export function emailInsert(address: string): Insert {
   return address ? { label: address, url: `mailto:${address}` } : { label: PENDING_LABEL };
 }
-
-// URLの差し込み（空なら「作成中」で押せない）。label を渡すと、URLの代わりにその文字を出す
-export function urlInsert(url: string, label?: string): Insert {
-  return url ? { label: label ?? url, url } : { label: PENDING_LABEL };
-}

@@ -1,5 +1,5 @@
 /**
- * お参り回数・前回のお参り・連続日数の計算
+ * 連続日数の計算（お参り回数と前回のお参りは、SqliteGraveRepository がデータベースで数える）
  *
  * 連続日数の決まり（日付の区切りは日本時間の0時）
  * - 今日お参りしていれば、今日まで続いている日数
@@ -8,27 +8,7 @@
  * 連続日数はアプリ設定（streakDays・lastVisitDate）に持つ。墓じまいでログが消えても、連続日数は消えない。
  */
 
-import type { VisitLog } from './Grave';
 import { toJstParts } from './JapanTime';
-
-// その墓のお参り回数
-export function countVisits(logs: readonly VisitLog[], graveId: string): number {
-  return logs.reduce((n, l) => (l.graveId === graveId ? n + 1 : n), 0);
-}
-
-// その墓の前回のお参り日時。まだなら null
-export function getLastVisitAt(
-  logs: readonly VisitLog[],
-  graveId: string,
-): number | null {
-  let last: number | null = null;
-  for (const l of logs) {
-    if (l.graveId === graveId && (last === null || l.visitedAt > last)) {
-      last = l.visitedAt;
-    }
-  }
-  return last;
-}
 
 // 日本時間での日付を「2026-11-29」の形にする
 export function toDateKey(date: Date): string {

@@ -23,7 +23,7 @@ export type Viewport = {
 
 /**
  * 画面の大きさから拡大率と位置を求める
- * reserveBottom：将来の広告などのために、画面の下に空けておく高さ（dp）。今は0
+ * reserveBottom：画面の下に空けておく高さ（dp）。ナビゲーションバーの分に使う
  */
 export function computeViewport(
   screenWidth: number,

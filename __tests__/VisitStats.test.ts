@@ -1,14 +1,11 @@
 /**
- * お参り回数・前回のお参り・連続日数のテスト
+ * 連続日数のテスト
  * 日付は端末の時刻（ローカル時刻）で作る
  */
 
-import type { VisitLog } from '../Src/Domain/Grave';
 import {
-  countVisits,
   diffDays,
   getDisplayStreak,
-  getLastVisitAt,
   toDateKey,
   updateStreakOnVisit,
   type StreakState,
@@ -24,27 +21,6 @@ const NONE: StreakState = { streakDays: 0, lastVisitDate: null };
 function visitAll(dates: Date[], start: StreakState = NONE): StreakState {
   return dates.reduce((s, d) => updateStreakOnVisit(s, d), start);
 }
-
-describe('お参り回数と前回のお参り', () => {
-  const logs: VisitLog[] = [
-    { id: '1', graveId: 'a', visitedAt: 100 },
-    { id: '2', graveId: 'b', visitedAt: 200 },
-    { id: '3', graveId: 'a', visitedAt: 300 },
-    { id: '4', graveId: 'a', visitedAt: 250 },
-  ];
-
-  test('墓ごとの回数', () => {
-    expect(countVisits(logs, 'a')).toBe(3);
-    expect(countVisits(logs, 'b')).toBe(1);
-    expect(countVisits(logs, 'c')).toBe(0);
-  });
-
-  test('前回のお参りは、その墓のログのうち最新の日時（並び順に関係なく）', () => {
-    expect(getLastVisitAt(logs, 'a')).toBe(300);
-    expect(getLastVisitAt(logs, 'b')).toBe(200);
-    expect(getLastVisitAt(logs, 'c')).toBeNull();
-  });
-});
 
 describe('日付の扱い', () => {
   test('日付は端末の時刻の0時で区切る', () => {

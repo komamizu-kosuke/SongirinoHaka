@@ -66,7 +66,7 @@ function SkyLayerBase({ palette }: Props) {
 
       {palette.celestial === 'moon' && (
         <Group>
-          {/* 星（またたきは手順9で入れる） */}
+          {/* 星 */}
           <Points
             points={STARS.map(s => vec(s.x, s.y))}
             mode="points"
