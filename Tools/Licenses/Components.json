@@ -1,0 +1,491 @@
+{
+  "about": "ライセンス画面に必要な部品のうち、npm の部品以外のものと、ライセンスファイルが同梱されていない npm の部品の情報。file はこのフォルダの Texts か、プロジェクトの中のファイル。url は入手元。部品の版を変えたら、ライセンス文も同じ版のものに入れ替える。画面には、表示が必須のものだけを出す",
+  "fullText": {
+    "Apache-2.0": {
+      "file": "Texts/Apache2.txt",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+      "from": "Apache License",
+      "to": "END OF TERMS AND CONDITIONS"
+    }
+  },
+  "npm": {
+    "@react-native/asset-utils": {
+      "file": "node_modules/react-native/LICENSE"
+    },
+    "@react-native/js-polyfills": {
+      "file": "node_modules/react-native/LICENSE"
+    },
+    "@react-native/normalize-colors": {
+      "file": "node_modules/react-native/LICENSE"
+    },
+    "@react-native/virtualized-lists": {
+      "file": "node_modules/react-native/LICENSE"
+    },
+    "metro-runtime": {
+      "file": "Texts/Metro.txt",
+      "version": "0.87.3",
+      "url": "https://raw.githubusercontent.com/facebook/metro/v0.87.3/LICENSE"
+    },
+    "react-native-audio-api": {
+      "file": "Texts/ReactNativeAudioApi.txt",
+      "version": "1.0.1",
+      "url": "https://raw.githubusercontent.com/software-mansion/react-native-audio-api/1.0.1/LICENSE"
+    },
+    "react-native-mmkv": {
+      "file": "Texts/ReactNativeMmkv.txt",
+      "version": "4.3.2",
+      "url": "https://raw.githubusercontent.com/mrousavy/react-native-mmkv/v4.3.2/LICENSE"
+    }
+  },
+  "gradle": [
+    {
+      "match": "androidx.",
+      "license": "Apache-2.0",
+      "file": "Texts/AndroidX.txt",
+      "url": "androidx.core:core:1.18.0 の AAR に同梱の LICENSE.txt"
+    },
+    {
+      "match": "com.facebook.fbjni:",
+      "license": "Apache-2.0",
+      "file": "Texts/Fbjni.txt",
+      "url": "https://raw.githubusercontent.com/facebookincubator/fbjni/v0.7.0/LICENSE"
+    },
+    {
+      "match": "com.facebook.fresco:",
+      "license": "MIT",
+      "file": "Texts/Fresco.txt",
+      "url": "https://raw.githubusercontent.com/facebook/fresco/v3.7.0/LICENSE"
+    },
+    {
+      "match": "com.facebook.hermes:",
+      "license": "MIT",
+      "file": "Texts/Hermes.txt",
+      "url": "https://raw.githubusercontent.com/facebook/hermes/hermes-v260318099.0.5/LICENSE"
+    },
+    {
+      "match": "com.facebook.infer.annotation:",
+      "license": "MIT",
+      "file": "Texts/Infer.txt",
+      "url": "https://raw.githubusercontent.com/facebook/infer/main/LICENSE"
+    },
+    {
+      "match": "com.facebook.react:",
+      "license": "MIT",
+      "file": "node_modules/react-native/LICENSE"
+    },
+    {
+      "match": "com.facebook.soloader:",
+      "license": "Apache-2.0",
+      "file": "Texts/SoLoader.txt",
+      "url": "https://raw.githubusercontent.com/facebook/SoLoader/v0.12.1/LICENSE"
+    },
+    {
+      "match": "com.facebook.yoga:",
+      "license": "MIT",
+      "file": "Texts/Yoga.txt",
+      "url": "https://raw.githubusercontent.com/facebook/yoga/v1.19.0/LICENSE"
+    },
+    {
+      "match": "com.google.android.material:",
+      "license": "Apache-2.0",
+      "file": "Texts/Material.txt",
+      "url": "https://raw.githubusercontent.com/material-components/material-components-android/1.13.0/LICENSE"
+    },
+    {
+      "match": "com.google.code.findbugs:jsr305:",
+      "license": "Apache-2.0",
+      "file": "Texts/Apache2.txt",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.txt（配布元の POM に書かれたライセンス）"
+    },
+    {
+      "match": "com.google.errorprone:",
+      "license": "Apache-2.0",
+      "file": "Texts/ErrorProne.txt",
+      "url": "https://raw.githubusercontent.com/google/error-prone/v2.15.0/COPYING"
+    },
+    {
+      "match": "com.google.guava:",
+      "license": "Apache-2.0",
+      "file": "Texts/Guava.txt",
+      "url": "https://raw.githubusercontent.com/google/guava/v31.1/COPYING"
+    },
+    {
+      "match": "com.google.oboe:",
+      "license": "Apache-2.0",
+      "file": "Texts/Oboe.txt",
+      "url": "https://raw.githubusercontent.com/google/oboe/1.9.3/LICENSE"
+    },
+    {
+      "match": "com.parse.bolts:",
+      "license": "BSD-3-Clause",
+      "file": "Texts/Bolts.txt",
+      "url": "https://raw.githubusercontent.com/BoltsFramework/Bolts-Android/1.4.0/LICENSE",
+      "copyright": [
+        "Copyright (c) 2013-present, Facebook, Inc. All rights reserved."
+      ],
+      "from": "Redistribution and use in source"
+    },
+    {
+      "match": "com.squareup.okhttp3:okhttp:",
+      "license": "Apache-2.0",
+      "file": "Texts/OkHttp.txt",
+      "notice": "Texts/OkHttpNotice.txt",
+      "url": "https://raw.githubusercontent.com/square/okhttp/parent-4.9.2/LICENSE.txt（NOTICE は JAR に同梱の okhttp3/internal/publicsuffix/NOTICE）"
+    },
+    {
+      "match": "com.squareup.okhttp3:",
+      "license": "Apache-2.0",
+      "file": "Texts/OkHttp.txt",
+      "url": "https://raw.githubusercontent.com/square/okhttp/parent-4.9.2/LICENSE.txt"
+    },
+    {
+      "match": "com.squareup.okio:",
+      "license": "Apache-2.0",
+      "file": "Texts/Okio.txt",
+      "url": "https://raw.githubusercontent.com/square/okio/parent-2.9.0/LICENSE.txt"
+    },
+    {
+      "match": "io.github.zhongwuzw:",
+      "license": "BSD-3-Clause",
+      "file": "Texts/Mmkv.txt",
+      "copyright": [
+        "Copyright (C) 2018 THL A29 Limited, a Tencent company.  All rights reserved."
+      ],
+      "url": "https://raw.githubusercontent.com/Tencent/MMKV/v2.4.1/LICENSE.TXT",
+      "after": "Terms of the BSD 3-Clause License:",
+      "from": "Redistribution and use in source",
+      "to": "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS"
+    },
+    {
+      "match": "javax.inject:",
+      "license": "Apache-2.0",
+      "file": "Texts/Apache2.txt",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.txt（配布元の POM に書かれたライセンス）"
+    },
+    {
+      "match": "org.jetbrains:annotations:",
+      "license": "Apache-2.0",
+      "file": "Texts/JetbrainsAnnotations.txt",
+      "url": "https://raw.githubusercontent.com/JetBrains/java-annotations/23.0.0/LICENSE.txt"
+    },
+    {
+      "match": "org.jetbrains.kotlin:",
+      "license": "Apache-2.0",
+      "file": "Texts/Kotlin.txt",
+      "url": "https://raw.githubusercontent.com/JetBrains/kotlin/v2.2.10/license/LICENSE.txt"
+    },
+    {
+      "match": "org.jetbrains.kotlinx:",
+      "license": "Apache-2.0",
+      "file": "Texts/Coroutines.txt",
+      "url": "https://raw.githubusercontent.com/Kotlin/kotlinx.coroutines/1.9.0/LICENSE.txt"
+    },
+    {
+      "match": "org.jspecify:",
+      "license": "Apache-2.0",
+      "file": "Texts/JSpecify.txt",
+      "url": "https://raw.githubusercontent.com/jspecify/jspecify/v1.0.0/LICENSE"
+    }
+  ],
+  "gradleWithoutFiles": [
+    "androidx.annotation:annotation",
+    "androidx.collection:collection",
+    "androidx.graphics:graphics-shapes",
+    "androidx.window:window-core",
+    "org.jetbrains.kotlin:kotlin-bom",
+    "org.jetbrains.kotlin:kotlin-stdlib-common",
+    "org.jetbrains.kotlinx:kotlinx-coroutines-bom",
+    "org.jetbrains.kotlinx:kotlinx-coroutines-core"
+  ],
+  "embedded": [
+    {
+      "name": "Yoga",
+      "in": "React Native",
+      "license": "MIT",
+      "file": "node_modules/react-native/LICENSE"
+    },
+    {
+      "name": "Folly 2024.11.18.00",
+      "in": "React Native",
+      "license": "Apache-2.0",
+      "file": "Texts/Folly.txt",
+      "url": "https://raw.githubusercontent.com/facebook/folly/v2024.11.18.00/LICENSE"
+    },
+    {
+      "name": "glog 0.3.5",
+      "in": "React Native",
+      "license": "BSD-3-Clause",
+      "file": "Texts/Glog.txt",
+      "url": "https://raw.githubusercontent.com/google/glog/v0.3.5/COPYING",
+      "from": "Copyright (c) 2008",
+      "to": "OF THIS SOFTWARE, EVEN IF"
+    },
+    {
+      "name": "double-conversion 1.1.6",
+      "in": "React Native",
+      "license": "BSD-3-Clause",
+      "file": "Texts/DoubleConversion.txt",
+      "url": "https://raw.githubusercontent.com/google/double-conversion/v1.1.6/COPYING"
+    },
+    {
+      "name": "ThreeTen backport",
+      "in": "kotlin-stdlib",
+      "license": "BSD-3-Clause",
+      "file": "Texts/ThreeTen.txt",
+      "url": "https://raw.githubusercontent.com/JetBrains/kotlin/v2.2.10/license/third_party/threetenbp_license.txt"
+    },
+    {
+      "name": "react-native-skia-android 154.0.0",
+      "in": "@shopify/react-native-skia",
+      "license": "MIT",
+      "file": "Texts/SkiaBinaries.txt",
+      "url": "https://raw.githubusercontent.com/wcandillon/react-native-skia-binaries/main/LICENSE"
+    },
+    {
+      "name": "css-color-parser",
+      "in": "@shopify/react-native-skia",
+      "license": "MIT",
+      "file": "node_modules/@shopify/react-native-skia/cpp/api/third_party/CSSColorParser.h",
+      "comment": "//",
+      "from": "Permission is hereby granted",
+      "to": "IN THE SOFTWARE.",
+      "copyright": [
+        "(c) Dean McNamee <dean@gmail.com>, 2012.",
+        "C++ port by Mapbox, Konstantin Käfer <mail@kkaefer.com>, 2014-2017."
+      ]
+    },
+    {
+      "name": "Skia m154",
+      "in": "@shopify/react-native-skia",
+      "license": "BSD-3-Clause",
+      "file": "Texts/Skia.txt",
+      "url": "https://raw.githubusercontent.com/google/skia/chrome/m154/LICENSE"
+    },
+    {
+      "name": "skcms",
+      "in": "Skia",
+      "license": "BSD-3-Clause",
+      "file": "Texts/Skcms.txt",
+      "comment": "//",
+      "from": "Copyright (c) 2018",
+      "to": "OF THIS SOFTWARE, EVEN IF",
+      "url": "https://skia.googlesource.com/skia/+/refs/heads/chrome/m154/modules/skcms/LICENSE"
+    },
+    {
+      "name": "libwebp",
+      "in": "Skia",
+      "license": "BSD-3-Clause",
+      "file": "Texts/LibWebp.txt",
+      "url": "https://chromium.googlesource.com/webm/libwebp/+/845d5476a866141ba35ac133f856fa62f0b7445f/COPYING"
+    },
+    {
+      "name": "Expat",
+      "in": "Skia",
+      "license": "MIT",
+      "file": "Texts/Expat.txt",
+      "url": "https://chromium.googlesource.com/external/github.com/libexpat/libexpat/+/6154446fccefbf3ca644894f598969113b0c7bcd/COPYING"
+    },
+    {
+      "name": "PIEX",
+      "in": "Skia",
+      "license": "Apache-2.0",
+      "file": "Texts/Piex.txt",
+      "url": "https://android.googlesource.com/platform/external/piex/+/bb217acdca1cc0c16b704669dd6f91a1b509c406/LICENSE"
+    },
+    {
+      "name": "Wuffs",
+      "in": "Skia",
+      "license": "Apache-2.0",
+      "file": "Texts/Wuffs.txt",
+      "url": "https://skia.googlesource.com/external/github.com/google/wuffs-mirror-release-c/+/e3f919ccfe3ef542cfc983a82146070258fb57f8/LICENSE"
+    },
+    {
+      "name": "Android NDK cpu-features",
+      "in": "Skia",
+      "license": "BSD-2-Clause",
+      "file": "Texts/AndroidCpuFeatures.txt",
+      "comment": " *",
+      "from": "Copyright (C) 2010",
+      "to": "SUCH DAMAGE.",
+      "url": "Android NDK に同梱の sources/android/cpufeatures/cpu-features.c の冒頭"
+    },
+    {
+      "name": "WebKit / Chromium (BiquadFilterNode)",
+      "in": "react-native-audio-api",
+      "license": "BSD-3-Clause",
+      "file": "node_modules/react-native-audio-api/common/cpp/audioapi/core/effects/BiquadFilterNode.cpp",
+      "comment": " *",
+      "from": "Copyright (C) 2010",
+      "to": "THIS SOFTWARE, EVEN IF"
+    },
+    {
+      "name": "WebKit / Chromium (PeriodicWave)",
+      "in": "react-native-audio-api",
+      "license": "BSD-3-Clause",
+      "file": "node_modules/react-native-audio-api/common/cpp/audioapi/core/effects/PeriodicWave.cpp",
+      "comment": " *",
+      "from": "Copyright (C) 2012",
+      "to": "THIS SOFTWARE, EVEN IF"
+    },
+    {
+      "name": "WebKit / Chromium (IIRFilterNode)",
+      "in": "react-native-audio-api",
+      "license": "BSD-2-Clause",
+      "file": "node_modules/react-native-audio-api/common/cpp/audioapi/core/effects/IIRFilterNode.cpp",
+      "comment": " *",
+      "from": "Copyright 2016",
+      "to": "SOFTWARE, EVEN IF"
+    },
+    {
+      "name": "WebKit / Chromium (VectorMath)",
+      "in": "react-native-audio-api",
+      "license": "BSD-2-Clause",
+      "file": "node_modules/react-native-audio-api/common/cpp/audioapi/dsp/VectorMath.cpp",
+      "comment": " *",
+      "from": "Copyright (C) 2010",
+      "to": "OF THIS SOFTWARE, EVEN IF"
+    },
+    {
+      "name": "r8brain-free-src 7.1",
+      "in": "react-native-audio-api",
+      "license": "MIT",
+      "file": "node_modules/react-native-audio-api/common/cpp/audioapi/dsp/r8brain/r8bbase.h",
+      "comment": " *",
+      "from": "The MIT License (MIT)",
+      "to": "DEALINGS IN THE SOFTWARE.",
+      "copyright": [
+        "r8brain-free-src Copyright (c) 2013-2025 Aleksey Vaneev"
+      ],
+      "credit": "Sample rate converter designed by Aleksey Vaneev of Voxengo"
+    },
+    {
+      "name": "AvxToNeon",
+      "in": "react-native-audio-api",
+      "license": "Apache-2.0",
+      "file": "Texts/Apache2.txt",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.txt（pf_neon_double_from_avx.h の冒頭に書かれたライセンス）"
+    },
+    {
+      "name": "ThreadSafeQueue",
+      "in": "react-native-worklets",
+      "license": "BSD-2-Clause",
+      "file": "Texts/Bsd2Clause.txt",
+      "from": "Redistribution and use",
+      "to": "THIS SOFTWARE IS PROVIDED",
+      "copyright": [
+        "Copyright (c) 2013 Juan Palacios juan.palacios.puyana@gmail.com"
+      ],
+      "copyrightFile": "node_modules/react-native-worklets/Common/cpp/worklets/Tools/ThreadSafeQueue.h",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/main/text/BSD-2-Clause.txt"
+    },
+    {
+      "name": "Android Open Source Project (ScaleGestureDetector)",
+      "in": "react-native-gesture-handler",
+      "license": "Apache-2.0",
+      "file": "Texts/Apache2.txt",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+    }
+  ],
+  "individual": [
+    {
+      "heading": "OpenSSL",
+      "in": "MMKV",
+      "file": "Texts/Mmkv.txt",
+      "after": "See below for the actual license texts.",
+      "from": "OpenSSL License:",
+      "to": "The licence and distribution terms",
+      "url": "https://raw.githubusercontent.com/Tencent/MMKV/v2.4.1/LICENSE.TXT"
+    },
+    {
+      "heading": "PFFFT",
+      "in": "react-native-audio-api",
+      "file": "node_modules/react-native-audio-api/common/cpp/audioapi/dsp/r8brain/fft/pffft_double.c",
+      "comment": "/*",
+      "from": "Copyright (c) 2013",
+      "to": "SOFTWARE."
+    },
+    {
+      "heading": "HarfBuzz",
+      "in": "Skia",
+      "file": "Texts/HarfBuzz.txt",
+      "from": "Copyright © 2010-2022",
+      "to": "PROVIDE MAINTENANCE",
+      "url": "https://chromium.googlesource.com/external/github.com/harfbuzz/harfbuzz/+/9cb1fee51069b206effb4736e443b038d230789d/COPYING"
+    },
+    {
+      "heading": "dtoa",
+      "in": "Hermes",
+      "file": "Texts/Dtoa.txt",
+      "comment": " *",
+      "from": "The author of this software",
+      "to": "OF THIS SOFTWARE OR ITS FITNESS",
+      "url": "https://raw.githubusercontent.com/facebook/hermes/hermes-v260318099.0.5/external/dtoa/dtoa.c の冒頭"
+    },
+    {
+      "heading": "FreeType",
+      "in": "Skia",
+      "file": "Texts/FreeType.txt",
+      "statement": "the software is based in part of the work of the FreeType Team",
+      "text": "This software is based in part of the work of the FreeType Team.",
+      "url": "https://chromium.googlesource.com/chromium/src/third_party/freetype2/+/264b5fbf5b912b39f98d038bf75d39be0a73f21b/docs/FTL.TXT"
+    },
+    {
+      "heading": "libjpeg-turbo",
+      "in": "Skia、Fresco",
+      "file": "Texts/LibJpegIjg.txt",
+      "statement": "this software is based in part on the work of the Independent JPEG Group",
+      "text": "This software is based in part on the work of the Independent JPEG Group.",
+      "url": "https://chromium.googlesource.com/chromium/deps/libjpeg_turbo/+/e14cbfaa85529d47f9f55b0f104a579c1061f9ad/README.ijg"
+    }
+  ],
+  "notRequired": [
+    {
+      "name": "SQLite、miniaudio",
+      "reason": "パブリックドメイン"
+    },
+    {
+      "name": "zlib、libpng、base64.h、LightweightSemaphore",
+      "reason": "zlib License など。アプリの形で配るときは、表示が求められていない"
+    },
+    {
+      "name": "Boost、fast_float、moodycamel::ConcurrentQueue",
+      "reason": "Boost Software License 1.0（後の2つは、選べるライセンスの中から Boost を選ぶ）。機械語にして配るときは表示が不要"
+    },
+    {
+      "name": "fmt",
+      "reason": "MIT の例外の文により、機械語に組み込んで配るときは表示が不要"
+    },
+    {
+      "name": "libc++、LLVM（llvh）、dragonbox",
+      "reason": "Apache 2.0 with LLVM Exceptions。機械語に組み込んで配るときは表示が不要（Apache 2.0 の全文は載せている）"
+    },
+    {
+      "name": "Adobe DNG SDK",
+      "reason": "表示を残す義務は、人が読める形（ソースコードなど）で配るとき"
+    },
+    {
+      "name": "Ooura FFT（fft4g.h）",
+      "reason": "用途を問わず自由に使い、配ってよいという許諾文で、配るときの表示は求めていない（https://www.kurims.kyoto-u.ac.jp/~ooura/fft.html）"
+    },
+    {
+      "name": "Public Suffix List",
+      "reason": "MPL 2.0。入手先とライセンスは、OkHttp の NOTICE として載せている"
+    },
+    {
+      "name": "Kotlin の NOTICE.txt",
+      "reason": "コンパイラーの配布物についての NOTICE で、アプリに入る kotlin-stdlib には付いていない"
+    },
+    {
+      "name": "glog の2つ目のライセンス文（gettimeofday）",
+      "reason": "Windows 用の処理（utilities.cc の #ifdef OS_WINDOWS の中）だけのもので、Android のアプリには入らない"
+    },
+    {
+      "name": "Apache License 2.0 の末尾の付録",
+      "reason": "自分の作品に Apache License を使うときの書き方の説明で、条文ではない"
+    }
+  ],
+  "representative": {
+    "about": "名前などの違いだけでまとめたとき、画面に載せる文章の元のファイル",
+    "BSD-3-Clause": "Texts/Skia.txt"
+  }
+}

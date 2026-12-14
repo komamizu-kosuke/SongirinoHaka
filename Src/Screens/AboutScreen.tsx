@@ -1,20 +1,25 @@
 /**
  * このアプリについて
- * 目的、誓いと供養の意味、使い方、墓に記す名前、自己責任、データ、広告、開発者への問い合わせ、ほかのアプリ
- * - 本文は Src/Texts/About.json。**文字** は太字、{名前} はメールアドレス・URL・日付の差し込み
- * - メールアドレスとURLは Src/Config/Links.ts の値。空の間は「作成中」と出し、押しても何もしない
- * - 一番下に、内蔵の銘柄一覧の日付を小さく出す
+ * 目的、誓いと供養の意味、使い方、墓に記す名前、自己責任、データ、広告、開発者への問い合わせ
+ * - 本文は Src/Texts/About.json。**文字** は太字、{名前} はメールアドレス・日付の差し込み
+ * - メールアドレスは Src/Config/Links.ts の値。空の間は「作成中」と出し、押しても何もしない
+ * - 本文の下に、内蔵の銘柄一覧の日付を小さく出す
+ * - 一番下に、「ライセンス」の画面を開くボタンを置く
  */
 
 import { useMemo } from 'react';
 import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../Components/AppText';
 import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DocumentHeader } from '../Components/DocumentHeader';
+import { FramedButton } from '../Components/FramedButton';
+import type { MainStackParamList } from '../Navigation/Types';
 import { TapPressable } from '../Components/TapPressable';
 import { aboutInserts } from '../Texts/AboutInserts';
 import { ABOUT } from '../Texts/Documents';
+import { LICENSES } from '../Texts/LicenseDocument';
 import { parseBody, parseLine, type Segment } from '../Texts/RichText';
 import { COLORS, SERIF } from '../Theme/Colors';
 import { useViewport } from '../Theme/Viewport';
@@ -97,7 +102,7 @@ function renderLines(lines: Segment[][], textStyle: object) {
 }
 
 export function AboutScreen() {
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<MainStackParamList>>();
   const { scale } = useViewport();
   const s = Math.min(scale, 1.1);
   const insets = useSafeAreaInsets();
@@ -122,6 +127,13 @@ export function AboutScreen() {
         <View style={{ marginTop: 18 * s }}>
           {renderLines([footnote], [styles.note, { fontSize: 10.5 * s, lineHeight: 17 * s }])}
         </View>
+        <FramedButton
+          label={LICENSES.title}
+          scale={s}
+          fontSize={14}
+          onPress={() => navigation.navigate('Licenses')}
+          style={{ marginTop: 22 * s }}
+        />
       </ScrollView>
     </View>
   );

@@ -14,7 +14,7 @@ describe('画面ごとの音量の段階', () => {
     expect(bgmLevelForRoute('GraveCreate')).toBe('graveyard');
   });
 
-  test.each(['About', 'Terms', 'PrivacyPolicy', 'Boot'])('%s では止める', name => {
+  test.each(['About', 'Licenses', 'Terms', 'PrivacyPolicy', 'Boot'])('%s では止める', name => {
     expect(bgmLevelForRoute(name)).toBe('off');
   });
 

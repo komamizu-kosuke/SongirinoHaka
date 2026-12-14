@@ -66,15 +66,21 @@ describe('利用規約', () => {
     expect(terms).toMatch(pattern);
   });
 
-  test('広告：第三者の広告配信事業者・推奨するものではない・利用者の責任', () => {
-    expect(terms).toMatch(/Googleなどの第三者の広告配信事業者による広告を表示する場合があります/);
-    expect(terms).toMatch(/推奨または保証するものではありません/);
-    expect(terms).toMatch(/広告から移動した先のサービスの利用は、利用者ご自身の責任/);
+  test('通信と広告：外部と通信せず、広告を表示しない。連絡先はメールアプリで開く', () => {
+    expect(terms).toMatch(/外部と通信する機能を持たず、端末の中だけで動作します/);
+    expect(terms).toMatch(/本アプリには、広告を表示しません/);
+    expect(terms).toMatch(/連絡先を押すと、端末のメールアプリが開きます/);
+    expect(terms).not.toMatch(/広告配信事業者|ほかのアプリ|リンク/);
   });
 
-  test('削除すると消えて戻せないこと・機種変更で引き継げないこと', () => {
+  test('会社名・商品名は利用者が入力したもので、各社の商標であること', () => {
+    expect(terms).toMatch(/利用者がご自身で入力したものです/);
+    expect(terms).toMatch(/各社の商標または登録商標です/);
+  });
+
+  test('削除すると消えて戻せないこと・新しい端末へ引き継ぐ機能はないこと', () => {
     expect(terms).toMatch(/削除すると、墓とお参りの記録はすべて消え、元に戻すことはできません/);
-    expect(terms).toMatch(/機種変更/);
+    expect(terms).toMatch(/新しい端末へ引き継ぐ機能はありません/);
   });
 
   test('免責・規約の変更・準拠法（日本法）。運営者の所在地には触れない', () => {
@@ -91,24 +97,29 @@ describe('プライバシーポリシー', () => {
     expect(PRIVACY_POLICY.enactedAt).toMatch(/^\d{4}年\d{1,2}月\d{1,2}日$/);
   });
 
-  test('入力した内容は端末の中だけに保存し、運営者にも広告配信事業者にも送信しない', () => {
+  test('入力した内容は端末の中だけに保存し、運営者を含む外部へ送信しない', () => {
     expect(privacy).toMatch(/端末の中だけに保存します/);
-    expect(privacy).toMatch(/運営者や広告配信事業者を含む外部へ送信することはありません/);
-    for (const item of ['銘柄', '損額', '死因', '遺言', 'お参りの記録']) {
+    expect(privacy).toMatch(/運営者を含む外部へ送信することはありません/);
+    for (const item of ['種類', '銘柄', '損切り日', '損額', '死因', '遺言', 'お参りの記録', 'BGMと効果音']) {
       expect(privacy).toContain(item);
     }
   });
 
-  test('広告配信事業者が広告ID・IPアドレス・端末の種類などを取得する場合があること', () => {
-    for (const item of ['広告ID', 'IPアドレス', '端末の種類']) {
-      expect(privacy).toContain(item);
-    }
-    expect(privacy).toMatch(/各広告配信事業者のプライバシーポリシーに従います/);
+  test('外部と通信せず、広告や利用状況の解析を行わないこと', () => {
+    expect(privacy).toMatch(/外部と通信する処理はありません/);
+    expect(privacy).toMatch(/本アプリには、広告を表示しません/);
+    expect(privacy).toMatch(/利用状況の解析のための外部のサービスも使用しません/);
+    expect(privacy).not.toMatch(/広告配信事業者|ほかのアプリ|リンク/);
   });
 
-  test('広告のパーソナライズは端末の設定で変えられること', () => {
-    expect(privacy).toMatch(/広告IDをリセットまたは削除/);
-    expect(privacy).toMatch(/パーソナライズされた広告/);
+  test('メールで問い合わせた場合だけ、メールアドレスと内容を受け取ること', () => {
+    expect(privacy).toMatch(/メールにより問い合わせた場合は、第8項のとおり、メールアドレスと問い合わせの内容を受け取ります/);
+    expect(privacy).toMatch(/返信と対応のためだけに使います/);
+  });
+
+  test('ストアの配信元が独自に取得する情報と、運営者が確認する統計情報に触れていること', () => {
+    expect(privacy).toMatch(/Google Playなど/);
+    expect(privacy).toMatch(/統計情報を確認することがあります/);
   });
 
   test('「一切収集しない」という書き方をしない', () => {
