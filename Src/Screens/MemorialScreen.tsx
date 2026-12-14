@@ -6,21 +6,21 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, AppState, Easing, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from '../Components/AppText';
 import { useFocusEffect, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { playSe } from '../Audio/Se';
-import { vibrateBell } from '../Audio/Haptics';
 import { AppHeader } from '../Components/AppHeader';
 import { FramedButton } from '../Components/FramedButton';
 import { GraveMissing } from '../Components/GraveMissing';
+import { RitualProgressBar } from '../Components/RitualProgressBar';
 import { getGraveService } from '../Data/AppData';
 import { MEMORIAL_DURATION_MS, MemorialFlow, type MemorialPhase } from '../Domain/MemorialFlow';
 import { GraveyardCanvas } from '../Graveyard/GraveyardCanvas';
 import { toGraveScene } from '../Graveyard/GraveScene';
 import { useTimeOfDay } from '../Graveyard/TimeOfDay';
 import { useGrave } from '../Hooks/UseGrave';
+import { useCancelOnAppLeave, useRitualProgress } from '../Hooks/UseRitualProgress';
 import { resetToEntry } from '../Navigation/NavigationRef';
 import type { MainStackParamList } from '../Navigation/Types';
 import { useDataVersionStore } from '../Store/DataVersionStore';
@@ -28,8 +28,6 @@ import { COLORS, SERIF } from '../Theme/Colors';
 import { toScreenX, toScreenY, useViewport } from '../Theme/Viewport';
 
 type Nav = NativeStackNavigationProp<MainStackParamList, 'Memorial'>;
-
-const SECONDS = MEMORIAL_DURATION_MS / 1000;
 
 export function MemorialScreen() {
   const navigation = useNavigation<Nav>();
@@ -43,11 +41,13 @@ export function MemorialScreen() {
 
   const [phase, setPhase] = useState<MemorialPhase>('idle');
   const [interrupted, setInterrupted] = useState(false);
-  const [seconds, setSeconds] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const progress = useRef(new Animated.Value(0)).current;
-  const startedAt = useRef<number | null>(null);
   const alive = useRef(true);
+  // 供養の進み具合（バーと秒数）
+  const { progress, seconds, totalSeconds, ringBell, finish, resetSeconds, reset } = useRitualProgress(
+    MEMORIAL_DURATION_MS,
+    phase === 'memorial',
+  );
   // 削除に使う墓の情報（完了の時点で使う）
   const graveRef = useRef<{ productName: string } | null>(null);
   if (state.status === 'ready') {
@@ -58,22 +58,9 @@ export function MemorialScreen() {
   if (!flowRef.current) {
     flowRef.current = new MemorialFlow({
       onPhase: p => setPhase(p),
-      onStart: () => {
-        // 効果音がオフなら鳴らさない（playSe の中で確かめる）。振動はそのまま。鳴っている間はBGMを下げる
-        playSe('bell');
-        vibrateBell();
-        startedAt.current = Date.now();
-        progress.setValue(0);
-        Animated.timing(progress, {
-          toValue: 1,
-          duration: MEMORIAL_DURATION_MS,
-          easing: Easing.linear,
-          useNativeDriver: true,
-        }).start();
-      },
+      onStart: ringBell,
       onComplete: () => {
-        startedAt.current = null;
-        setSeconds(SECONDS);
+        finish();
         // 供養が終わったときだけ、墓とお参りログを削除する
         (async () => {
           try {
@@ -106,21 +93,18 @@ export function MemorialScreen() {
   const begin = useCallback(() => {
     setInterrupted(false);
     setError(null);
-    setSeconds(0);
+    resetSeconds();
     flow.start();
-  }, [flow]);
+  }, [flow, resetSeconds]);
 
   // 途中でやめる（削除しない）
   const cancel = useCallback(() => {
     if (flow.isRunning()) {
       flow.cancel();
-      progress.stopAnimation();
-      progress.setValue(0);
-      startedAt.current = null;
-      setSeconds(0);
+      reset();
       setInterrupted(true);
     }
-  }, [flow, progress]);
+  }, [flow, reset]);
 
   // 墓を読み込んだら、すぐに供養を始める（1回だけ）
   const begun = useRef(false);
@@ -135,14 +119,7 @@ export function MemorialScreen() {
   useFocusEffect(useCallback(() => cancel, [cancel]));
 
   // アプリを離れたら、供養をやめる（削除しない）
-  useEffect(() => {
-    const sub = AppState.addEventListener('change', st => {
-      if (st !== 'active') {
-        cancel();
-      }
-    });
-    return () => sub.remove();
-  }, [cancel]);
+  useCancelOnAppLeave(cancel);
 
   useEffect(() => {
     alive.current = true;
@@ -151,19 +128,6 @@ export function MemorialScreen() {
       flow.cancel();
     };
   }, [flow]);
-
-  // 進み具合の秒数（例：3 / 10秒）
-  useEffect(() => {
-    if (phase !== 'memorial') {
-      return;
-    }
-    const timer = setInterval(() => {
-      if (startedAt.current !== null) {
-        setSeconds(Math.min(SECONDS, Math.floor((Date.now() - startedAt.current) / 1000)));
-      }
-    }, 200);
-    return () => clearInterval(timer);
-  }, [phase]);
 
   const scene = useMemo(
     () => (state.status === 'ready' ? toGraveScene(state.grave, state.visit.count) : null),
@@ -200,15 +164,14 @@ export function MemorialScreen() {
             <FramedButton label="供養中…" scale={s} tone="muted" disabled onPress={() => undefined} />
           )}
 
-          <View style={[styles.barRow, { marginTop: 12 * s }]}>
-            <Text style={[styles.barLabel, { fontSize: 11 * s }]}>供養</Text>
-            <View style={[styles.barTrack, { height: 3 * s, marginHorizontal: 10 * s }]}>
-              <Animated.View style={[styles.barFill, { transform: [{ scaleX: progress }] }]} />
-            </View>
-            <Text style={[styles.barLabel, { fontSize: 11 * s }]}>
-              {seconds} / {SECONDS}秒
-            </Text>
-          </View>
+          <RitualProgressBar
+            label="供養"
+            progress={progress}
+            seconds={seconds}
+            totalSeconds={totalSeconds}
+            scale={s}
+            style={{ marginTop: 12 * s }}
+          />
         </View>
       )}
 
@@ -256,24 +219,5 @@ const styles = StyleSheet.create({
   error: {
     color: COLORS.danger,
     textAlign: 'center',
-  },
-  barRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  barLabel: {
-    color: COLORS.textDim,
-    fontFamily: SERIF,
-  },
-  barTrack: {
-    flex: 1,
-    backgroundColor: '#2a2824',
-    overflow: 'hidden',
-  },
-  barFill: {
-    width: '100%',
-    height: '100%',
-    transformOrigin: 'left center',
-    backgroundColor: '#c9a35a',
   },
 });

@@ -7,22 +7,22 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, AppState, Easing, StyleSheet, View } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
 import { Text } from '../Components/AppText';
 import { useFocusEffect, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { playSe } from '../Audio/Se';
-import { vibrateBell } from '../Audio/Haptics';
 import { AppHeader } from '../Components/AppHeader';
 import { FramedButton } from '../Components/FramedButton';
 import { GraveMissing } from '../Components/GraveMissing';
 import { GraveRecordButton, GraveRecordPanel } from '../Components/GraveRecord';
+import { RitualProgressBar } from '../Components/RitualProgressBar';
 import { getGraveService } from '../Data/AppData';
 import { VISIT_TIMING, VisitFlow, type VisitPhase } from '../Domain/VisitFlow';
 import { GraveyardCanvas } from '../Graveyard/GraveyardCanvas';
 import { toGraveScene } from '../Graveyard/GraveScene';
 import { useTimeOfDay } from '../Graveyard/TimeOfDay';
 import { useGrave } from '../Hooks/UseGrave';
+import { useCancelOnAppLeave, useRitualProgress } from '../Hooks/UseRitualProgress';
 import { resetToEntry } from '../Navigation/NavigationRef';
 import type { MainStackParamList } from '../Navigation/Types';
 import { useDataVersionStore } from '../Store/DataVersionStore';
@@ -30,8 +30,6 @@ import { COLORS, SERIF } from '../Theme/Colors';
 import { toScreenX, toScreenY, useViewport } from '../Theme/Viewport';
 
 type Nav = NativeStackNavigationProp<MainStackParamList, 'Visit'>;
-
-const AFTERGLOW_SECONDS = VISIT_TIMING.afterglowMs / 1000;
 
 export function VisitScreen() {
   const navigation = useNavigation<Nav>();
@@ -49,34 +47,25 @@ export function VisitScreen() {
 
   const [phase, setPhase] = useState<VisitPhase>('idle');
   const [lit, setLit] = useState(false);
-  const [seconds, setSeconds] = useState(0);
   const [saveError, setSaveError] = useState(false);
-  const progress = useRef(new Animated.Value(0)).current;
   const gasshoOpacity = useRef(new Animated.Value(0)).current;
-  const bellStartedAt = useRef<number | null>(null);
   const alive = useRef(true);
+
+  const showChime = phase === 'bell' || phase === 'gassho';
+  // お鈴の余韻（バーと秒数）
+  const { progress, seconds, totalSeconds, ringBell, finish, resetSeconds, reset } = useRitualProgress(
+    VISIT_TIMING.afterglowMs,
+    showChime,
+  );
 
   // お参りの流れ（画面ごとに1つ）
   const flowRef = useRef<VisitFlow | null>(null);
   if (!flowRef.current) {
     flowRef.current = new VisitFlow({
       onPhase: p => setPhase(p),
-      onBell: () => {
-        // 効果音がオフなら鳴らさない（playSe の中で確かめる）。振動はそのまま。鳴っている間はBGMを下げる
-        playSe('bell');
-        vibrateBell();
-        bellStartedAt.current = Date.now();
-        progress.setValue(0);
-        Animated.timing(progress, {
-          toValue: 1,
-          duration: VISIT_TIMING.afterglowMs,
-          easing: Easing.linear,
-          useNativeDriver: true,
-        }).start();
-      },
+      onBell: ringBell,
       onComplete: () => {
-        bellStartedAt.current = null;
-        setSeconds(AFTERGLOW_SECONDS);
+        finish();
         // 「完了」になったときだけ記録する
         (async () => {
           try {
@@ -97,29 +86,22 @@ export function VisitScreen() {
   }
   const flow = flowRef.current;
 
-  // 途中でやめたときは、表示を待機に戻す
-  const resetView = useCallback(() => {
-    progress.stopAnimation();
-    progress.setValue(0);
-    bellStartedAt.current = null;
-    setSeconds(0);
-  }, [progress]);
-
+  // 途中でやめる（記録しない）。表示も待機に戻す
   const cancel = useCallback(() => {
     if (flow.isRunning()) {
       flow.cancel();
-      resetView();
+      reset();
     }
-  }, [flow, resetView]);
+  }, [flow, reset]);
 
   // 画面を離れたら、途中のお参りはやめる（記録しない）。お鈴の余韻のバーも0に戻す（ほかの墓から戻ってきたときに0から始まる）
   useFocusEffect(
     useCallback(
       () => () => {
         cancel();
-        resetView();
+        reset();
       },
-      [cancel, resetView],
+      [cancel, reset],
     ),
   );
 
@@ -129,20 +111,13 @@ export function VisitScreen() {
     if (shownGraveId.current !== graveId) {
       shownGraveId.current = graveId;
       cancel();
-      resetView();
+      reset();
       setSaveError(false);
     }
-  }, [graveId, cancel, resetView]);
+  }, [graveId, cancel, reset]);
 
   // アプリを離れたら、途中のお参りはやめる（記録しない）
-  useEffect(() => {
-    const sub = AppState.addEventListener('change', st => {
-      if (st !== 'active') {
-        cancel();
-      }
-    });
-    return () => sub.remove();
-  }, [cancel]);
+  useCancelOnAppLeave(cancel);
 
   useEffect(() => {
     alive.current = true;
@@ -151,19 +126,6 @@ export function VisitScreen() {
       flow.cancel();
     };
   }, [flow]);
-
-  // 余韻の秒数の表示（例：3 / 5秒）
-  useEffect(() => {
-    if (phase !== 'bell' && phase !== 'gassho') {
-      return;
-    }
-    const timer = setInterval(() => {
-      if (bellStartedAt.current !== null) {
-        setSeconds(Math.min(AFTERGLOW_SECONDS, Math.floor((Date.now() - bellStartedAt.current) / 1000)));
-      }
-    }, 200);
-    return () => clearInterval(timer);
-  }, [phase]);
 
   // 合掌の文字を、合掌のあいだだけ浮かび上がらせる
   useEffect(() => {
@@ -176,7 +138,7 @@ export function VisitScreen() {
 
   const onIgnite = () => {
     setSaveError(false);
-    setSeconds(0);
+    resetSeconds();
     if (flow.start()) {
       setLit(true);
     }
@@ -199,8 +161,7 @@ export function VisitScreen() {
     [state],
   );
 
-  const running = phase === 'ignite' || phase === 'bell' || phase === 'gassho';
-  const showChime = phase === 'bell' || phase === 'gassho';
+  const running = phase === 'ignite' || showChime;
 
   return (
     <View style={styles.root}>
@@ -236,21 +197,15 @@ export function VisitScreen() {
           <FramedButton label={running ? 'お参り中…' : 'お参りする'} scale={s} silent disabled={running} onPress={onIgnite} />
 
           {/* 余韻のバー。お参りを記録できなかったときは、同じ場所にそのことを出す（ボタンの位置は動かさない） */}
-          <View style={[styles.barRow, { marginTop: 10 * s, height: 16 * s }]}>
-            {phase === 'done' && saveError ? (
-              <Text style={[styles.doneText, styles.flex, { fontSize: 11.5 * s }]}>お参りを記録できませんでした</Text>
-            ) : (
-              <>
-                <Text style={[styles.barLabel, { fontSize: 11 * s }]}>お鈴の余韻</Text>
-                <View style={[styles.barTrack, { height: 3 * s, marginHorizontal: 10 * s }]}>
-                  <Animated.View style={[styles.barFill, { transform: [{ scaleX: progress }] }]} />
-                </View>
-                <Text style={[styles.barLabel, { fontSize: 11 * s }]}>
-                  {seconds} / {AFTERGLOW_SECONDS}秒
-                </Text>
-              </>
-            )}
-          </View>
+          <RitualProgressBar
+            label="お鈴の余韻"
+            progress={progress}
+            seconds={seconds}
+            totalSeconds={totalSeconds}
+            scale={s}
+            message={phase === 'done' && saveError ? 'お参りを記録できませんでした' : undefined}
+            style={{ marginTop: 10 * s, height: 16 * s }}
+          />
         </View>
       )}
 
@@ -311,33 +266,5 @@ const styles = StyleSheet.create({
   },
   bottom: {
     position: 'absolute',
-  },
-  flex: {
-    flex: 1,
-  },
-  doneText: {
-    color: COLORS.gold,
-    fontFamily: SERIF,
-    textAlign: 'center',
-  },
-  barRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  barLabel: {
-    color: COLORS.textDim,
-    fontFamily: SERIF,
-  },
-  barTrack: {
-    flex: 1,
-    backgroundColor: '#2a2824',
-    overflow: 'hidden',
-  },
-  barFill: {
-    width: '100%',
-    height: '100%',
-    // 左端を起点に伸ばす
-    transformOrigin: 'left center',
-    backgroundColor: '#c9a35a',
   },
 });
