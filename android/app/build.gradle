@@ -111,6 +111,12 @@ dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
 
+    // React Native が使う okio 2.9.0 には既知の脆弱性（GHSA-w33c-445m-f8w7）があるため、修正済みの版にそろえる
+    // React Native 側の okio が 3.4.0 以上になったら、この指定は外してよい
+    constraints {
+        implementation("com.squareup.okio:okio:3.6.0")
+    }
+
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
     } else {

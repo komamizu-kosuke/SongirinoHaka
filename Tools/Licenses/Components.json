@@ -142,7 +142,7 @@
       "match": "com.squareup.okio:",
       "license": "Apache-2.0",
       "file": "Texts/Okio.txt",
-      "url": "https://raw.githubusercontent.com/square/okio/parent-2.9.0/LICENSE.txt"
+      "url": "https://raw.githubusercontent.com/square/okio/parent-3.6.0/LICENSE.txt"
     },
     {
       "match": "io.github.zhongwuzw:",
